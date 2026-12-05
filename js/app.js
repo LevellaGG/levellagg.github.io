@@ -153,18 +153,18 @@ function cardHtml(g) {
 }
 
 function tableHtml(list, numbers) {
-  return `<table class="table"><thead><tr>
+  return `<table class="table games-table"><thead><tr>
       <th>№</th><th>Когда</th><th>Игра</th><th>Теги</th><th>Статус</th><th>Записи</th>
     </tr></thead><tbody>
     ${list.map(g => `<tr data-id="${esc(g.id)}">
       <td class="num">${numbers.get(g.id)}</td>
-      <td style="white-space:nowrap">${esc(periodText(g))}</td>
-      <td><b>${esc(g.title)}</b></td>
-      <td>${g.tags.map(t => `<span class="tag">${esc(t)}</span>`).join(' ')}</td>
-      <td><span class="status ${esc(g.status)}">${STATUS[g.status] || ''}</span></td>
+      <td class="c-when" style="white-space:nowrap">${esc(periodText(g))}</td>
+      <td class="c-title"><b>${esc(g.title)}</b></td>
+      <td class="c-tags">${g.tags.map(t => `<span class="tag">${esc(t)}</span>`).join(' ')}</td>
+      <td class="c-status"><span class="status ${esc(g.status)}">${STATUS[g.status] || ''}</span></td>
       <td class="links">${hasRec(g)
         ? g.links.map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label || linkSource(l.url).name)}</a>`).join('')
-        : '<span class="rec no">нет</span>'}</td>
+        : '<span class="rec no">нет записи</span>'}</td>
     </tr>`).join('')}
     </tbody></table>`;
 }
@@ -190,9 +190,9 @@ function renderFilters() {
   const tags = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a]);
   const chip = (attr, val, label, active) => `<button class="chip ${active ? 'active' : ''}" data-${attr}="${esc(val)}">${esc(label)}</button>`;
   $('#filters').innerHTML = `
-    <span class="label">Теги:</span>
+    ${tags.length ? `<span class="label">Теги:</span>
     ${tags.map(t => chip('tag', t, t, state.tags.has(t))).join('')}
-    <span class="sep"></span>
+    <span class="sep"></span>` : ''}
     ${Object.entries(STATUS).map(([k, v]) => chip('status', k, v, state.status === k)).join('')}
     <span class="sep"></span>
     ${chip('rec', 'yes', 'Есть запись', state.rec === 'yes')}

@@ -1,0 +1,174 @@
+# Dev and production setup (Twitch login, suggestion rounds, wheel)
+
+The site picks its Supabase project automatically (`js/backend.js`):
+
+- `npm run dev` serves the site on localhost with the **dev/test** project; `npm run dev:prod` serves it with **prod**. (The dev server answers `js/env.js` with the chosen project; the committed `js/env.js` says `prod`.)
+  Note: with `npm run dev:prod`, Twitch login redirects to the **production Site URL** (the live site) unless `http://localhost:8000/**` is also added to the prod project's Redirect URLs.
+- Any other host (GitHub Pages) uses **prod**.
+
+Production project ref: `ybsuxeviicgghipazycu`. Dev/test project ref: `wdoigvfdculiwzmuxyyj`.
+
+## 1. Prerequisites
+
+- Node **22.18 or newer** (the tests import `.ts` files using Node's built-in type stripping) and a clone of this repo.
+- From the repo root:
+
+```bash
+npm install
+npm test          # unit tests
+npm run dev       # serves the site at http://localhost:8000 (bound to 127.0.0.1 only)
+```
+
+No Docker or Python needed.
+
+## 2. Create the dev Supabase project
+
+1. https://supabase.com/dashboard -> **New project**. Name it e.g. `levellag-dev`, pick a region, set a database password (save it somewhere).
+2. Wait until the project is ready. Note the **project ref** (the part of `https://<ref>.supabase.co`).
+3. **Project Settings -> API Keys**: copy the **publishable key** (`sb_publishable_...`). Never use the secret / `service_role` key in the site.
+4. In `js/backend.js` replace the placeholders:
+
+```js
+dev: { url: 'https://DEV_REF.supabase.co', key: 'DEV_PUBLISHABLE_KEY' },
+```
+
+with `https://<dev-ref>.supabase.co` and your publishable key.
+
+## 3. Auth: Twitch provider and URLs
+
+1. Twitch developer console (https://dev.twitch.tv/console) -> your app -> **Manage** -> **OAuth Redirect URLs** -> add (Twitch allows several, keep the prod one):
+
+```
+https://<dev-ref>.supabase.co/auth/v1/callback
+```
+
+2. Dev project: **Authentication -> Sign In / Providers -> Twitch** -> enable, paste the same Twitch **Client ID** and **Client Secret** (generate a new secret in the Twitch console if needed), save.
+3. Dev project: **Authentication -> URL Configuration**:
+   - Site URL: `http://localhost:8000`
+   - Redirect URLs (add both):
+     - `http://localhost:8000/**`
+     - `http://127.0.0.1:8000/**`
+4. Dev project: **Authentication -> Sign In / Providers -> Email** -> **disable** (only Twitch logins should exist). Keep **anonymous sign-ins off**. The database also refuses votes from accounts without a Twitch profile, but there is no reason to allow other sign-ups.
+
+## 4. Database: schema and seed
+
+Dashboard -> **SQL Editor** -> **New query**. Paste the whole file, **Run**:
+
+1. `supabase/schema.sql` (idempotent, safe to re-run).
+2. `supabase/seed.sql` (sample round and data, **dev only**).
+
+> **WARNING: `supabase/seed.sql` and `supabase/reset.sql` are for the DEV project ONLY.**
+> `reset.sql` is destructive and deletes round data. **Never run either of them in production** (`ybsuxeviicgghipazycu`). Check the project name in the dashboard header before pressing Run.
+
+## 5. Edge Function `igdb-search`
+
+The function lives in `supabase/functions/igdb-search/` (`index.ts` imports `./lib.ts`). `supabase/functions/package.json` exists only for local Node tests, ignore it for deploy.
+
+**Secrets first.** Dashboard -> **Edge Functions -> Secrets** (or **Manage secrets**) -> add:
+
+| Name | Value |
+| --- | --- |
+| `TWITCH_CLIENT_ID` | Client ID of the Twitch app |
+| `TWITCH_CLIENT_SECRET` | Client Secret of the Twitch app |
+
+Deploy it with **JWT verification OFF**. The function checks the caller itself: it reads `Authorization: Bearer <token>`, validates the token with `auth.getUser` and answers `401 {"error":"unauthorized"}` if it is missing or invalid. (The gateway's JWT check can reject every request made with the new `sb_publishable_...` keys, so do not rely on it.) The site sends the signed-in user's token automatically (`supabase.functions.invoke`).
+
+**Option A: Dashboard**
+
+1. **Edge Functions -> Deploy a new function -> Via Editor**.
+2. Function name: `igdb-search`.
+3. Create two files in the editor: `index.ts` and `lib.ts`, and paste the exact contents of the repo files `supabase/functions/igdb-search/index.ts` and `lib.ts`.
+4. **Deploy**.
+5. Open the function -> **Details / Settings** -> untick **Enforce JWT verification** (Verify JWT) -> save.
+
+**Option B: CLI** (from the repo root)
+
+```bash
+npx supabase login
+npx supabase functions deploy igdb-search --no-verify-jwt --project-ref <dev-ref>
+```
+
+Use `--project-ref ybsuxeviicgghipazycu` for production.
+
+## 6. Become admin
+
+1. `npm run dev`, open http://localhost:8000/?tab=choose and **sign in with Twitch** once. A profile is created from your Twitch identity on login.
+2. In the SQL Editor, find your profile name if unsure:
+
+```sql
+select id, twitch_name from public.profiles;
+```
+
+3. Make yourself admin:
+
+```sql
+insert into public.admins(user_id)
+select id from public.profiles where twitch_name = '<your twitch name>'
+on conflict do nothing;
+```
+
+4. Reload the site: admin controls appear.
+
+To test as a regular viewer, remove yourself temporarily:
+
+```sql
+delete from public.admins where user_id = (select id from public.profiles where twitch_name = '<your twitch name>');
+```
+
+## 7. Run locally
+
+```bash
+npm run dev
+```
+
+Open http://localhost:8000/?tab=choose (use `http://localhost:8000`, matching the Redirect URLs configured above).
+
+## 8. Reset test data (dev only)
+
+SQL Editor: run `supabase/reset.sql`, then `supabase/seed.sql` again. **DEV ONLY, never in prod.**
+
+## 9. Production checklist
+
+Same steps as 3, 5 and 6, on project `ybsuxeviicgghipazycu`, **without seed or reset**:
+
+- [ ] Twitch console: prod callback `https://ybsuxeviicgghipazycu.supabase.co/auth/v1/callback` is in OAuth Redirect URLs.
+- [ ] Authentication -> Providers -> Twitch enabled (already done).
+- [ ] Authentication -> Sign In / Providers -> **Email: disabled**; **anonymous sign-ins: off**.
+- [ ] Authentication -> URL Configuration: Site URL `https://levellagg.github.io/levellaggames.github.io/`; Redirect URLs include `https://levellagg.github.io/levellaggames.github.io/**`.
+- [ ] SQL Editor: `supabase/schema.sql` run (only that file).
+- [ ] Edge Function secrets set and `igdb-search` deployed with **JWT verification OFF** (`--no-verify-jwt` or "Enforce JWT verification" unticked); the function checks the user token itself.
+- [ ] Log in once on the live site, then make yourself admin (step 6 SQL).
+- [ ] Prod key in `ENVS.prod` is the publishable key, not the secret key.
+- [ ] Open the first real round as admin.
+
+## End-to-end checklist (on localhost)
+
+Signed out:
+- [ ] List of the seeded round is visible, sign-in prompt shown, no admin controls.
+
+Viewer (non-admin second Twitch account, or temporarily remove yourself from `admins`):
+- [ ] Search "hollow" returns covers.
+- [ ] Picking a game makes it appear in the tally.
+- [ ] Changing the pick works.
+- [ ] Withdrawing the pick works.
+- [ ] "Atomic Heart" shows "уже в архиве".
+
+Admin:
+- [ ] Rejecting a game makes its votes disappear.
+- [ ] Closing the round removes search for viewers.
+- [ ] Spin lands on a slice matching the result modal.
+- [ ] "Записать результат" marks the round done and history shows it.
+- [ ] Opening a new round makes the previously rejected game pickable again.
+
+Look and feel:
+- [ ] Both themes (pink / green) look right.
+- [ ] Mobile width (~380 px) is usable.
+- [ ] Archive tabs, search and year hash links are unchanged.
+
+## Troubleshooting
+
+- **Login returns to the site but shows signed out:** the URL you used is not in Authentication -> URL Configuration -> Redirect URLs (check `localhost` vs `127.0.0.1`, and the `/**` suffix). Also confirm the Twitch callback URL matches the project ref.
+- **Game search returns an error:** check the secrets `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` are set, the function `igdb-search` is deployed (both `index.ts` and `lib.ts`), and read logs in Dashboard -> Edge Functions -> `igdb-search` -> Logs.
+- **Search fails with 401 / "Войди через Twitch":** the request had no valid user token. Sign out and sign in again (expired session). If it fails for everyone, check the function was deployed with JWT verification **off** (a 401 from the gateway has no `{"error":"unauthorized"}` body, the function's own 401 does) and that it runs in the same project as the site's `ENVS` entry (a dev token is invalid in prod).
+- **"Приём игр закрыт":** there is no open round. Open one as admin.
+- **Everything times out / project unreachable:** free Supabase projects pause after inactivity. Open the dashboard and click **Restore project**.

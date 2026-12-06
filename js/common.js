@@ -1,4 +1,4 @@
-// Общие помощники для сайта и админки
+// Shared helpers for the site and the admin panel
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const STATUS = {
   completed: 'Пройдено',
@@ -11,21 +11,21 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// Ссылка безопасна, только если это http(s) или локальный путь
+// A link is safe only if it is http(s) or a local path
 function safeUrl(u) {
   u = String(u || '').trim();
-  if (u.startsWith('/uploads/')) return u.slice(1); // относительный путь: работает и локально, и на хостинге
+  if (u.startsWith('/uploads/')) return u.slice(1); // relative path: works both locally and on the host
   return /^(https?:)?\/\//i.test(u) || u.startsWith('/') || u.startsWith('uploads/') ? u : '';
 }
 
-// Стабильный градиент-заглушка по названию игры
+// Stable placeholder gradient derived from the game title
 function hashHue(str) {
   let h = 0;
   for (const ch of String(str)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
   return h % 360;
 }
 function placeholderStyle(title) {
-  // чёрный экран с неоновой сеткой; положение свечения зависит от названия
+  // black screen with a neon grid; the glow position depends on the title
   const h = hashHue(title);
   const x = 20 + (h % 60), y = 20 + ((h * 7) % 60);
   return `background:
@@ -45,7 +45,7 @@ function coverHtml(g) {
 }
 function coverStyle(g) { return safeUrl(g.cover) ? '' : placeholderStyle(g.title); }
 
-// Определяем площадку по ссылке
+// Detect the platform from the link
 function linkSource(url, label) {
   const u = String(url).toLowerCase();
   if (u.includes('vkvideo.ru') || u.includes('vk.com/video') || u.includes('vk.ru/video')) return { cls: 'vkv', name: 'VK Видео' };
@@ -62,14 +62,14 @@ function sortGames(games) {
 
 function normalize(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е'); }
 
-// Цвет сайта: 'pink' или 'green' (выбирается в админке)
+// Site color: 'pink' or 'green' (chosen in the admin panel)
 function applyTheme(theme) {
   theme = theme === 'green' ? 'green' : 'pink';
   document.documentElement.className = 'theme-' + theme;
   localStorage.setItem('theme', theme);
 }
 
-// Период прохождения: «ноя – дек 2026», «ноя 2026 – янв 2027», «ноя 2026 – сейчас»
+// Playthrough period, e.g. «ноя – дек 2026», «ноя 2026 – янв 2027», «ноя 2026 – сейчас»
 const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 function periodText(g) {
   const m = n => MONTHS_SHORT[n - 1];
@@ -81,5 +81,14 @@ function periodText(g) {
   const s = [start, g.year].filter(Boolean).join(' ');
   return g.status === 'in_progress' ? `${s} – сейчас` : s;
 }
-// Для сортировки: начало прохождения в месяцах
+// For sorting: playthrough start in months
 function startKey(g) { return g.year * 12 + (g.month || 0); }
+
+// Game title normalization for comparison: case, ё→е, whitespace
+function normalizeTitle(s) {
+  return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { normalizeTitle, normalize, esc };
+}

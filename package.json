@@ -1,0 +1,12 @@
+{
+  "name": "levellaggames-site",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/",
+    "dev": "node scripts/dev-server.mjs",
+    "dev:prod": "node scripts/dev-server.mjs --prod"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}

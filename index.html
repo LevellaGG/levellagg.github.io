@@ -43,6 +43,7 @@
     <div class="wrap nav-inner" style="padding-left:24px;padding-right:24px">
       <div class="tabs">
         <button class="tab active" data-tab="games">Игры</button>
+        <button class="tab" data-tab="choose">Выбор игры</button>
         <button class="tab" data-tab="stats">Статистика</button>
         <button class="tab" data-tab="about">О проекте</button>
       </div>
@@ -50,6 +51,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Поиск по названию…" autocomplete="off">
       </label>
+      <div class="auth-box" id="authBox"></div>
     </div>
   </nav>
 
@@ -60,6 +62,8 @@
       <div class="result-info" id="resultInfo"></div>
       <div id="list"></div>
     </section>
+
+    <section id="view-choose" class="hidden"></section>
 
     <section id="view-stats" class="hidden"></section>
 
@@ -74,7 +78,15 @@
 
   <div id="modalRoot"></div>
 
+  <!-- supabase-js 2.120.0 UMD, vendored (no blocking third-party CDN) -->
+  <script src="js/env.js"></script>
+  <script src="js/vendor/supabase.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/rounds-core.js"></script>
+  <script src="js/wheel-core.js"></script>
+  <script src="js/wheel.js"></script>
+  <script src="js/rounds.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

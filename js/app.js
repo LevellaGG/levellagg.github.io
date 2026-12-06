@@ -1,4 +1,4 @@
-// Публичная часть сайта
+// Public part of the site
 const state = {
   data: { settings: {}, games: [] },
   tab: 'games',
@@ -13,7 +13,7 @@ const state = {
 const $ = s => document.querySelector(s);
 
 async function init() {
-  // data.json отдаёт локальный сервер, а на хостинге это обычный файл рядом с сайтом
+  // data.json is served by the local server; on the host it is a plain file next to the site
   const res = await fetch('data.json', { cache: 'no-cache' });
   state.data = await res.json();
   const s = state.data.settings || {};
@@ -24,9 +24,10 @@ async function init() {
   const last = state.data.games.reduce((m, g) => (g.updatedAt > m ? g.updatedAt : m), s.updatedAt || '');
   if (last) $('#updated').textContent = 'Обновлено ' + new Date(last).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  // год из адреса: /#2024
+  // year from the URL: /#2024
   const h = location.hash.slice(1);
   if (/^\d{4}$/.test(h)) state.year = +h;
+  const tabParam = new URLSearchParams(location.search).get('tab');
 
   renderHero();
   renderAll();
@@ -40,14 +41,27 @@ async function init() {
     if (e.key === 'Escape') closeModal();
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#q').focus(); }
   });
+
+  if (TABS.includes(tabParam)) setTab(tabParam);
+  if (tabParam !== null) {
+    const p = new URLSearchParams(location.search); p.delete('tab');
+    const qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (location.hash.length > 1 ? location.hash : ''));
+  } else if (!location.hash && location.href.endsWith('#')) {
+    // bare '#' (location.hash is then '', not '#') — remove it from the URL
+    history.replaceState(null, '', location.pathname + location.search);
+  }
 }
+
+const TABS = ['games', 'choose', 'stats', 'about'];
 
 function setTab(tab) {
   state.tab = tab;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['games', 'stats', 'about'].forEach(t => $('#view-' + t).classList.toggle('hidden', t !== tab));
+  TABS.forEach(t => $('#view-' + t).classList.toggle('hidden', t !== tab));
   if (tab === 'stats') renderStats();
   if (tab === 'games') renderGames();
+  if (tab === 'choose' && typeof renderChoose === 'function') renderChoose();
 }
 
 const games = () => state.data.games;
@@ -65,7 +79,7 @@ function renderHero() {
 
 function renderAll() { renderGames(); }
 
-// ---------- фильтрация ----------
+// ---------- filtering ----------
 function filtered({ ignoreYear = false } = {}) {
   const q = normalize(state.q.trim());
   return games().filter(g => {
@@ -79,7 +93,7 @@ function filtered({ ignoreYear = false } = {}) {
   });
 }
 
-// ---------- игры ----------
+// ---------- games ----------
 function renderGames() {
   renderYears();
   renderFilters();
@@ -92,14 +106,14 @@ function renderGames() {
     return;
   }
 
-  // группировка: год → месяц
+  // grouping: year → month
   const byYear = new Map();
   for (const g of list) {
     if (!byYear.has(g.year)) byYear.set(g.year, []);
     byYear.get(g.year).push(g);
   }
   const years = [...byYear.keys()].sort((a, b) => b - a);
-  // номер игры внутри года (по хронологии, по всем играм года — как в таблице)
+  // game number within the year (chronological, across all games of the year, as in the table)
   const numbers = numberingByYear();
 
   let html = '';
@@ -220,7 +234,7 @@ function renderFilters() {
   }));
 }
 
-// ---------- карточка игры ----------
+// ---------- game card ----------
 function openGame(id) {
   const g = games().find(x => x.id === id);
   if (!g) return;
@@ -257,7 +271,7 @@ function openGame(id) {
 }
 function closeModal() { $('#modalRoot').innerHTML = ''; }
 
-// ---------- статистика ----------
+// ---------- stats ----------
 function renderStats() {
   const all = games();
   const years = [...new Set(all.map(g => g.year))].sort((a, b) => a - b);

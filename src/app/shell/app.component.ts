@@ -4,6 +4,8 @@ import { filter, fromEvent } from 'rxjs';
 import { AboutComponent } from '../about/about.component';
 import { ArchiveComponent } from '../archive/archive.component.ts';
 import { GameModalComponent } from '../archive/game-modal.component.ts';
+import { ChooseStore } from '../choose/choose.store.ts';
+import { WinnerModalComponent } from '../choose/winner-modal.component.ts';
 import { ChooseComponent } from '../choose/choose.component.ts';
 import { StatsComponent } from '../stats/stats.component.ts';
 import { AuthBoxComponent } from '../auth-box/auth-box.component';
@@ -17,12 +19,13 @@ import { applyTheme } from '../shared/theme.ts';
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AboutComponent, AuthBoxComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent],
+  imports: [AboutComponent, AuthBoxComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent, WinnerModalComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
   protected readonly viewState = inject(ViewStateService);
   private readonly archive = inject(ArchiveService);
+  private readonly choose = inject(ChooseStore);
   // Injected so that it is constructed at startup (login error cleanup, session tracking)
   private readonly _auth = inject(AuthService);
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
@@ -39,6 +42,11 @@ export class AppComponent {
   protected readonly modalGame = computed(() => {
     const m = this.viewState.modal();
     return m?.kind === 'game' ? this.archive.data().games.find(g => g.id === m.id) : undefined;
+  });
+
+  protected readonly modalWinner = computed(() => {
+    const m = this.viewState.modal();
+    return m?.kind === 'winner' ? m : undefined;
   });
 
   protected readonly title = computed(() => this.archive.data().settings.siteTitle || 'Архив прохождений');
@@ -79,7 +87,8 @@ export class AppComponent {
     fromEvent<KeyboardEvent>(document, 'keydown')
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe(e => {
-        if (e.key === 'Escape') this.viewState.closeModal();
+        // a winner modal that is saving the result stays open
+        if (e.key === 'Escape' && !this.choose.winnerSaving()) this.viewState.closeModal();
       });
 
     fromEvent<KeyboardEvent>(document, 'keydown')

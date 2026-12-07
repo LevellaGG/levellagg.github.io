@@ -74,4 +74,7 @@
   @if (modalGame(); as g) {
     <div app-game-modal [game]="g"></div>
   }
+  @if (modalWinner(); as w) {
+    <div app-winner-modal [round]="w.round" [game]="w.game"></div>
+  }
 </div>

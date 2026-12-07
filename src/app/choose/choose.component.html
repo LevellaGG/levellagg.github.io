@@ -16,7 +16,7 @@
       <div class="empty choose-empty"><b>Сейчас приём игр закрыт</b>Загляни позже</div>
     }
     @if (d.st === 'open-guest') {
-      <div class="choose-cta"><button class="choose-btn primary" [disabled]="locked()" (click)="store.signIn()">Войди через Twitch, чтобы предложить игру</button></div>
+      <div class="choose-cta"><button class="choose-btn primary" [disabled]="store.locked()" (click)="store.signIn()">Войди через Twitch, чтобы предложить игру</button></div>
     }
     @if (d.st === 'open-voter') {
       @if (d.myVote != null) {
@@ -28,7 +28,7 @@
       @if (!d.tally.length) {
         <div class="choose-wheel"><p class="choose-note">В раунде нет игр</p></div>
       } @else {
-        <!-- Task 7: <app-wheel> (div.choose-wheel with .wheel-now, the canvas and the «Крутить» button) goes here -->
+        <div app-wheel [data]="d"></div>
       }
     }
     @if (d.st !== 'none') {
@@ -39,7 +39,7 @@
 } @else if (store.loadError()) {
   <div class="choose">
     <p class="choose-error">{{ store.loadError() }}</p>
-    <button class="choose-btn" [disabled]="locked()" (click)="store.reload()">Обновить</button>
+    <button class="choose-btn" [disabled]="store.locked()" (click)="store.reload()">Обновить</button>
   </div>
 } @else {
   <div class="choose"><p class="choose-note">Загрузка…</p></div>

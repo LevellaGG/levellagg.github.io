@@ -23,11 +23,11 @@
             <span class="choose-badge warn">уже в архиве</span>
           }</span>
           @if (view().voter && !c.mine) {
-            <button class="choose-btn small" [disabled]="locked()" (click)="store.pick(c.id)">Поддержать</button>
+            <button class="choose-btn small" [disabled]="store.locked()" (click)="store.pick(c.id)">Поддержать</button>
           }
         </div>
         @if (view().canReject) {
-          <button class="tally-x" [disabled]="locked()" (click)="store.reject(c.id)" title="Отклонить игру" aria-label="Отклонить игру">✕</button>
+          <button class="tally-x" [disabled]="store.locked()" (click)="store.reject(c.id)" title="Отклонить игру" aria-label="Отклонить игру">✕</button>
         }
       </div>
     }

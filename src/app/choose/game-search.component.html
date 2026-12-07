@@ -21,7 +21,7 @@
             <span class="choose-badge warn">уже в архиве</span>
           }
         </div>
-        <button class="choose-btn" [class.primary]="r.primary" [disabled]="r.a.disabled || locked()"
+        <button class="choose-btn" [class.primary]="r.primary" [disabled]="r.a.disabled || store.locked()"
           (click)="store.pick(r.g.igdb_id)">{{ r.a.label }}</button>
       </div>
     }

@@ -14,7 +14,6 @@ export class MyPickComponent {
   readonly edit = output<void>();
 
   protected readonly store = inject(ChooseStore);
-  protected readonly locked = computed(() => this.store.busy() || this.store.spinning());
   protected readonly name = computed(() => {
     const d = this.data();
     const g = d.tally.find(t => Number(t.igdb_id) === Number(d.myVote));

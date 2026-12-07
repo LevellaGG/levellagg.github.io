@@ -18,7 +18,6 @@ export class AdminPanelComponent {
   private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('title');
 
   protected readonly action = computed(() => adminAction(this.round(), this.gameCount()));
-  protected readonly locked = computed(() => this.store.busy() || this.store.spinning());
 
   protected open(): void {
     this.store.open(this.titleInput()?.nativeElement.value.trim() ?? '');

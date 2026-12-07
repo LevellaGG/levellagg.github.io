@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Session } from '@supabase/supabase-js';
 import {
   BehaviorSubject, catchError, debounceTime, filter, finalize, forkJoin, map, Observable, of, Subject, switchMap, take,
@@ -43,6 +43,10 @@ export class ChooseStore {
   readonly busy = signal(false);
   // the wheel is spinning: reloads are held until it stops
   readonly spinning = signal(false);
+  // buttons are disabled: a request is in flight or the wheel is spinning
+  readonly locked = computed(() => this.busy() || this.spinning());
+  // the winner modal is saving the result: Escape / backdrop must not close it
+  readonly winnerSaving = signal(false);
   readonly q = signal('');
   readonly results = signal<SearchGame[] | null>(null);
   readonly searching = signal(false);

@@ -20,7 +20,6 @@ export class GameSearchComponent {
   private readonly archive = inject(ArchiveService);
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('q');
 
-  protected readonly locked = computed(() => this.store.busy() || this.store.spinning());
   protected readonly active = computed(() => this.store.q().trim().length >= 2);
 
   protected readonly rows = computed(() => {

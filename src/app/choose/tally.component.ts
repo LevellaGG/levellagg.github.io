@@ -20,7 +20,6 @@ export class TallyComponent {
   protected readonly store = inject(ChooseStore);
   private readonly archive = inject(ArchiveService);
 
-  protected readonly locked = computed(() => this.store.busy() || this.store.spinning());
   // the "nobody proposed anything" note is only for open rounds (closed/done show the wheel's note)
   protected readonly wheelShown = computed(() => this.data().st === 'closed' || this.data().st === 'done');
 

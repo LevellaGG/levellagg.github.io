@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../services/auth.service.ts';
 import { AdminPanelComponent } from './admin-panel.component.ts';
@@ -8,12 +8,13 @@ import { GameSearchComponent } from './game-search.component.ts';
 import { HistoryComponent } from './history.component.ts';
 import { MyPickComponent } from './my-pick.component.ts';
 import { TallyComponent } from './tally.component.ts';
+import { WheelComponent } from './wheel.component.ts';
 
 // The "Выбор игры" tab, rendered on the real #view-choose section
 @Component({
   selector: 'section[app-choose]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdminPanelComponent, MyPickComponent, GameSearchComponent, TallyComponent, HistoryComponent],
+  imports: [AdminPanelComponent, MyPickComponent, GameSearchComponent, TallyComponent, HistoryComponent, WheelComponent],
   templateUrl: './choose.component.html',
 })
 export class ChooseComponent {
@@ -21,7 +22,6 @@ export class ChooseComponent {
   private readonly search = viewChild(GameSearchComponent);
 
   protected readonly CHOOSE_CHIP = CHOOSE_CHIP;
-  protected readonly locked = computed(() => this.store.busy() || this.store.spinning());
 
   constructor() {
     if (!this.store.available) return;

@@ -20,6 +20,7 @@
 - Production base href: `/levellaggames.github.io/`. Local dev: `http://localhost:8000`, base href `/`.
 - No Angular Router, no URL-based state. Only the Twitch `error=` cleanup touches the URL.
 - No new tests, no component tests, no Vitest/Karma; remove CLI test scaffolding. `npm test` = `node --test tests/`.
+- No accessibility work (owner's decision): existing `aria-*`/`role` attributes are copied along with the markup as-is; nothing new is added or audited.
 - No `[innerHTML]` with data. Links/covers/avatars go through the ported `safeUrl()`.
 - `supabase/` is not changed (except committing the pending `igdb-search` change in Task 1).
 

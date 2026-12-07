@@ -20,6 +20,7 @@
 - Production base href: `/levellaggames.github.io/`. Local dev: `http://localhost:8000`, base href `/`.
 - No Angular Router, no URL-based state. Only the Twitch `error=` cleanup touches the URL.
 - No new tests, no component tests, no Vitest/Karma; remove CLI test scaffolding. `npm test` = `node --test tests/`.
+- No `providedIn` on any service: every injectable is `@Injectable()` and provided explicitly (app-wide ones in `app.config.ts` `providers`).
 - No accessibility work (owner's decision): existing `aria-*`/`role` attributes are copied along with the markup as-is; nothing new is added or audited.
 - No `[innerHTML]` with data. Links/covers/avatars go through the ported `safeUrl()`.
 - `supabase/` is not changed (except committing the pending `igdb-search` change in Task 1).
@@ -122,10 +123,11 @@ Verification convention for UI tasks: run `npm start` (Angular, :8000, dev proje
 
 **Files:**
 - Create: `src/app/services/{supabase,auth,rounds,archive,view-state}.service.ts`
+- Modify: `src/app/app.config.ts` (add the five services to `providers`)
 
 **Interfaces:**
 - Consumes: `ENVS`, `pickEnv`, `errorText`, `requireRows`, `sortTally`, core types; `environment.requestedEnv`.
-- Produces (all `@Injectable({ providedIn: 'root' })`):
+- Produces (all plain `@Injectable()` — no `providedIn`; each is listed explicitly in `providers` of `src/app/app.config.ts`):
   - `SupabaseService`: `readonly client: SupabaseClient | null` (null if creation throws), `readonly env: 'prod'|'dev'`. Options `{ auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } }` — implicit flow, unchanged.
   - `ViewStateService`: signals `tab: WritableSignal<Tab>` (`Tab = 'games'|'choose'|'stats'|'about'`), `year`, `tags`, `status`, `rec`, `q`, `view: 'cards'|'list'` (persisted to `localStorage['view']`), `modal: WritableSignal<null | {kind:'game', id:string} | {kind:'winner', round: Round, game: TallyRow}>`; methods `setTab(t)`, `toggleTag(t)`, `toggleStatus(s)`, `toggleRec(r)`, `setView(v)`, `closeModal()`, `rememberTabForLogin()` (writes `sessionStorage['lg-return-tab']`), and on construction restores-and-removes that key once.
   - `AuthService`: signals `session`, `isAdmin: Signal<boolean>`, `profile: Signal<{name: string, avatar: string} | null>`; `signIn(): Promise<void>` (calls `viewState.rememberTabForLogin()`, then `signInWithOAuth({provider:'twitch', options:{redirectTo: location.origin + location.pathname}})`), `signOut()`; an `authChanged` signal/counter bumped on every `onAuthStateChange` (deferred with `setTimeout(…,0)` — never call Supabase inside the callback). Constructor runs the startup `error=` handling ported verbatim from `js/backend.js` (including the uncommitted `access_denied` rule). Name fallback chain and avatar fallback as in `renderAuthBox`.
@@ -172,10 +174,11 @@ Verification convention for UI tasks: run `npm start` (Angular, :8000, dev proje
 
 **Files:**
 - Create: `src/app/choose/choose.store.ts`, `src/app/choose/{choose,admin-panel,my-pick,game-search,tally,history}.component.ts` (+ `.html`)
+- Modify: `src/app/app.config.ts` (add `ChooseStore` to `providers`)
 
 **Interfaces:**
 - Consumes: `RoundsService`, `AuthService`, `ArchiveService` (for `archiveMatch`), `ViewStateService`, `rounds-core.ts`, `errorText`.
-- Produces: `ChooseStore` (`providedIn: 'root'`, survives tab switches): signals `data: Signal<ChooseData | null>` (`{session, admin, round, st, tally, rejected, myVote, history}`), `loadError`, `error` (shown once, cleared after next paint), `busy`, `spinning`, `q`, `results`, `searching`, `searchError`, `wheelRot: {roundId, rot} | null`; methods `load()`, `act(fn, onOk?)`, `pick(id)`, `withdraw()`, `reject(id)`, `open(title)`, `close()`, `reopen()`, `signIn()`, `searchInput(value)`, and `setSpinning(b)` / `markPending()` for Task 7. Semantics ported from `rounds.js`: `seq` stale-response guard; while `spinning`, `load()` sets `pending` instead of reloading; `act` locks all action buttons (`busy`), then reloads even on error; search debounce **450 ms** with `searchSeq` guard, min 2 chars; `pick` clears search on success; `reject` asks `confirm('Отклонить игру?')`.
+- Produces: `ChooseStore` (plain `@Injectable()`, provided explicitly in `app.config.ts` so it survives tab switches — not in `ChooseComponent.providers`, which would reset it on every mount): signals `data: Signal<ChooseData | null>` (`{session, admin, round, st, tally, rejected, myVote, history}`), `loadError`, `error` (shown once, cleared after next paint), `busy`, `spinning`, `q`, `results`, `searching`, `searchError`, `wheelRot: {roundId, rot} | null`; methods `load()`, `act(fn, onOk?)`, `pick(id)`, `withdraw()`, `reject(id)`, `open(title)`, `close()`, `reopen()`, `signIn()`, `searchInput(value)`, and `setSpinning(b)` / `markPending()` for Task 7. Semantics ported from `rounds.js`: `seq` stale-response guard; while `spinning`, `load()` sets `pending` instead of reloading; `act` locks all action buttons (`busy`), then reloads even on error; search debounce **450 ms** with `searchSeq` guard, min 2 chars; `pick` clears search on success; `reject` asks `confirm('Отклонить игру?')`.
 - `ChooseComponent` calls `store.load()` on init and whenever `auth.authChanged` changes while mounted. `Изменить` focuses and scrolls the search input (`block:'center', behavior:'smooth'`). Enter in the round-title input = open.
 
 - [ ] **Step 1: Implement `ChooseStore`** per the interface.

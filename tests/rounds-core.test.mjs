@@ -1,10 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const { roundState, archiveMatch } = require('../js/rounds-core.js');
-const { pickEnv, ENVS, errorText, requireRows } = require('../js/backend.js');
+import { roundState, archiveMatch, sortTally, thumbUrl, searchAction, adminAction } from '../src/app/core/rounds-core.ts';
+import { pickEnv, ENVS } from '../src/app/core/env.ts';
+import { errorText, requireRows } from '../src/app/core/errors.ts';
 
 const sess = { user: { id: 'u' } };
 
@@ -56,8 +54,6 @@ test('requireRows: empty result means round closed', () => {
   assert.throws(() => requireRows(null), (e) => e.message === 'round_not_open');
   assert.deepEqual(requireRows([{ igdb_id: 1 }]), [{ igdb_id: 1 }]);
 });
-
-const { sortTally, thumbUrl, searchAction, adminAction } = require('../js/rounds-core.js');
 
 test('sortTally: vote_count desc, then first_at asc, no mutation', () => {
   const rows = [

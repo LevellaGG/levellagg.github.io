@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-const { normalizeTitle } = createRequire(import.meta.url)('../js/common.js');
+import { normalizeTitle } from '../src/app/core/text.ts';
 
 test('normalizeTitle lowercases, ё→е, trims, collapses whitespace', () => {
   assert.equal(normalizeTitle('  Ёлка   ПАРТИ\t2 '), 'елка парти 2');

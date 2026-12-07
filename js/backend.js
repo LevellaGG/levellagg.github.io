@@ -148,6 +148,10 @@ if (IS_BROWSER) {
   // cancelling Twitch sign-in returns #error=... / ?error=... — remove it from the URL
   const _q = new URLSearchParams(location.search), _h = new URLSearchParams(location.hash.slice(1));
   if (_q.has('error') || _h.has('error')) {
+    // a cancelled Twitch prompt (access_denied) is not worth a message; anything else is a real failure
+    const _code = _q.get('error') || _h.get('error');
+    const _desc = _q.get('error_description') || _h.get('error_description') || _code;
+    if (_code !== 'access_denied') setTimeout(() => alert('Не удалось войти через Twitch: ' + _desc), 0);
     _q.delete('error'); _q.delete('error_code'); _q.delete('error_description');
     const qs = _q.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (_h.has('error') ? '' : location.hash));

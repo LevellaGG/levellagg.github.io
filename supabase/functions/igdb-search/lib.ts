@@ -8,8 +8,10 @@
 // fetched text, so ids are verified via the legacy enum only; confirm live in Task 9.
 const GAME_TYPES = '0,4,8,9,10,11';
 
+// Browser Origin has no path: the live site https://levellagg.github.io/levellaggames.github.io/
+// sends "https://levellagg.github.io".
 const ALLOWED_ORIGINS = [
-  'https://levellaggames.github.io',
+  'https://levellagg.github.io',
   'http://localhost:8000',
   'http://127.0.0.1:8000',
 ];

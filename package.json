@@ -2,11 +2,29 @@
   "name": "levellaggames-site",
   "private": true,
   "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "start:prod": "ng serve --configuration=development-prod",
+    "build": "ng build",
     "test": "node --test tests/",
     "dev": "node scripts/dev-server.mjs",
     "dev:prod": "node scripts/dev-server.mjs --prod"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.1"
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "typescript": "~6.0.2"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@supabase/supabase-js": "^2",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
   }
 }

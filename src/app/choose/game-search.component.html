@@ -1,0 +1,29 @@
+<label class="search choose-search-box">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input #q id="chooseQ" type="search" placeholder="Найди игру…" autocomplete="off"
+    [value]="store.q()" (input)="store.searchInput($any($event.target).value)">
+</label>
+<div id="chooseResults" class="choose-results">@if (active()) {
+  @if (store.searching()) {
+    <p class="choose-note">Ищу…</p>
+  } @else if (store.searchError()) {
+    <p class="choose-error">{{ store.searchError() }}</p>
+  } @else if (!rows().length) {
+    <p class="choose-note">Ничего не нашлось</p>
+  } @else {
+    @for (r of rows(); track r.g.igdb_id) {
+      <div class="sr-row {{ r.a.kind }}">
+        <app-cover [url]="r.cover" [title]="r.g.name" cls="sr-cover" />
+        <div class="sr-info">
+          <b>{{ r.g.name }}</b>
+          <span class="choose-meta">{{ r.meta }}</span>
+          @if (r.inArchive) {
+            <span class="choose-badge warn">уже в архиве</span>
+          }
+        </div>
+        <button class="choose-btn" [class.primary]="r.primary" [disabled]="r.a.disabled || locked()"
+          (click)="store.pick(r.g.igdb_id)">{{ r.a.label }}</button>
+      </div>
+    }
+  }
+}</div>

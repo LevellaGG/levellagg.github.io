@@ -1,0 +1,46 @@
+@if (!store.available) {
+  <div class="empty"><b>Сервис временно недоступен</b>Попробуй обновить страницу позже</div>
+} @else if (store.data(); as d) {
+  <div class="choose">
+    <div class="choose-head">
+      <h2 class="choose-title">{{ d.round?.title || 'Выбор игры' }}</h2>
+      @if (d.round; as r) {
+        <span class="choose-chip st-{{ r.status }}">{{ CHOOSE_CHIP[r.status] || '' }}</span>
+      }
+    </div>
+    <p class="choose-error" [hidden]="!store.error()">{{ store.error() }}</p>
+    @if (d.admin) {
+      <div app-admin-panel [round]="d.round" [gameCount]="d.tally.length"></div>
+    }
+    @if (d.st === 'none') {
+      <div class="empty choose-empty"><b>Сейчас приём игр закрыт</b>Загляни позже</div>
+    }
+    @if (d.st === 'open-guest') {
+      <div class="choose-cta"><button class="choose-btn primary" [disabled]="locked()" (click)="store.signIn()">Войди через Twitch, чтобы предложить игру</button></div>
+    }
+    @if (d.st === 'open-voter') {
+      @if (d.myVote != null) {
+        <div app-my-pick [data]="d" (edit)="focusSearch()"></div>
+      }
+      <div app-game-search [data]="d"></div>
+    }
+    @if (d.st === 'closed' || d.st === 'done') {
+      @if (!d.tally.length) {
+        <div class="choose-wheel"><p class="choose-note">В раунде нет игр</p></div>
+      } @else {
+        <!-- Task 7: <app-wheel> (div.choose-wheel with .wheel-now, the canvas and the «Крутить» button) goes here -->
+      }
+    }
+    @if (d.st !== 'none') {
+      <app-tally [data]="d" />
+    }
+    <section app-history [list]="d.history"></section>
+  </div>
+} @else if (store.loadError()) {
+  <div class="choose">
+    <p class="choose-error">{{ store.loadError() }}</p>
+    <button class="choose-btn" [disabled]="locked()" (click)="store.reload()">Обновить</button>
+  </div>
+} @else {
+  <div class="choose"><p class="choose-note">Загрузка…</p></div>
+}

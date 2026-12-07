@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { SupabaseClient } from '@supabase/supabase-js';
+import { Session, SupabaseClient } from '@supabase/supabase-js';
 import { defer, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { requireRows } from '../core/errors.ts';
 import { HistoryEntry, Round, SearchGame, TallyRow } from '../core/types.ts';
@@ -17,6 +17,19 @@ export class RoundsService {
 
   private session$(client: SupabaseClient) {
     return defer(() => client.auth.getSession()).pipe(map(r => r.data.session));
+  }
+
+  session(): Observable<Session | null> {
+    return this.run(c => this.session$(c));
+  }
+
+  // RPC errors count as "not admin"
+  isAdmin(): Observable<boolean> {
+    return this.run(c =>
+      this.session$(c).pipe(
+        switchMap(s => (!s ? of(false) : defer(() => c.rpc('is_admin')).pipe(map(({ data, error }) => !error && data === true)))),
+      ),
+    );
   }
 
   currentRound(): Observable<Round | null> {

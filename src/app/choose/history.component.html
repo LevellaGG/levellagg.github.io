@@ -1,0 +1,16 @@
+<h3 class="choose-h">Прошлые победители</h3>
+@if (rows().length) {
+  <div class="history-list">
+    @for (h of rows(); track h.key) {
+      <div class="history-row">
+        <app-cover [url]="h.cover" [title]="h.name" cls="history-cover" />
+        <div class="history-info">
+          <b>{{ h.name }}</b>
+          <span class="choose-meta">{{ h.meta }}</span>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <p class="choose-note">Пока пусто</p>
+}

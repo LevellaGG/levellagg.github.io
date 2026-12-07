@@ -1,0 +1,12 @@
+<span class="choose-admin-label">админ</span>
+@if (action() === 'close') {
+  <button class="choose-btn" [disabled]="locked()" (click)="store.close()">Закрыть приём</button>
+}
+@if (action() === 'reopen' || action() === 'reopen-or-open') {
+  <button class="choose-btn" [disabled]="locked()" (click)="store.reopen()">Открыть снова</button>
+}
+@if (action() === 'open' || action() === 'reopen-or-open') {
+  <input #title id="chooseTitle" class="choose-input" type="text" maxlength="100" placeholder="Название раунда (необязательно)" autocomplete="off"
+    (keydown.enter)="open()">
+  <button class="choose-btn primary" [disabled]="locked()" (click)="open()">Открыть приём игр</button>
+}

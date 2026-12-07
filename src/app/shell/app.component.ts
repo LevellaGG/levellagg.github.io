@@ -4,6 +4,7 @@ import { filter, fromEvent } from 'rxjs';
 import { AboutComponent } from '../about/about.component';
 import { ArchiveComponent } from '../archive/archive.component.ts';
 import { GameModalComponent } from '../archive/game-modal.component.ts';
+import { ChooseComponent } from '../choose/choose.component.ts';
 import { StatsComponent } from '../stats/stats.component.ts';
 import { AuthBoxComponent } from '../auth-box/auth-box.component';
 import { hasRec } from '../core/archive-core.ts';
@@ -16,7 +17,7 @@ import { applyTheme } from '../shared/theme.ts';
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AboutComponent, AuthBoxComponent, ArchiveComponent, StatsComponent, GameModalComponent],
+  imports: [AboutComponent, AuthBoxComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {

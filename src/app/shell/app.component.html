@@ -52,14 +52,13 @@
 <main class="wrap">
   @switch (tab()) {
     @case ('games') {
-      <!-- placeholder until the archive components exist -->
-      <section id="view-games"></section>
+      <section id="view-games" app-archive></section>
     }
     @case ('choose') {
       <section id="view-choose"></section>
     }
     @case ('stats') {
-      <section id="view-stats"></section>
+      <section id="view-stats" app-stats></section>
     }
     @case ('about') {
       <section id="view-about" class="about"><app-about /></section>
@@ -71,4 +70,8 @@
   <span id="updated">{{ updatedText() }}</span>
 </footer>
 
-<div id="modalRoot"></div>
+<div id="modalRoot">
+  @if (modalGame(); as g) {
+    <div app-game-modal [game]="g"></div>
+  }
+</div>

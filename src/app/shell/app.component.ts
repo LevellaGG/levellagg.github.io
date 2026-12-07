@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent } from 'rxjs';
 import { AboutComponent } from '../about/about.component';
+import { ArchiveComponent } from '../archive/archive.component.ts';
+import { GameModalComponent } from '../archive/game-modal.component.ts';
+import { StatsComponent } from '../stats/stats.component.ts';
 import { AuthBoxComponent } from '../auth-box/auth-box.component';
 import { hasRec } from '../core/archive-core.ts';
 import { plural } from '../core/text.ts';
@@ -13,7 +16,7 @@ import { applyTheme } from '../shared/theme.ts';
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AboutComponent, AuthBoxComponent],
+  imports: [AboutComponent, AuthBoxComponent, ArchiveComponent, StatsComponent, GameModalComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
@@ -30,6 +33,12 @@ export class AppComponent {
     { id: 'about', label: 'О проекте' },
   ];
   protected readonly tab = this.viewState.tab;
+
+  // The game shown in the modal (nothing is rendered when the id is unknown)
+  protected readonly modalGame = computed(() => {
+    const m = this.viewState.modal();
+    return m?.kind === 'game' ? this.archive.data().games.find(g => g.id === m.id) : undefined;
+  });
 
   protected readonly title = computed(() => this.archive.data().settings.siteTitle || 'Архив прохождений');
   protected readonly subtitle = computed(() => this.archive.data().settings.subtitle || '');

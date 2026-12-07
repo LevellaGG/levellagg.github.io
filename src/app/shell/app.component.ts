@@ -1,0 +1,91 @@
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, fromEvent } from 'rxjs';
+import { AboutComponent } from '../about/about.component';
+import { AuthBoxComponent } from '../auth-box/auth-box.component';
+import { hasRec } from '../core/archive-core.ts';
+import { plural } from '../core/text.ts';
+import { ArchiveService } from '../services/archive.service.ts';
+import { AuthService } from '../services/auth.service.ts';
+import { Tab, ViewStateService } from '../services/view-state.service.ts';
+import { applyTheme } from '../shared/theme.ts';
+
+@Component({
+  selector: 'app-root',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AboutComponent, AuthBoxComponent],
+  templateUrl: './app.component.html',
+})
+export class AppComponent {
+  protected readonly viewState = inject(ViewStateService);
+  private readonly archive = inject(ArchiveService);
+  // Injected so that it is constructed at startup (login error cleanup, session tracking)
+  private readonly _auth = inject(AuthService);
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
+
+  protected readonly tabs: { id: Tab; label: string }[] = [
+    { id: 'games', label: 'Игры' },
+    { id: 'choose', label: 'Выбор игры' },
+    { id: 'stats', label: 'Статистика' },
+    { id: 'about', label: 'О проекте' },
+  ];
+  protected readonly tab = this.viewState.tab;
+
+  protected readonly title = computed(() => this.archive.data().settings.siteTitle || 'Архив прохождений');
+  protected readonly subtitle = computed(() => this.archive.data().settings.subtitle || '');
+
+  protected readonly heroStats = computed(() => {
+    const games = this.archive.data().games;
+    const years = new Set(games.map(g => g.year)).size;
+    return {
+      games: games.length,
+      years,
+      yearsWord: plural(years, 'год', 'года', 'лет'),
+      rec: games.filter(hasRec).length,
+    };
+  });
+
+  protected readonly updatedText = computed(() => {
+    const last = this.archive.lastUpdated();
+    return last
+      ? 'Обновлено ' + new Date(last).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+      : '';
+  });
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+
+    this.archive
+      .load()
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe({
+        next: d => {
+          applyTheme(d.settings.theme);
+          if (d.settings.siteTitle) document.title = d.settings.siteTitle;
+        },
+        error: e => console.error(e),
+      });
+
+    fromEvent<KeyboardEvent>(document, 'keydown')
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe(e => {
+        if (e.key === 'Escape') this.viewState.closeModal();
+      });
+
+    fromEvent<KeyboardEvent>(document, 'keydown')
+      .pipe(
+        filter(e => e.key === '/' && document.activeElement?.tagName !== 'INPUT'),
+        takeUntilDestroyed(destroyRef),
+      )
+      .subscribe(e => {
+        e.preventDefault();
+        this.searchInput().nativeElement.focus();
+      });
+  }
+
+  // Typing in the search box while on another tab switches to the games tab
+  protected onSearch(value: string): void {
+    this.viewState.q.set(value);
+    if (this.tab() !== 'games') this.viewState.setTab('games');
+  }
+}

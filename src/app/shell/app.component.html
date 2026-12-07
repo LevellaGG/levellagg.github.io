@@ -1,0 +1,74 @@
+<header class="hero">
+  <svg class="corner l" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+    <path d="M4 116V4h110"/><path d="M16 104V16h60l10 10h20"/><path d="M28 70V28h34"/>
+    <path d="M16 60h-6M86 16v-6"/><rect x="58" y="24" width="8" height="8" fill="currentColor"/>
+  </svg>
+  <svg class="corner r" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+    <path d="M4 116V4h110"/><path d="M16 104V16h60l10 10h20"/><path d="M28 70V28h34"/>
+    <path d="M16 60h-6M86 16v-6"/><rect x="58" y="24" width="8" height="8" fill="currentColor"/>
+  </svg>
+  <div class="globe-line"></div>
+  <svg class="globe" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true">
+    <circle cx="100" cy="100" r="96"/>
+    <ellipse class="meridian" cx="100" cy="100" rx="96" ry="96" style="animation-delay:-0.00s"/>
+    <ellipse class="meridian" cx="100" cy="100" rx="96" ry="96" style="animation-delay:-2.33s"/>
+    <ellipse class="meridian" cx="100" cy="100" rx="96" ry="96" style="animation-delay:-4.67s"/>
+    <ellipse class="meridian" cx="100" cy="100" rx="96" ry="96" style="animation-delay:-7.00s"/>
+    <ellipse class="meridian" cx="100" cy="100" rx="96" ry="96" style="animation-delay:-9.33s"/>
+    <ellipse class="meridian" cx="100" cy="100" rx="96" ry="96" style="animation-delay:-11.67s"/>
+    <ellipse cx="100" cy="100" rx="96" ry="18"/><ellipse cx="100" cy="62" rx="88" ry="14"/><ellipse cx="100" cy="138" rx="88" ry="14"/>
+    <ellipse cx="100" cy="30" rx="58" ry="8"/><ellipse cx="100" cy="170" rx="58" ry="8"/>
+  </svg>
+  <div class="floor"></div>
+  <div class="hero-top">
+    <div>
+      <h1 class="logo" id="siteTitle">{{ title() }}</h1>
+      <p class="subtitle" id="siteSubtitle">{{ subtitle() }}</p>
+    </div>
+    <div class="hero-stats" id="heroStats">
+      <div class="hero-stat"><b>{{ heroStats().games }}</b><span>игр всего</span></div>
+      <div class="hero-stat"><b>{{ heroStats().years }}</b><span>{{ heroStats().yearsWord }}</span></div>
+      <div class="hero-stat"><b>{{ heroStats().rec }}</b><span>с записями</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap nav-inner" style="padding-left:24px;padding-right:24px">
+    <div class="tabs">
+      @for (t of tabs; track t.id) {
+        <button class="tab" [class.active]="tab() === t.id" (click)="viewState.setTab(t.id)">{{ t.label }}</button>
+      }
+    </div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input #search id="q" type="search" placeholder="Поиск по названию…" autocomplete="off"
+        [value]="viewState.q()" (input)="onSearch($any($event.target).value)">
+    </label>
+    <app-auth-box class="auth-box" id="authBox" />
+  </div>
+</nav>
+
+<main class="wrap">
+  @switch (tab()) {
+    @case ('games') {
+      <!-- placeholder until the archive components exist -->
+      <section id="view-games"></section>
+    }
+    @case ('choose') {
+      <section id="view-choose"></section>
+    }
+    @case ('stats') {
+      <section id="view-stats"></section>
+    }
+    @case ('about') {
+      <section id="view-about" class="about"><app-about /></section>
+    }
+  }
+</main>
+
+<footer>
+  <span id="updated">{{ updatedText() }}</span>
+</footer>
+
+<div id="modalRoot"></div>

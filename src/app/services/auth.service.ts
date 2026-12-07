@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Session } from '@supabase/supabase-js';
 import {
-  asapScheduler, catchError, defer, forkJoin, map, merge, Observable, observeOn, of, shareReplay,
+  asapScheduler, catchError, defer, distinctUntilChanged, forkJoin, map, merge, Observable, observeOn, of, shareReplay,
   switchMap, tap, throwError,
 } from 'rxjs';
 import { SupabaseService, UNAVAILABLE } from './supabase.service.ts';
@@ -38,6 +38,8 @@ export class AuthService {
             this.profile.set(null);
           }
         }),
+        // the startup emits the same session twice (getSession + INITIAL_SESSION): look it up once
+        distinctUntilChanged((a, b) => a?.user.id === b?.user.id && a?.access_token === b?.access_token),
         switchMap(session => (session ? this.resolveUser(session) : of(null))),
       )
       .subscribe(r => {
@@ -77,7 +79,7 @@ export class AuthService {
   private createAuthChanges(): Observable<Session | null> {
     const client = this.client;
     if (!client) return of(null);
-    const initial$ = defer(() => client.auth.getSession()).pipe(map(r => r.data.session));
+    const initial$ = defer(() => client.auth.getSession()).pipe(map(r => r.data.session), catchError(() => of(null)));
     const changes$ = new Observable<Session | null>(sub => {
       const { data } = client.auth.onAuthStateChange((_event, session) => sub.next(session));
       return () => data.subscription.unsubscribe();

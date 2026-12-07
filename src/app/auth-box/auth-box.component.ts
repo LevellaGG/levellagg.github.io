@@ -7,17 +7,18 @@ import { AuthService } from '../services/auth.service.ts';
   selector: 'app-auth-box',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (auth.session()) {
+    @if (!auth.session()) {
+      <button class="auth-btn" id="authIn" (click)="signIn()">Войти через Twitch</button>
+    } @else if (auth.profile(); as p) {
+      <!-- signed in: nothing is rendered until the profile/admin lookup resolves -->
       @if (avatar(); as a) {
         <img class="auth-avatar" [src]="a" alt="">
       }
-      <span class="auth-name">{{ auth.profile()?.name ?? 'Зритель' }}</span>
+      <span class="auth-name">{{ p.name }}</span>
       @if (auth.isAdmin()) {
         <span class="auth-badge">админ</span>
       }
       <button class="auth-btn" id="authOut" (click)="signOut()">Выйти</button>
-    } @else {
-      <button class="auth-btn" id="authIn" (click)="signIn()">Войти через Twitch</button>
     }`,
 })
 export class AuthBoxComponent {

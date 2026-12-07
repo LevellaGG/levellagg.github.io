@@ -26,9 +26,11 @@
       <p class="subtitle" id="siteSubtitle">{{ subtitle() }}</p>
     </div>
     <div class="hero-stats" id="heroStats">
+      @if (loaded()) {
       <div class="hero-stat"><b>{{ heroStats().games }}</b><span>игр всего</span></div>
       <div class="hero-stat"><b>{{ heroStats().years }}</b><span>{{ heroStats().yearsWord }}</span></div>
       <div class="hero-stat"><b>{{ heroStats().rec }}</b><span>с записями</span></div>
+      }
     </div>
   </div>
 </header>
@@ -67,7 +69,7 @@
 </main>
 
 <footer>
-  <span id="updated">{{ updatedText() }}</span>
+  <span id="updated">{{ loaded() ? updatedText() : '' }}</span>
 </footer>
 
 <div id="modalRoot">

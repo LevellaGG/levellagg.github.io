@@ -15,9 +15,11 @@ import { YearBarComponent } from './year-bar.component.ts';
   template: `
     <div class="years" id="years" app-year-bar></div>
     <div class="filters" id="filters" app-filter-bar></div>
-    <div class="result-info" id="resultInfo">{{ info() }}</div>
+    <div class="result-info" id="resultInfo">{{ loaded() ? info() : '' }}</div>
     <div id="list">
-      @if (!list().length) {
+      @if (!loaded()) {
+        <!-- nothing until data.json arrives -->
+      } @else if (!list().length) {
         <div class="empty"><b>Ничего не нашлось</b>Попробуй изменить поиск или фильтры</div>
       } @else {
         @for (s of sections(); track s.year) {
@@ -40,6 +42,7 @@ import { YearBarComponent } from './year-bar.component.ts';
 export class ArchiveComponent {
   protected readonly vs = inject(ViewStateService);
   private readonly archive = inject(ArchiveService);
+  protected readonly loaded = this.archive.loaded;
 
   private readonly games = computed(() => this.archive.data().games);
   protected readonly list = computed(() =>

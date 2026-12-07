@@ -8,7 +8,11 @@ export class ArchiveService {
   private readonly http = inject(HttpClient);
   private readonly state = signal<ArchiveData>({ settings: {}, games: [] });
 
+  private readonly loadedState = signal(false);
+
   readonly data = this.state.asReadonly();
+  // true once data.json has been loaded successfully; data-driven UI renders only after that
+  readonly loaded = this.loadedState.asReadonly();
 
   // max of games[].updatedAt and settings.updatedAt ('' when none)
   readonly lastUpdated = computed(() => {
@@ -22,7 +26,10 @@ export class ArchiveService {
   // On error `data` keeps its previous value and the error propagates
   load(): Observable<ArchiveData> {
     return this.http
-      .get<ArchiveData>('data.json', { headers: { 'Cache-Control': 'no-cache' } })
-      .pipe(tap(d => this.state.set(d)));
+      .get<ArchiveData>('data.json', { cache: 'no-cache' })
+      .pipe(tap(d => {
+        this.state.set(d);
+        this.loadedState.set(true);
+      }));
   }
 }

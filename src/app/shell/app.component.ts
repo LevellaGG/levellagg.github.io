@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent } from 'rxjs';
-import { AboutComponent } from '../about/about.component';
+import { AboutComponent } from '../about/about.component.ts';
 import { ArchiveComponent } from '../archive/archive.component.ts';
 import { GameModalComponent } from '../archive/game-modal.component.ts';
 import { ChooseStore } from '../choose/choose.store.ts';
 import { WinnerModalComponent } from '../choose/winner-modal.component.ts';
 import { ChooseComponent } from '../choose/choose.component.ts';
 import { StatsComponent } from '../stats/stats.component.ts';
-import { AuthBoxComponent } from '../auth-box/auth-box.component';
+import { AuthBoxComponent } from '../auth-box/auth-box.component.ts';
 import { hasRec } from '../core/archive-core.ts';
 import { plural } from '../core/text.ts';
 import { ArchiveService } from '../services/archive.service.ts';
@@ -25,6 +25,7 @@ import { applyTheme } from '../shared/theme.ts';
 export class AppComponent {
   protected readonly viewState = inject(ViewStateService);
   private readonly archive = inject(ArchiveService);
+  protected readonly loaded = this.archive.loaded;
   private readonly choose = inject(ChooseStore);
   // Injected so that it is constructed at startup (login error cleanup, session tracking)
   private readonly _auth = inject(AuthService);

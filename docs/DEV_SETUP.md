@@ -167,7 +167,7 @@ The live site (https://levellagg.github.io/levellaggames.github.io/) is built an
 
 - One-time setup: **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
 - The production build uses base href `/levellaggames.github.io/` and the prod Supabase project.
-- Rollback: revert the merge commit on `main` (the workflow redeploys the previous state). To go back to the pre-Angular site, also switch the Pages source back to **Deploy from a branch** (the branch that holds the old static site).
+- Rollback of the cutover merge needs both steps: (1) revert the merge commit on `main`; this also deletes `deploy.yml`, so no workflow redeploys anything. (2) Switch **Settings -> Pages -> Source** back to **Deploy from a branch** (`main`, root). Step 2 is what actually restores the old static site.
 
 ## Troubleshooting
 

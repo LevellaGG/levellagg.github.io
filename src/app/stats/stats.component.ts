@@ -12,6 +12,7 @@ import { ViewStateService } from '../services/view-state.service.ts';
 export class StatsComponent {
   private readonly vs = inject(ViewStateService);
   private readonly archive = inject(ArchiveService);
+  protected readonly loaded = this.archive.loaded;
 
   protected readonly STATUS = STATUS;
   protected readonly stColor: Record<string, string> = {

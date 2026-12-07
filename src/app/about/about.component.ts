@@ -9,7 +9,9 @@ import { ArchiveService } from '../services/archive.service.ts';
 })
 export class AboutComponent {
   private readonly archive = inject(ArchiveService);
-  protected readonly text = computed(
-    () => this.archive.data().settings.about || 'Здесь пока пусто — заполни раздел «О проекте» в админке.',
+  protected readonly text = computed(() =>
+    this.archive.loaded()
+      ? this.archive.data().settings.about || 'Здесь пока пусто — заполни раздел «О проекте» в админке.'
+      : '',
   );
 }

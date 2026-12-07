@@ -1,4 +1,4 @@
-// Site color: 'pink' or 'green' (chosen in the admin panel)
+// Site color: 'pink' or 'green'
 export function applyTheme(theme: string | undefined): void {
   const t = theme === 'green' ? 'green' : 'pink';
   document.documentElement.className = 'theme-' + t;

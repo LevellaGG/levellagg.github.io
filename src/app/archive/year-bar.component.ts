@@ -8,14 +8,17 @@ import { ViewStateService } from '../services/view-state.service.ts';
   selector: 'div[app-year-bar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (loaded()) {
     <button class="year-btn" [class.active]="vs.year() === 'all'" (click)="vs.year.set('all')">Все <small>{{ total() }}</small></button>
     @for (y of years(); track y) {
       <button class="year-btn" [class.active]="vs.year() === y" (click)="vs.year.set(y)">{{ y }} <small>{{ counts().get(y) || 0 }}</small></button>
+    }
     }`,
 })
 export class YearBarComponent {
   protected readonly vs = inject(ViewStateService);
   private readonly archive = inject(ArchiveService);
+  protected readonly loaded = this.archive.loaded;
 
   protected readonly years = computed(() =>
     [...new Set(this.archive.data().games.map(g => g.year))].sort((a, b) => b - a));

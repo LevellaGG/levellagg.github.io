@@ -1,3 +1,4 @@
+@if (loaded()) {
 <div class="stats-grid">
   <div class="kpi"><span>Всего игр</span><b>{{ s().total }}</b><small>за {{ s().years.length }} {{ yearsWord() }}</small></div>
   <div class="kpi"><span>Пройдено</span><b>{{ s().doneCount }}</b><small>{{ s().donePct }}% от всех</small></div>
@@ -46,3 +47,4 @@
     }
   </tbody></table>
 </div>
+}

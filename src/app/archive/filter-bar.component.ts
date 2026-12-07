@@ -9,6 +9,7 @@ import { ViewStateService } from '../services/view-state.service.ts';
   selector: 'div[app-filter-bar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (loaded()) {
     @if (tags().length) {
       <span class="label">Теги:</span>
       @for (t of tags(); track t.tag) {
@@ -29,11 +30,13 @@ import { ViewStateService } from '../services/view-state.service.ts';
       <button [class.active]="vs.view() === 'list'" title="Таблица" (click)="vs.setView('list')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="17" width="18" height="3" rx="1.5"/></svg>
       </button>
-    </div>`,
+    </div>
+    }`,
 })
 export class FilterBarComponent {
   protected readonly vs = inject(ViewStateService);
   private readonly archive = inject(ArchiveService);
+  protected readonly loaded = this.archive.loaded;
 
   protected readonly statuses = Object.entries(STATUS);
   protected readonly tags = computed(() => tagCounts(this.archive.data().games));

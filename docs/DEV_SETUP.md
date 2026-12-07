@@ -1,10 +1,10 @@
 # Dev and production setup (Twitch login, suggestion rounds, wheel)
 
-The site picks its Supabase project automatically (`js/backend.js`):
+The site picks its Supabase project automatically (`pickEnv` in `src/app/core/env.ts`):
 
-- `npm run dev` serves the site on localhost with the **dev/test** project; `npm run dev:prod` serves it with **prod**. (The dev server answers `js/env.js` with the chosen project; the committed `js/env.js` says `prod`.)
-  Note: with `npm run dev:prod`, Twitch login redirects to the **production Site URL** (the live site) unless `http://localhost:8000/**` is also added to the prod project's Redirect URLs.
-- Any other host (GitHub Pages) uses **prod**.
+- `npm start` serves the Angular app on http://localhost:8000 with the **dev/test** project; `npm run start:prod` serves it on the same port with **prod**. The project is chosen by the Angular build configuration (`development` replaces `src/environments/environment.ts` with the dev one; `development-prod` keeps `prod`). This replaces the old `window.LG_ENV` / `js/env.js` mechanism.
+  Note: with `npm run start:prod`, Twitch login redirects to the **production Site URL** (the live site) unless `http://localhost:8000/**` is also added to the prod project's Redirect URLs.
+- `pickEnv` still only allows dev on `localhost` / `127.0.0.1` **and** when the build requests dev. Any other host (GitHub Pages) always uses **prod**.
 
 Production project ref: `ybsuxeviicgghipazycu`. Dev/test project ref: `wdoigvfdculiwzmuxyyj`.
 
@@ -15,8 +15,10 @@ Production project ref: `ybsuxeviicgghipazycu`. Dev/test project ref: `wdoigvfdc
 
 ```bash
 npm install
-npm test          # unit tests
-npm run dev       # serves the site at http://localhost:8000 (bound to 127.0.0.1 only)
+npm test            # unit tests
+npm start           # serves the site at http://localhost:8000 (bound to 127.0.0.1 only), dev project
+npm run start:prod  # same, but with the prod project
+npm run build       # production build into dist/levellag-site/browser
 ```
 
 No Docker or Python needed.
@@ -26,13 +28,7 @@ No Docker or Python needed.
 1. https://supabase.com/dashboard -> **New project**. Name it e.g. `levellag-dev`, pick a region, set a database password (save it somewhere).
 2. Wait until the project is ready. Note the **project ref** (the part of `https://<ref>.supabase.co`).
 3. **Project Settings -> API Keys**: copy the **publishable key** (`sb_publishable_...`). Never use the secret / `service_role` key in the site.
-4. In `js/backend.js` replace the placeholders:
-
-```js
-dev: { url: 'https://DEV_REF.supabase.co', key: 'DEV_PUBLISHABLE_KEY' },
-```
-
-with `https://<dev-ref>.supabase.co` and your publishable key.
+4. In `src/app/core/env.ts` set the `dev` entry of `ENVS` to `https://<dev-ref>.supabase.co` and your publishable key.
 
 ## 3. Auth: Twitch provider and URLs
 
@@ -92,7 +88,7 @@ Use `--project-ref ybsuxeviicgghipazycu` for production.
 
 ## 6. Become admin
 
-1. `npm run dev`, open http://localhost:8000/?tab=choose and **sign in with Twitch** once. A profile is created from your Twitch identity on login.
+1. `npm start`, open http://localhost:8000, open the «Выбор игры» tab and **sign in with Twitch** once. A profile is created from your Twitch identity on login.
 2. In the SQL Editor, find your profile name if unsure:
 
 ```sql
@@ -118,10 +114,10 @@ delete from public.admins where user_id = (select id from public.profiles where 
 ## 7. Run locally
 
 ```bash
-npm run dev
+npm start
 ```
 
-Open http://localhost:8000/?tab=choose (use `http://localhost:8000`, matching the Redirect URLs configured above).
+Open http://localhost:8000 and the «Выбор игры» tab (use `http://localhost:8000`, matching the Redirect URLs configured above).
 
 ## 8. Reset test data (dev only)
 
@@ -138,7 +134,7 @@ Same steps as 3, 5 and 6, on project `ybsuxeviicgghipazycu`, **without seed or r
 - [ ] SQL Editor: `supabase/schema.sql` run (only that file).
 - [ ] Edge Function secrets set and `igdb-search` deployed with **JWT verification OFF** (`--no-verify-jwt` or "Enforce JWT verification" unticked); the function checks the user token itself.
 - [ ] Log in once on the live site, then make yourself admin (step 6 SQL).
-- [ ] Prod key in `ENVS.prod` is the publishable key, not the secret key.
+- [ ] Prod key in `ENVS.prod` (`src/app/core/env.ts`) is the publishable key, not the secret key.
 - [ ] Open the first real round as admin.
 
 ## End-to-end checklist (on localhost)
@@ -163,7 +159,15 @@ Admin:
 Look and feel:
 - [ ] Both themes (pink / green) look right.
 - [ ] Mobile width (~380 px) is usable.
-- [ ] Archive tabs, search and year hash links are unchanged.
+- [ ] Archive tabs and search work.
+
+## Deploy
+
+The live site (https://levellagg.github.io/levellaggames.github.io/) is built and published by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main` (or manually via **Actions -> Deploy to GitHub Pages -> Run workflow**). The workflow runs `npm ci`, `npm test` and `npm run build`, then publishes `dist/levellag-site/browser`.
+
+- One-time setup: **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
+- The production build uses base href `/levellaggames.github.io/` and the prod Supabase project.
+- Rollback: revert the merge commit on `main` (the workflow redeploys the previous state). To go back to the pre-Angular site, also switch the Pages source back to **Deploy from a branch** (the branch that holds the old static site).
 
 ## Troubleshooting
 

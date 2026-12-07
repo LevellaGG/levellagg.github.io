@@ -5,6 +5,3 @@ supabase/.temp/
 /dist
 /.angular
 
-# Temporary copies for running the old site until Task 8
-/data.json
-/uploads/

@@ -1,14 +1,13 @@
 {
   "name": "levellaggames-site",
   "private": true,
+  "type": "module",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "start:prod": "ng serve --configuration=development-prod",
     "build": "ng build",
-    "test": "node --test tests/",
-    "dev": "node scripts/dev-server.mjs",
-    "dev:prod": "node scripts/dev-server.mjs --prod"
+    "test": "node --test tests/"
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",

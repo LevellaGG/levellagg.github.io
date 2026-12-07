@@ -7,7 +7,9 @@ import { AuthService } from '../services/auth.service.ts';
   selector: 'app-auth-box',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (!auth.session()) {
+    @if (!auth.sessionKnown()) {
+      <!-- nothing until the first session emission -->
+    } @else if (!auth.session()) {
       <button class="auth-btn" id="authIn" (click)="signIn()">Войти через Twitch</button>
     } @else if (auth.profile(); as p) {
       <!-- signed in: nothing is rendered until the profile/admin lookup resolves -->

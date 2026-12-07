@@ -18,6 +18,8 @@ export class AuthService {
   private readonly viewState = inject(ViewStateService);
 
   readonly session = signal<Session | null>(null);
+  // false until the first auth emission (session known, signed in or not)
+  readonly sessionKnown = signal(false);
   readonly isAdmin = signal(false);
   readonly profile = signal<Profile | null>(null);
 
@@ -32,6 +34,7 @@ export class AuthService {
       .pipe(
         tap(session => {
           const prev = this.session();
+          this.sessionKnown.set(true);
           this.session.set(session);
           if (!session || prev?.user.id !== session.user.id) {
             this.isAdmin.set(false);

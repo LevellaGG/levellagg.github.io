@@ -63,8 +63,6 @@ export class ChooseStore {
     const d = this.data();
     return !!e && !!d?.round && e.roundId === d.round.id && e.out.length < d.tally.length - 1;
   });
-  // games still on the wheel during an elimination run
-  readonly elimLeft = computed(() => (this.data()?.tally.length ?? 0) - (this.elim()?.out.length ?? 0));
 
   private readonly reload$ = new Subject<void>();
   private readonly spinning$ = new BehaviorSubject(false);

@@ -30,9 +30,6 @@ import { createWheel, Wheel } from './wheel-canvas.ts';
         </div>
         <button class="choose-btn primary choose-spin" [disabled]="store.locked()" (click)="spin()">Крутить</button>
       </div>
-      @if (store.elimActive()) {
-        <p class="choose-note">Осталось игр: {{ store.elimLeft() }}</p>
-      }
     }`,
 })
 export class WheelComponent {

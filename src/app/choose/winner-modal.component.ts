@@ -58,7 +58,10 @@ export class WinnerModalComponent {
   }
 
   protected again(): void {
-    if (!this.store.winnerSaving()) this.vs.closeModal();
+    if (this.store.winnerSaving()) return;
+    // a finished elimination run starts over: every game goes back on the wheel
+    this.store.elim.set(null);
+    this.vs.closeModal();
   }
 
   protected save(): void {

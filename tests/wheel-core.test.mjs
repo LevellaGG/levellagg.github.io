@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildSlices, pickWeighted, secureRandom, targetRotation, sliceAtPointer, easeOutCubic, sliceAlpha,
+  buildSlices, pickWeighted, secureRandom, targetRotation, sliceAtPointer, easeOutCubic, easeOutQuint, sliceAlpha,
+  remainingSlices, inverseSlices,
 } from '../src/app/core/wheel-core.ts';
 
 const TAU = 2 * Math.PI;
@@ -59,4 +60,45 @@ test('sliceAlpha: neighbours differ, including last vs first on an odd count', (
     }
   }
   assert.equal(sliceAlpha(0, 1), 0.85);
+});
+
+test('buildSlices numbers slices from 1', () => {
+  assert.deepEqual(mk([1, 2, 3]).map(s => s.num), [1, 2, 3]);
+});
+
+test('remainingSlices keeps numbers and re-fills the circle', () => {
+  const r = remainingSlices(mk([3, 1, 1]), [1]);
+  assert.deepEqual(r.map(s => s.num), [1, 3]);
+  assert.equal(r[0].start, 0);
+  assert.equal(r[1].end, TAU);
+  assert.ok(Math.abs((r[0].end - r[0].start) / (r[1].end - r[1].start) - 3) < 1e-9);
+});
+
+test('easeOutQuint endpoints', () => {
+  assert.equal(easeOutQuint(0), 0);
+  assert.equal(easeOutQuint(1), 1);
+});
+
+test('targetRotation can land near either edge of the slice, still inside it', () => {
+  const sl = mk([1, 1, 1, 1]);
+  for (const r of [0.001, 0.999]) {
+    const t = targetRotation(sl, 2, 0.7, { rand: () => r });
+    assert.equal(sliceAtPointer(sl, t), 2);
+    const local = ((-Math.PI / 2 - t) % TAU + TAU) % TAU;
+    const frac = (local - sl[2].start) / (sl[2].end - sl[2].start);
+    assert.ok(r < 0.5 ? frac < 0.1 : frac > 0.9, `frac=${frac}`);
+  }
+});
+
+test('inverseSlices: slice size is 1/votes, numbers kept, full circle', () => {
+  const inv = inverseSlices(mk([2, 1, 4]));
+  const w = inv.map(s => s.end - s.start);
+  assert.ok(Math.abs(w[1] / w[0] - 2) < 1e-9);
+  assert.ok(Math.abs(w[0] / w[2] - 2) < 1e-9);
+  assert.deepEqual(inv.map(s => s.num), [1, 2, 3]);
+  assert.equal(inv[0].start, 0);
+  assert.equal(inv[2].end, TAU);
+  // knockouts keep the inverse sizes for the games left
+  const left = remainingSlices(inv, [1]);
+  assert.ok(Math.abs((left[0].end - left[0].start) / (left[1].end - left[1].start) - 2) < 1e-9);
 });

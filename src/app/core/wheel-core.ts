@@ -14,6 +14,8 @@ export interface Slice {
   weight: number;
   start: number;
   end: number;
+  // 1-based position in the original tally; kept when the slice is rebuilt
+  num: number;
 }
 
 export function wheelMod(a: number, m: number): number {
@@ -21,19 +23,45 @@ export function wheelMod(a: number, m: number): number {
 }
 
 export function buildSlices(entries: { igdb_id: number; name: string; vote_count?: number }[]): Slice[] {
-  let total = 0;
-  const weights = entries.map(e => {
-    const w = Math.max(1, e.vote_count || 0);
-    total += w;
-    return w;
-  });
+  return layoutSlices(entries.map((e, i) => ({
+    igdb_id: e.igdb_id,
+    name: e.name,
+    weight: Math.max(1, e.vote_count || 0),
+    num: i + 1,
+  })));
+}
+
+// Lays the weighted items around the full circle, in order.
+function layoutSlices(items: Omit<Slice, 'start' | 'end'>[]): Slice[] {
+  const total = items.reduce((t, s) => t + s.weight, 0);
   let acc = 0;
-  return entries.map((e, i) => {
+  return items.map((s, i) => {
     const start = acc;
-    acc += weights[i];
-    const end = i === entries.length - 1 ? WHEEL_TAU : (acc / total) * WHEEL_TAU;
-    return { igdb_id: e.igdb_id, name: e.name, weight: weights[i], start: start === 0 ? 0 : (start / total) * WHEEL_TAU, end };
+    acc += s.weight;
+    const end = i === items.length - 1 ? WHEEL_TAU : (acc / total) * WHEEL_TAU;
+    return { ...s, start: start === 0 ? 0 : (start / total) * WHEEL_TAU, end };
   });
+}
+
+// The slices left after knockouts: geometry is rebuilt from the kept ones; weights and numbers stay.
+export function remainingSlices(all: Slice[], outIds: number[]): Slice[] {
+  const out = new Set(outIds.map(Number));
+  return layoutSlices(all.filter(s => !out.has(Number(s.igdb_id))));
+}
+
+// The elimination wheel: each slice is sized by 1/votes, so a game with more votes is harder to hit
+// (the slice the wheel stops on is knocked out). Numbers and order stay as in the tally.
+export function inverseSlices(slices: Slice[]): Slice[] {
+  return layoutSlices(slices.map(({ start, end, ...s }) => ({ ...s, weight: 1 / s.weight })));
+}
+
+export const NORMAL_SPIN_MS = 11000;
+// the slice flash/fade after each elimination stop
+export const KNOCKOUT_MS = 900;
+
+// Full turns before the target: about one per second of spin (3 s -> 4, 11 s -> 12).
+export function spinTurns(ms: number): number {
+  return Math.round(ms / 1000) + 1;
 }
 
 export function pickWeighted(slices: Slice[], rand: () => number): number {
@@ -68,10 +96,10 @@ export function targetRotation(
 ): number {
   const o = opts || {};
   const turns = o.turns === undefined ? 6 : o.turns;
-  const jitter = o.jitter === undefined ? 0.5 : o.jitter;
+  const jitter = o.jitter === undefined ? 0.98 : o.jitter;
   const rand = o.rand || secureRandom;
   const s = slices[index];
-  const frac = 0.5 + (rand() - 0.5) * jitter; // 0.5 +/- jitter/2
+  const frac = 0.5 + (rand() - 0.5) * jitter; // 0.5 +/- jitter/2: by default anywhere from 1% to 99% of the slice, so near-misses at the edges happen
   const local = s.start + (s.end - s.start) * frac;
   // Need rotation === WHEEL_POINTER - local (mod 2PI), strictly beyond `turns` full turns.
   const delta = wheelMod(WHEEL_POINTER - local - currentRotation, WHEEL_TAU);
@@ -80,6 +108,10 @@ export function targetRotation(
 
 export function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
+}
+
+export function easeOutQuint(t: number): number {
+  return 1 - Math.pow(1 - t, 5);
 }
 
 // Fill opacity of slice i out of n (the slice color is the neon theme color).

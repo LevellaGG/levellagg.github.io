@@ -49,15 +49,10 @@ export function remainingSlices(all: Slice[], outIds: number[]): Slice[] {
   return layoutSlices(all.filter(s => !out.has(Number(s.igdb_id))));
 }
 
-// Order in which the non-winning slices (indexes into the original list) are knocked out: a uniform shuffle.
-export function eliminationOrder(n: number, winner: number, rand: () => number = secureRandom): number[] {
-  const order: number[] = [];
-  for (let i = 0; i < n; i++) if (i !== winner) order.push(i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return order;
+// The elimination wheel: each slice is sized by 1/votes, so a game with more votes is harder to hit
+// (the slice the wheel stops on is knocked out). Numbers and order stay as in the tally.
+export function inverseSlices(slices: Slice[]): Slice[] {
+  return layoutSlices(slices.map(({ start, end, ...s }) => ({ ...s, weight: 1 / s.weight })));
 }
 
 export const NORMAL_SPIN_MS = 11000;

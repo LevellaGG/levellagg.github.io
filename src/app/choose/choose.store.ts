@@ -55,15 +55,16 @@ export class ChooseStore {
   readonly wheelRot = signal<{ roundId: number; rot: number } | null>(null);
   // the wheel's spin mode; kept for this session only
   readonly spinMode = signal<'normal' | 'elim'>('normal');
-  // The elimination run of a round: one game is knocked out per press of «Крутить».
-  // winId is decided at the first press; `left` are the ids still to knock out, in order; `out` those already out.
-  readonly elim = signal<{ roundId: number; winId: number; left: number[]; out: number[] } | null>(null);
-  // an elimination run is under way for this round (some games still to knock out)
+  // The elimination run of a round: one game is knocked out per press of «Крутить»; `out` are the ids knocked out so far.
+  readonly elim = signal<{ roundId: number; out: number[] } | null>(null);
+  // an elimination run is under way for this round (more than one game still on the wheel)
   readonly elimActive = computed(() => {
     const e = this.elim();
-    const r = this.data()?.round;
-    return !!e && !!r && e.roundId === r.id && e.left.length > 0;
+    const d = this.data();
+    return !!e && !!d?.round && e.roundId === d.round.id && e.out.length < d.tally.length - 1;
   });
+  // games still on the wheel during an elimination run
+  readonly elimLeft = computed(() => (this.data()?.tally.length ?? 0) - (this.elim()?.out.length ?? 0));
 
   private readonly reload$ = new Subject<void>();
   private readonly spinning$ = new BehaviorSubject(false);

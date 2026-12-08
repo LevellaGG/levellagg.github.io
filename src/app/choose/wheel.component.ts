@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { concatMap, filter, finalize, map, Observable, tap } from 'rxjs';
 import {
-  buildSlices, eliminationOrder, pickWeighted, remainingSlices, secureRandom, Slice, targetRotation,
+  buildSlices, inverseSlices, pickWeighted, remainingSlices, secureRandom, Slice, targetRotation,
 } from '../core/wheel-core.ts';
 import { ViewStateService } from '../services/view-state.service.ts';
 import { ChooseData, ChooseStore } from './choose.store.ts';
@@ -31,7 +31,7 @@ import { createWheel, Wheel } from './wheel-canvas.ts';
         <button class="choose-btn primary choose-spin" [disabled]="store.locked()" (click)="spin()">Крутить</button>
       </div>
       @if (store.elimActive()) {
-        <p class="choose-note">Осталось игр: {{ store.elim()!.left.length + 1 }}</p>
+        <p class="choose-note">Осталось игр: {{ store.elimLeft() }}</p>
       }
     }`,
 })
@@ -58,11 +58,7 @@ export class WheelComponent {
       const full = this.slices();
       const d = this.data();
       const r = d.round;
-      // a closed round shows what is left of an elimination run (the store keeps the knocked-out ids)
-      const shown = d.st === 'closed' && r
-        ? untracked(() => remainingSlices(full, this.store.knockedOutIds(r.id)))
-        : full;
-      const wheel = createWheel(canvas, shown, {
+      const wheel = createWheel(canvas, untracked(() => this.shownSlices()), {
         onPointer: s => this.now.set(`${s.num}. ${s.name}`),
       });
       this.wheel = wheel;
@@ -80,6 +76,20 @@ export class WheelComponent {
         if (this.wheel === wheel) this.wheel = null;
       });
     });
+    // switching the mode re-sizes the slices in place (the switch is locked while spinning)
+    effect(() => {
+      this.store.spinMode();
+      untracked(() => this.wheel?.setSlices(this.shownSlices()));
+    });
+  }
+
+  // What the wheel shows: vote-sized slices, or in elimination mode on a closed round,
+  // inverse-sized slices of the games not yet knocked out.
+  private shownSlices(): Slice[] {
+    const full = this.slices();
+    const d = this.data();
+    if (d.st !== 'closed' || !d.round || this.store.spinMode() !== 'elim') return full;
+    return remainingSlices(inverseSlices(full), this.store.knockedOutIds(d.round.id));
   }
 
   protected spin(): void {
@@ -89,21 +99,17 @@ export class WheelComponent {
     const round = d.round;
     if (!wheel || !full.length || this.store.busy() || this.store.spinning() || !round) return;
     this.store.error.set('');
-    // the winner is always picked by votes up front; the elimination only decides the order of the others
     let run$: Observable<number>;
-    if (this.store.elimActive()) {
-      run$ = this.knockOutNext$(wheel, full);
+    if (this.store.spinMode() === 'elim' && full.length > 1) {
+      // a finished run (or none) starts over with every game back on the wheel
+      if (!this.store.elimActive()) this.store.elim.set({ roundId: round.id, out: [] });
+      run$ = this.knockOutNext$(wheel, full, round.id);
     } else {
-      const win = pickWeighted(full, secureRandom);
+      // normal: the slice (sized by votes) the wheel stops on wins
+      this.store.elim.set(null);
       wheel.setSlices(full);
-      if (this.store.spinMode() === 'elim' && full.length > 1) {
-        const left = eliminationOrder(full.length, win).map(i => Number(full[i].igdb_id));
-        this.store.elim.set({ roundId: round.id, winId: Number(full[win].igdb_id), left, out: [] });
-        run$ = this.knockOutNext$(wheel, full);
-      } else {
-        this.store.elim.set(null);
-        run$ = wheel.spinTo(win).pipe(map(() => Number(full[win].igdb_id)));
-      }
+      const win = pickWeighted(full, secureRandom);
+      run$ = wheel.spinTo(win).pipe(map(() => Number(full[win].igdb_id)));
     }
     this.store.setSpinning(true);
     // Leaving the tab mid-spin cancels it: no result is offered and an elimination run is dropped,
@@ -129,21 +135,23 @@ export class WheelComponent {
     sub.add(this.destroyRef.onDestroy(() => sub.unsubscribe()));
   }
 
-  // One elimination step: spin to the next loser, knock it out, re-form the wheel.
-  // Emits the winner's id once the last loser is out; emits nothing while games remain.
-  private knockOutNext$(wheel: Wheel, full: Slice[]): Observable<number> {
-    const e = this.store.elim()!;
-    const id = e.left[0];
-    const idx = remainingSlices(full, e.out).findIndex(s => Number(s.igdb_id) === id);
+  // One elimination step on the inverse-sized wheel: the slice it stops on is knocked out.
+  // Picking by slice size is the same as a uniformly random stop. Emits the winner's id once
+  // a single game is left; emits nothing while more remain.
+  private knockOutNext$(wheel: Wheel, full: Slice[], roundId: number): Observable<number> {
+    const out = this.store.knockedOutIds(roundId);
+    const current = remainingSlices(inverseSlices(full), out);
+    wheel.setSlices(current);
+    const idx = pickWeighted(current, secureRandom);
+    const nextOut = [...out, Number(current[idx].igdb_id)];
     return wheel.spinTo(idx).pipe(
       concatMap(() => wheel.knockOut(idx)),
       tap(() => {
-        const out = [...e.out, id];
-        this.store.elim.set({ ...e, left: e.left.slice(1), out });
-        wheel.setSlices(remainingSlices(full, out));
+        this.store.elim.set({ roundId, out: nextOut });
+        wheel.setSlices(remainingSlices(inverseSlices(full), nextOut));
       }),
-      filter(() => e.left.length === 1),
-      map(() => e.winId),
+      filter(() => current.length === 2),
+      map(() => Number(current[1 - idx].igdb_id)),
     );
   }
 }

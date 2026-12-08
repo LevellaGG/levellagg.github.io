@@ -53,6 +53,10 @@ export class ChooseStore {
   readonly searchError = signal('');
   // where the wheel stopped
   readonly wheelRot = signal<{ roundId: number; rot: number } | null>(null);
+  // the wheel's spin mode; kept for this session only
+  readonly spinMode = signal<'normal' | 'elim'>('normal');
+  // games knocked out by the current elimination run, for the round they belong to
+  readonly knockedOut = signal<{ roundId: number; ids: number[] } | null>(null);
 
   private readonly reload$ = new Subject<void>();
   private readonly spinning$ = new BehaviorSubject(false);
@@ -130,6 +134,12 @@ export class ChooseStore {
   setSpinning(b: boolean): void {
     this.spinning.set(b);
     this.spinning$.next(b);
+  }
+
+  // ids knocked out in this round's elimination run (none for another round)
+  knockedOutIds(roundId: number): number[] {
+    const k = this.knockedOut();
+    return k && k.roundId === roundId ? k.ids : [];
   }
 
   // Request with buttons locked; then reload (on error too: the round state may have changed)

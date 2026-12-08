@@ -525,6 +525,12 @@ footer a { color: var(--muted); }
 .wheel-box { width: 100%; max-width: 520px; }
 .wheel-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
 .choose-spin { font-size: 15px; padding: 10px 30px; font-family: var(--pixel); }
+.wheel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
+/* two-button switch: one segmented control with the active mode filled */
+.wheel-mode { display: flex; }
+.wheel-mode .choose-btn { align-self: auto; margin-top: 0; }
+.wheel-mode .choose-btn:first-child { border-right: 0; }
+.wheel-mode .choose-btn:last-child { border-left: 0; }
 
 .choose-history { display: flex; flex-direction: column; gap: 10px; }
 .history-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }

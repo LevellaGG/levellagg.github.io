@@ -96,10 +96,10 @@ export function targetRotation(
 ): number {
   const o = opts || {};
   const turns = o.turns === undefined ? 6 : o.turns;
-  const jitter = o.jitter === undefined ? 0.96 : o.jitter;
+  const jitter = o.jitter === undefined ? 0.98 : o.jitter;
   const rand = o.rand || secureRandom;
   const s = slices[index];
-  const frac = 0.5 + (rand() - 0.5) * jitter; // 0.5 +/- jitter/2: by default anywhere from 2% to 98% of the slice, so near-misses at the edges happen
+  const frac = 0.5 + (rand() - 0.5) * jitter; // 0.5 +/- jitter/2: by default anywhere from 1% to 99% of the slice, so near-misses at the edges happen
   const local = s.start + (s.end - s.start) * frac;
   // Need rotation === WHEEL_POINTER - local (mod 2PI), strictly beyond `turns` full turns.
   const delta = wheelMod(WHEEL_POINTER - local - currentRotation, WHEEL_TAU);

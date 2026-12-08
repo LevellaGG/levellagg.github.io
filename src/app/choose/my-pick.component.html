@@ -1,0 +1,6 @@
+<span class="choose-mine-label">Твой выбор:</span>
+<b>{{ name() }}</b>
+<span class="choose-mine-actions">
+  <button class="choose-btn" [disabled]="store.locked()" (click)="edit.emit()">Изменить</button>
+  <button class="choose-btn" [disabled]="store.locked()" (click)="store.withdraw()">Отозвать</button>
+</span>

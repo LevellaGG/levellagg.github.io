@@ -1,0 +1,35 @@
+@if (!data().tally.length) {
+  @if (!wheelShown()) {
+    <p class="choose-note">Пока никто ничего не предложил</p>
+  }
+} @else {
+  <h3 class="choose-h">Игры раунда</h3>
+  <div class="tally">
+    @for (c of view().cards; track c.id) {
+      <div class="tally-card" [class.mine]="c.mine" [class.winner]="c.win">
+        <app-cover [url]="c.t.cover_url" [title]="c.t.name" cls="tally-cover" />
+        @if (view().numbered) {
+          <span class="tally-num" [class.dark]="c.alpha > 0.5" [style.--a]="c.alpha">{{ c.num }}</span>
+        }
+        <div class="tally-info">
+          <b class="tally-name">{{ c.t.name }}</b>
+          <span class="choose-meta">{{ c.meta }}</span>
+          <span class="tally-votes">{{ c.votes }}</span>
+          <span class="tally-badges">@if (c.win) {
+            <span class="choose-badge win">победитель</span>
+          }@if (c.mine) {
+            <span class="choose-badge">твой выбор</span>
+          }@if (c.inArchive) {
+            <span class="choose-badge warn">уже в архиве</span>
+          }</span>
+          @if (view().voter && !c.mine) {
+            <button class="choose-btn small" [disabled]="store.locked()" (click)="store.pick(c.id)">Поддержать</button>
+          }
+        </div>
+        @if (view().canReject) {
+          <button class="tally-x" [disabled]="store.locked()" (click)="store.reject(c.id)" title="Отклонить игру" aria-label="Отклонить игру">✕</button>
+        }
+      </div>
+    }
+  </div>
+}

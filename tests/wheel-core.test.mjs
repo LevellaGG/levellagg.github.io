@@ -1,11 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const {
-  buildSlices, pickWeighted, secureRandom, targetRotation, sliceAtPointer, easeOutCubic,
-} = require('../js/wheel-core.js');
+import {
+  buildSlices, pickWeighted, secureRandom, targetRotation, sliceAtPointer, easeOutCubic, sliceAlpha,
+} from '../src/app/core/wheel-core.ts';
 
 const TAU = 2 * Math.PI;
 const mk = (votes) => buildSlices(votes.map((v, i) => ({ igdb_id: i, name: '' + i, vote_count: v })));
@@ -55,7 +52,6 @@ test('easeOutCubic endpoints', () => {
   assert.equal(easeOutCubic(1), 1);
 });
 
-const { sliceAlpha } = require('../js/wheel-core.js');
 test('sliceAlpha: neighbours differ, including last vs first on an odd count', () => {
   for (const n of [2, 3, 4, 5, 7, 8]) {
     for (let i = 0; i < n; i++) {

@@ -1,3 +1,7 @@
 node_modules/
 .superpowers/
 supabase/.temp/
+
+/dist
+/.angular
+

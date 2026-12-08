@@ -29,8 +29,9 @@ test('mapGame skips platforms without abbreviation', () => {
 });
 test('corsHeaders echoes allowed origin, falls back otherwise', () => {
   assert.equal(corsHeaders('http://localhost:8000')['Access-Control-Allow-Origin'], 'http://localhost:8000');
-  assert.equal(corsHeaders('https://evil.com')['Access-Control-Allow-Origin'], 'https://levellaggames.github.io');
-  assert.equal(corsHeaders(null)['Access-Control-Allow-Origin'], 'https://levellaggames.github.io');
+  assert.equal(corsHeaders('https://levellagg.github.io')['Access-Control-Allow-Origin'], 'https://levellagg.github.io');
+  assert.equal(corsHeaders('https://evil.com')['Access-Control-Allow-Origin'], 'https://levellagg.github.io');
+  assert.equal(corsHeaders(null)['Access-Control-Allow-Origin'], 'https://levellagg.github.io');
   const h = corsHeaders(null);
   assert.equal(h['Access-Control-Allow-Headers'], 'authorization, x-client-info, apikey, content-type');
   assert.equal(h['Access-Control-Allow-Methods'], 'POST, OPTIONS');

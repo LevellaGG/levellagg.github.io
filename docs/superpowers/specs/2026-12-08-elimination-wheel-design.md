@@ -25,7 +25,7 @@ Choosing the round's game should be fun to watch on stream. Today the admin pres
 - **Easing:** replace `easeOutCubic` for spins with a stronger, longer tail (e.g. ease-out quart/quint or an exponential decay), more turns for the long spin.
 - **Wheel after a knockout:** slices are rebuilt from the remaining games (proportional to votes, as now). Remaining slices **keep their original numbers**, so they still match the tally cards. Shading alternation is recomputed for the remaining slices.
 - **Tally cards:** eliminated games are dimmed with a «выбыл» badge during the run (state lives in the store alongside `spinning`/`wheelRot`; cleared on reload/new round).
-- **Locking:** the whole elimination counts as one spin: `store.spinning` stays true from first spin to last; no stopping midway. Leaving the tab mid-run lets it finish, as now.
+- **Locking:** the whole elimination counts as one spin: `store.spinning` stays true from first spin to last; no stopping midway. Leaving the tab mid-run cancels the spin: no result, knockouts dropped, the wheel comes back whole.
 - **Switch:** remembered per session in the store (my call; not persisted).
 
 ## Left to the builder

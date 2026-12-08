@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, signal, untracked, viewChild,
+  ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild,
 } from '@angular/core';
 import { concatMap, finalize, from, Observable, tap } from 'rxjs';
 import {
@@ -35,6 +35,7 @@ export class WheelComponent {
 
   protected readonly store = inject(ChooseStore);
   private readonly viewState = inject(ViewStateService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
   // the full name of the game under the pointer, updated live while the wheel spins
@@ -93,21 +94,25 @@ export class WheelComponent {
     const run$ = order.length
       ? this.eliminate$(wheel, full, order, round.id)
       : wheel.spinTo(win);
-    // Not tied to the component's lifetime: leaving the tab mid-spin lets the wheel finish
-    // (drawing into a detached canvas is a no-op), then the result is still offered.
-    run$
+    // Leaving the tab mid-spin cancels it: no result is offered and the knockouts are dropped,
+    // so the wheel comes back whole and can be spun again.
+    let completed = false;
+    const sub = run$
       .pipe(
         finalize(() => {
           this.store.wheelRot.set({ roundId: round.id, rot: wheel.rotation });
+          if (!completed) this.store.knockedOut.set(null);
           this.store.setSpinning(false);
         }),
       )
       .subscribe({
         complete: () => {
+          completed = true;
           const game = d.tally.find(t => Number(t.igdb_id) === Number(full[win].igdb_id));
           if (game) this.viewState.modal.set({ kind: 'winner', round, game });
         },
       });
+    sub.add(this.destroyRef.onDestroy(() => sub.unsubscribe()));
   }
 
   // One spin per loser, in `order` (indexes into `full`): stop on it, knock it out, then re-form the wheel.

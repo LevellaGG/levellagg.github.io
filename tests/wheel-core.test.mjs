@@ -87,3 +87,14 @@ test('easeOutQuint endpoints', () => {
   assert.equal(easeOutQuint(0), 0);
   assert.equal(easeOutQuint(1), 1);
 });
+
+test('targetRotation can land near either edge of the slice, still inside it', () => {
+  const sl = mk([1, 1, 1, 1]);
+  for (const r of [0.001, 0.999]) {
+    const t = targetRotation(sl, 2, 0.7, { rand: () => r });
+    assert.equal(sliceAtPointer(sl, t), 2);
+    const local = ((-Math.PI / 2 - t) % TAU + TAU) % TAU;
+    const frac = (local - sl[2].start) / (sl[2].end - sl[2].start);
+    assert.ok(r < 0.5 ? frac < 0.1 : frac > 0.9, `frac=${frac}`);
+  }
+});

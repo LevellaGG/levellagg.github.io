@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildSlices, pickWeighted, secureRandom, targetRotation, sliceAtPointer, easeOutCubic, sliceAlpha,
+  buildSlices, pickWeighted, secureRandom, targetRotation, sliceAtPointer, easeOutCubic, easeOutQuint, sliceAlpha,
+  remainingSlices, eliminationOrder, spinDuration,
 } from '../src/app/core/wheel-core.ts';
 
 const TAU = 2 * Math.PI;
@@ -59,4 +60,37 @@ test('sliceAlpha: neighbours differ, including last vs first on an odd count', (
     }
   }
   assert.equal(sliceAlpha(0, 1), 0.85);
+});
+
+test('buildSlices numbers slices from 1', () => {
+  assert.deepEqual(mk([1, 2, 3]).map(s => s.num), [1, 2, 3]);
+});
+
+test('remainingSlices keeps numbers and re-fills the circle', () => {
+  const r = remainingSlices(mk([3, 1, 1]), [1]);
+  assert.deepEqual(r.map(s => s.num), [1, 3]);
+  assert.equal(r[0].start, 0);
+  assert.equal(r[1].end, TAU);
+  assert.ok(Math.abs((r[0].end - r[0].start) / (r[1].end - r[1].start) - 3) < 1e-9);
+});
+
+test('eliminationOrder: every loser once, never the winner', () => {
+  for (const [n, w] of [[1, 0], [2, 1], [5, 2], [9, 0]]) {
+    const o = eliminationOrder(n, w, Math.random);
+    assert.equal(o.length, n - 1);
+    assert.ok(!o.includes(w));
+    assert.deepEqual([...o].sort((a, b) => a - b), [...Array(n).keys()].filter(i => i !== w));
+  }
+});
+
+test('spinDuration ramps from 3 s to 11 s', () => {
+  assert.equal(spinDuration(2), 11000);
+  assert.equal(spinDuration(3), 9000);
+  assert.equal(spinDuration(6), 3000);
+  assert.equal(spinDuration(30), 3000);
+});
+
+test('easeOutQuint endpoints', () => {
+  assert.equal(easeOutQuint(0), 0);
+  assert.equal(easeOutQuint(1), 1);
 });

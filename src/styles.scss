@@ -507,6 +507,8 @@ footer a { color: var(--muted); }
 .tally-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tally-name { color: #fff; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
 .tally-card.winner .tally-name { color: var(--neon); text-shadow: var(--glow); }
+.tally-card.out { opacity: .4; filter: grayscale(1); transition: opacity .4s, filter .4s; }
+.tally-card.out .tally-name { text-decoration: line-through; }
 .tally-votes { color: var(--neon); font-weight: 700; font-size: 13px; }
 .tally-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .tally-badges:empty { display: none; }

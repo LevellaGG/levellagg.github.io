@@ -1,9 +1,9 @@
 import {
   ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild,
 } from '@angular/core';
-import { concatMap, finalize, from, Observable, tap } from 'rxjs';
+import { concatMap, filter, finalize, map, Observable, tap } from 'rxjs';
 import {
-  buildSlices, eliminationOrder, pickWeighted, remainingSlices, secureRandom, Slice, spinDuration, targetRotation,
+  buildSlices, eliminationOrder, pickWeighted, remainingSlices, secureRandom, Slice, targetRotation,
 } from '../core/wheel-core.ts';
 import { ViewStateService } from '../services/view-state.service.ts';
 import { ChooseData, ChooseStore } from './choose.store.ts';
@@ -21,13 +21,18 @@ import { createWheel, Wheel } from './wheel-canvas.ts';
     @if (data().admin && data().st === 'closed') {
       <div class="wheel-controls">
         <div class="wheel-mode">
-          <button class="choose-btn small" [class.primary]="store.spinMode() === 'normal'" [disabled]="store.locked()"
+          <button class="choose-btn small" [class.primary]="store.spinMode() === 'normal'"
+            [disabled]="store.locked() || store.elimActive()"
             [attr.aria-pressed]="store.spinMode() === 'normal'" (click)="store.spinMode.set('normal')">Обычное</button>
-          <button class="choose-btn small" [class.primary]="store.spinMode() === 'elim'" [disabled]="store.locked()"
+          <button class="choose-btn small" [class.primary]="store.spinMode() === 'elim'"
+            [disabled]="store.locked() || store.elimActive()"
             [attr.aria-pressed]="store.spinMode() === 'elim'" (click)="store.spinMode.set('elim')">На выбывание</button>
         </div>
         <button class="choose-btn primary choose-spin" [disabled]="store.locked()" (click)="spin()">Крутить</button>
       </div>
+      @if (store.elimActive()) {
+        <p class="choose-note">Осталось игр: {{ store.elim()!.left.length + 1 }}</p>
+      }
     }`,
 })
 export class WheelComponent {
@@ -83,55 +88,62 @@ export class WheelComponent {
     const full = this.slices();
     const round = d.round;
     if (!wheel || !full.length || this.store.busy() || this.store.spinning() || !round) return;
-    // the winner is picked up front in both modes; the elimination only decides the order of the others
-    const win = pickWeighted(full, secureRandom);
-    const order = this.store.spinMode() === 'elim' ? eliminationOrder(full.length, win) : [];
-    // knockouts reset at the start of every spin
-    this.store.knockedOut.set({ roundId: round.id, ids: [] });
-    wheel.setSlices(full);
     this.store.error.set('');
+    // the winner is always picked by votes up front; the elimination only decides the order of the others
+    let run$: Observable<number>;
+    if (this.store.elimActive()) {
+      run$ = this.knockOutNext$(wheel, full);
+    } else {
+      const win = pickWeighted(full, secureRandom);
+      wheel.setSlices(full);
+      if (this.store.spinMode() === 'elim' && full.length > 1) {
+        const left = eliminationOrder(full.length, win).map(i => Number(full[i].igdb_id));
+        this.store.elim.set({ roundId: round.id, winId: Number(full[win].igdb_id), left, out: [] });
+        run$ = this.knockOutNext$(wheel, full);
+      } else {
+        this.store.elim.set(null);
+        run$ = wheel.spinTo(win).pipe(map(() => Number(full[win].igdb_id)));
+      }
+    }
     this.store.setSpinning(true);
-    const run$ = order.length
-      ? this.eliminate$(wheel, full, order, round.id)
-      : wheel.spinTo(win);
-    // Leaving the tab mid-spin cancels it: no result is offered and the knockouts are dropped,
+    // Leaving the tab mid-spin cancels it: no result is offered and an elimination run is dropped,
     // so the wheel comes back whole and can be spun again.
     let completed = false;
+    let winId: number | null = null;
     const sub = run$
       .pipe(
         finalize(() => {
           this.store.wheelRot.set({ roundId: round.id, rot: wheel.rotation });
-          if (!completed) this.store.knockedOut.set(null);
+          if (!completed) this.store.elim.set(null);
           this.store.setSpinning(false);
         }),
       )
       .subscribe({
+        next: id => (winId = id),
         complete: () => {
           completed = true;
-          const game = d.tally.find(t => Number(t.igdb_id) === Number(full[win].igdb_id));
+          const game = winId == null ? null : d.tally.find(t => Number(t.igdb_id) === winId);
           if (game) this.viewState.modal.set({ kind: 'winner', round, game });
         },
       });
     sub.add(this.destroyRef.onDestroy(() => sub.unsubscribe()));
   }
 
-  // One spin per loser, in `order` (indexes into `full`): stop on it, knock it out, then re-form the wheel.
-  private eliminate$(wheel: Wheel, full: Slice[], order: number[], roundId: number): Observable<void> {
-    const ids: number[] = [];
-    return from(order).pipe(
-      concatMap(loser => {
-        const id = Number(full[loser].igdb_id);
-        const current = remainingSlices(full, ids);
-        const idx = current.findIndex(s => Number(s.igdb_id) === id);
-        return wheel.spinTo(idx, spinDuration(current.length)).pipe(
-          concatMap(() => wheel.knockOut(idx)),
-          tap(() => {
-            ids.push(id);
-            this.store.knockedOut.set({ roundId, ids: [...ids] });
-            wheel.setSlices(remainingSlices(full, ids));
-          }),
-        );
+  // One elimination step: spin to the next loser, knock it out, re-form the wheel.
+  // Emits the winner's id once the last loser is out; emits nothing while games remain.
+  private knockOutNext$(wheel: Wheel, full: Slice[]): Observable<number> {
+    const e = this.store.elim()!;
+    const id = e.left[0];
+    const idx = remainingSlices(full, e.out).findIndex(s => Number(s.igdb_id) === id);
+    return wheel.spinTo(idx).pipe(
+      concatMap(() => wheel.knockOut(idx)),
+      tap(() => {
+        const out = [...e.out, id];
+        this.store.elim.set({ ...e, left: e.left.slice(1), out });
+        wheel.setSlices(remainingSlices(full, out));
       }),
+      filter(() => e.left.length === 1),
+      map(() => e.winId),
     );
   }
 }

@@ -64,12 +64,6 @@ export const NORMAL_SPIN_MS = 11000;
 // the slice flash/fade after each elimination stop
 export const KNOCKOUT_MS = 900;
 
-// Spin length for a wheel with `left` slices: long for the final 2-game spin, shorter while many remain.
-export function spinDuration(left: number): number {
-  if (left <= 2) return NORMAL_SPIN_MS;
-  return Math.max(3000, NORMAL_SPIN_MS - (left - 2) * 2000);
-}
-
 // Full turns before the target: about one per second of spin (3 s -> 4, 11 s -> 12).
 export function spinTurns(ms: number): number {
   return Math.round(ms / 1000) + 1;

@@ -55,8 +55,15 @@ export class ChooseStore {
   readonly wheelRot = signal<{ roundId: number; rot: number } | null>(null);
   // the wheel's spin mode; kept for this session only
   readonly spinMode = signal<'normal' | 'elim'>('normal');
-  // games knocked out by the current elimination run, for the round they belong to
-  readonly knockedOut = signal<{ roundId: number; ids: number[] } | null>(null);
+  // The elimination run of a round: one game is knocked out per press of «Крутить».
+  // winId is decided at the first press; `left` are the ids still to knock out, in order; `out` those already out.
+  readonly elim = signal<{ roundId: number; winId: number; left: number[]; out: number[] } | null>(null);
+  // an elimination run is under way for this round (some games still to knock out)
+  readonly elimActive = computed(() => {
+    const e = this.elim();
+    const r = this.data()?.round;
+    return !!e && !!r && e.roundId === r.id && e.left.length > 0;
+  });
 
   private readonly reload$ = new Subject<void>();
   private readonly spinning$ = new BehaviorSubject(false);
@@ -138,8 +145,8 @@ export class ChooseStore {
 
   // ids knocked out in this round's elimination run (none for another round)
   knockedOutIds(roundId: number): number[] {
-    const k = this.knockedOut();
-    return k && k.roundId === roundId ? k.ids : [];
+    const e = this.elim();
+    return e && e.roundId === roundId ? e.out : [];
   }
 
   // Request with buttons locked; then reload (on error too: the round state may have changed)
@@ -148,7 +155,7 @@ export class ChooseStore {
     this.busy.set(true);
     this.error.set('');
     // any round change (close, reopen, reject...) makes an earlier elimination result stale
-    this.knockedOut.set(null);
+    this.elim.set(null);
     op$
       .pipe(
         finalize(() => {

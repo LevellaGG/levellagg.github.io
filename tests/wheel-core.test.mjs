@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildSlices, pickWeighted, secureRandom, targetRotation, sliceAtPointer, easeOutCubic, easeOutQuint, sliceAlpha,
-  remainingSlices, eliminationOrder, spinDuration,
+  remainingSlices, eliminationOrder,
 } from '../src/app/core/wheel-core.ts';
 
 const TAU = 2 * Math.PI;
@@ -81,13 +81,6 @@ test('eliminationOrder: every loser once, never the winner', () => {
     assert.ok(!o.includes(w));
     assert.deepEqual([...o].sort((a, b) => a - b), [...Array(n).keys()].filter(i => i !== w));
   }
-});
-
-test('spinDuration ramps from 3 s to 11 s', () => {
-  assert.equal(spinDuration(2), 11000);
-  assert.equal(spinDuration(3), 9000);
-  assert.equal(spinDuration(6), 3000);
-  assert.equal(spinDuration(30), 3000);
 });
 
 test('easeOutQuint endpoints', () => {

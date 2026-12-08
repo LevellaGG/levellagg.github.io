@@ -147,6 +147,8 @@ export class ChooseStore {
     if (this.busy() || this.spinning()) return;
     this.busy.set(true);
     this.error.set('');
+    // any round change (close, reopen, reject...) makes an earlier elimination result stale
+    this.knockedOut.set(null);
     op$
       .pipe(
         finalize(() => {

@@ -165,6 +165,8 @@ Look and feel:
 
 The live site (https://levellagg.github.io/levellaggames.github.io/) is built and published by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main` (or manually via **Actions -> Deploy to GitHub Pages -> Run workflow**). The workflow runs `npm ci`, `npm test` and `npm run build`, then publishes `dist/levellag-site/browser`.
 
+Every pull request into `main` is checked by `.github/workflows/pr-check.yml`: the same `npm ci`, `npm test` and `npm run build`, without deploying. To block merging a PR whose check fails, add a branch protection rule (or ruleset) for `main` in **Settings -> Branches** that requires the **PR check / build** status check.
+
 - One-time setup: **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
 - The production build uses base href `/levellaggames.github.io/` and the prod Supabase project.
 - Rollback of the cutover merge needs both steps: (1) revert the merge commit on `main`; this also deletes `deploy.yml`, so no workflow redeploys anything. (2) Switch **Settings -> Pages -> Source** back to **Deploy from a branch** (`main`, root). Step 2 is what actually restores the old static site.

@@ -7,7 +7,7 @@
     "start": "ng serve",
     "start:prod": "ng serve --configuration=development-prod",
     "build": "ng build",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",

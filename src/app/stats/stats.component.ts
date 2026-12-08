@@ -28,7 +28,7 @@ export class StatsComponent {
 
   protected goYear(y: number): void {
     this.vs.year.set(y);
-    this.vs.setTab('games');
+    this.vs.setTab('archive');
     window.scrollTo({ top: 0 });
   }
 }

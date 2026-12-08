@@ -32,8 +32,8 @@ export class AppComponent {
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
 
   protected readonly tabs: { id: Tab; label: string }[] = [
-    { id: 'games', label: 'Игры' },
-    { id: 'choose', label: 'Выбор игры' },
+    { id: 'archive', label: 'Игры' },
+    { id: 'vote', label: 'Выбор игры' },
     { id: 'stats', label: 'Статистика' },
     { id: 'about', label: 'О проекте' },
   ];
@@ -106,6 +106,6 @@ export class AppComponent {
   // Typing in the search box while on another tab switches to the games tab
   protected onSearch(value: string): void {
     this.viewState.q.set(value);
-    if (this.tab() !== 'games') this.viewState.setTab('games');
+    this.viewState.setTab('archive');
   }
 }

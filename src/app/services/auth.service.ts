@@ -5,7 +5,6 @@ import {
   switchMap, tap, throwError,
 } from 'rxjs';
 import { SupabaseService, UNAVAILABLE } from './supabase.service.ts';
-import { ViewStateService } from './view-state.service.ts';
 
 export interface Profile {
   name: string;
@@ -15,7 +14,6 @@ export interface Profile {
 @Injectable()
 export class AuthService {
   private readonly client = inject(SupabaseService).client;
-  private readonly viewState = inject(ViewStateService);
 
   readonly session = signal<Session | null>(null);
   // false until the first auth emission (session known, signed in or not)
@@ -56,13 +54,11 @@ export class AuthService {
   signIn(): Observable<void> {
     const client = this.client;
     if (!client) return throwError(() => UNAVAILABLE);
-    return defer(() => {
-      this.viewState.rememberTabForLogin();
-      return defer(() => client.auth.signInWithOAuth({
-        provider: 'twitch',
-        options: { redirectTo: location.origin + location.pathname },
-      }));
-    }).pipe(
+    return defer(() => client.auth.signInWithOAuth({
+      provider: 'twitch',
+      // keeps ?tab=… so the current tab survives the login round-trip
+      options: { redirectTo: location.origin + location.pathname + location.search },
+    })).pipe(
       map(({ error }) => {
         if (error) throw error;
       }),

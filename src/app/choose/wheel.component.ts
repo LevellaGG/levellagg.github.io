@@ -76,9 +76,11 @@ export class WheelComponent {
         if (this.wheel === wheel) this.wheel = null;
       });
     });
-    // switching the mode re-sizes the slices in place (the switch is locked while spinning)
+    // switching the mode or resetting the elimination run re-sizes the slices in place
+    // (during a spin this only repeats the slices the spin itself already set)
     effect(() => {
       this.store.spinMode();
+      this.store.elim();
       untracked(() => this.wheel?.setSlices(this.shownSlices()));
     });
   }

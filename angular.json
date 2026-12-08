@@ -70,7 +70,7 @@
                 }
               ],
               "outputHashing": "all",
-              "baseHref": "/levellaggames.github.io/",
+              "baseHref": "/",
               "optimization": true
             },
             "development": {

@@ -130,7 +130,7 @@ Same steps as 3, 5 and 6, on project `ybsuxeviicgghipazycu`, **without seed or r
 - [ ] Twitch console: prod callback `https://ybsuxeviicgghipazycu.supabase.co/auth/v1/callback` is in OAuth Redirect URLs.
 - [ ] Authentication -> Providers -> Twitch enabled (already done).
 - [ ] Authentication -> Sign In / Providers -> **Email: disabled**; **anonymous sign-ins: off**.
-- [ ] Authentication -> URL Configuration: Site URL `https://levellagg.github.io/levellaggames.github.io/`; Redirect URLs include `https://levellagg.github.io/levellaggames.github.io/**`.
+- [ ] Authentication -> URL Configuration: Site URL `https://levellagg.github.io/`; Redirect URLs include `https://levellagg.github.io/**`.
 - [ ] SQL Editor: `supabase/schema.sql` run (only that file).
 - [ ] Edge Function secrets set and `igdb-search` deployed with **JWT verification OFF** (`--no-verify-jwt` or "Enforce JWT verification" unticked); the function checks the user token itself.
 - [ ] Log in once on the live site, then make yourself admin (step 6 SQL).
@@ -163,12 +163,12 @@ Look and feel:
 
 ## Deploy
 
-The live site (https://levellagg.github.io/levellaggames.github.io/) is built and published by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main` (or manually via **Actions -> Deploy to GitHub Pages -> Run workflow**). The workflow runs `npm ci`, `npm test` and `npm run build`, then publishes `dist/levellag-site/browser`.
+The live site (https://levellagg.github.io/) is built and published by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main` (or manually via **Actions -> Deploy to GitHub Pages -> Run workflow**). The workflow runs `npm ci`, `npm test` and `npm run build`, then publishes `dist/levellag-site/browser`.
 
 Every pull request into `main` is checked by `.github/workflows/pr-check.yml`: the same `npm ci`, `npm test` and `npm run build`, without deploying. To block merging a PR whose check fails, add a branch protection rule (or ruleset) for `main` in **Settings -> Branches** that requires the **PR check / build** status check.
 
 - One-time setup: **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
-- The production build uses base href `/levellaggames.github.io/` and the prod Supabase project.
+- The production build uses base href `/` and the prod Supabase project.
 - Rollback of the cutover merge needs both steps: (1) revert the merge commit on `main`; this also deletes `deploy.yml`, so no workflow redeploys anything. (2) Switch **Settings -> Pages -> Source** back to **Deploy from a branch** (`main`, root). Step 2 is what actually restores the old static site.
 
 ## Troubleshooting

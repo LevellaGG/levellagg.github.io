@@ -63,6 +63,11 @@ export class ChooseStore {
     const d = this.data();
     return !!e && !!d?.round && e.roundId === d.round.id && e.out.length < d.tally.length - 1;
   });
+  // the wheel tab layout is shown: the wheel with the round's games beside it (closed or done round with games)
+  readonly stageShown = computed(() => {
+    const d = this.data();
+    return !!d && (d.st === 'closed' || d.st === 'done') && d.tally.length > 0;
+  });
 
   private readonly reload$ = new Subject<void>();
   private readonly spinning$ = new BehaviorSubject(false);

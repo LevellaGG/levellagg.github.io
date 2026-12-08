@@ -22,6 +22,8 @@ export class ChooseComponent {
   private readonly search = viewChild(GameSearchComponent);
 
   protected readonly CHOOSE_CHIP = CHOOSE_CHIP;
+  // the wheel, tally and history sit side by side (shared with AppComponent's fit-screen class)
+  protected readonly stage = this.store.stageShown;
 
   constructor() {
     if (!this.store.available) return;

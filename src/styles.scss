@@ -537,6 +537,31 @@ footer a { color: var(--muted); }
 .wheel-mode .choose-btn:first-child { border-right: 0; }
 .wheel-mode .choose-btn:last-child { border-left: 0; }
 
+/* ---------- wheel tab on one screen ---------- */
+/* the stage is a plain stack below 900px: its wrappers take no box of their own */
+.choose-stage, .choose-side { display: contents; }
+@media (min-width: 900px) {
+  /* the page fills the window height; the header and nav keep their size, main takes the rest */
+  app-root.fit-screen { display: flex; flex-direction: column; height: 100dvh; }
+  .fit-screen > header, .fit-screen > nav { flex: none; }
+  .fit-screen > main { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .fit-screen > main > section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .fit-screen footer { display: none; }
+  .fit-screen .choose { flex: 1; min-height: 0; padding-bottom: 16px; }
+  /* wheel on the left, games and past winners on the right */
+  .choose-stage {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr); grid-template-rows: minmax(0, 1fr);
+    gap: 24px; flex: 1; min-height: 0;
+  }
+  .choose-stage .choose-wheel { min-height: 0; }
+  /* the canvas is as large as the free height and the column width allow */
+  .choose-stage .wheel-box { flex: 1; min-height: 0; max-width: none; container-type: size; display: grid; place-items: center; }
+  .choose-stage .wheel-canvas { width: min(100cqw, 100cqh); height: auto; }
+  .choose-side { display: flex; flex-direction: column; gap: 18px; overflow-y: auto; min-height: 0; padding-right: 6px; }
+  .choose-side .tally { grid-template-columns: 1fr; }
+  .choose-side .tally-card { grid-template-columns: 56px 1fr; }
+}
+
 .choose-history { display: flex; flex-direction: column; gap: 10px; }
 .history-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .history-row { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line-2); padding: 8px; }

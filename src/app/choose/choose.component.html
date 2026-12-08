@@ -24,17 +24,23 @@
       }
       <div app-game-search [data]="d"></div>
     }
-    @if (d.st === 'closed' || d.st === 'done') {
-      @if (!d.tally.length) {
-        <div class="choose-wheel"><p class="choose-note">В раунде нет игр</p></div>
-      } @else {
+    @if (stage()) {
+      <div class="choose-stage">
         <div app-wheel [data]="d"></div>
+        <div class="choose-side">
+          <app-tally [data]="d" />
+          <section app-history [list]="d.history"></section>
+        </div>
+      </div>
+    } @else {
+      @if (d.st === 'closed' || d.st === 'done') {
+        <div class="choose-wheel"><p class="choose-note">В раунде нет игр</p></div>
       }
+      @if (d.st !== 'none') {
+        <app-tally [data]="d" />
+      }
+      <section app-history [list]="d.history"></section>
     }
-    @if (d.st !== 'none') {
-      <app-tally [data]="d" />
-    }
-    <section app-history [list]="d.history"></section>
   </div>
 } @else if (store.loadError()) {
   <div class="choose">

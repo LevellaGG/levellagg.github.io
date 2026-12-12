@@ -141,6 +141,13 @@ export class ChooseStore {
     this.reload$.next();
   }
 
+  // The spin button lives in the admin bar, the wheel that spins in WheelComponent: the bar asks, the wheel listens
+  readonly spinRequests = new Subject<void>();
+
+  requestSpin(): void {
+    this.spinRequests.next();
+  }
+
   setSpinning(b: boolean): void {
     this.spinning.set(b);
     this.spinning$.next(b);

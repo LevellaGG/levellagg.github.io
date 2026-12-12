@@ -18,6 +18,8 @@ export class AdminPanelComponent {
   private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('title');
 
   protected readonly action = computed(() => adminAction(this.round(), this.gameCount()));
+  // the wheel's mode switch and Крутить: a closed round with the wheel on screen
+  protected readonly wheelControls = computed(() => this.round()?.status === 'closed' && this.store.stageShown());
 
   protected open(): void {
     this.store.open(this.titleInput()?.nativeElement.value.trim() ?? '');

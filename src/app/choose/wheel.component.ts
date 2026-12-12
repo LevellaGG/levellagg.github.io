@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { concatMap, filter, finalize, map, Observable, tap } from 'rxjs';
 import {
   buildSlices, inverseSlices, pickWeighted, remainingSlices, secureRandom, Slice, targetRotation,
@@ -17,20 +18,7 @@ import { createWheel, Wheel } from './wheel-canvas.ts';
   host: { class: 'choose-wheel' },
   template: `
     <div class="wheel-now" aria-live="polite">{{ now() }}</div>
-    <div class="wheel-box"><canvas #canvas class="wheel-canvas"></canvas></div>
-    @if (data().admin && data().st === 'closed') {
-      <div class="wheel-controls">
-        <div class="wheel-mode">
-          <button class="choose-btn small" [class.primary]="store.spinMode() === 'normal'"
-            [disabled]="store.locked() || store.elimActive()"
-            [attr.aria-pressed]="store.spinMode() === 'normal'" (click)="store.spinMode.set('normal')">Обычное</button>
-          <button class="choose-btn small" [class.primary]="store.spinMode() === 'elim'"
-            [disabled]="store.locked() || store.elimActive()"
-            [attr.aria-pressed]="store.spinMode() === 'elim'" (click)="store.spinMode.set('elim')">На выбывание</button>
-        </div>
-        <button class="choose-btn primary choose-spin" [disabled]="store.locked()" (click)="spin()">Крутить</button>
-      </div>
-    }`,
+    <div class="wheel-box"><canvas #canvas class="wheel-canvas"></canvas></div>`,
 })
 export class WheelComponent {
   readonly data = input.required<ChooseData>();
@@ -80,6 +68,8 @@ export class WheelComponent {
       this.store.elim();
       untracked(() => this.wheel?.setSlices(this.shownSlices()));
     });
+    // the Крутить button sits in the admin bar (AdminPanelComponent)
+    this.store.spinRequests.pipe(takeUntilDestroyed()).subscribe(() => this.spin());
   }
 
   // What the wheel shows: vote-sized slices, or in elimination mode on a closed round,

@@ -529,8 +529,9 @@ footer a { color: var(--muted); }
 }
 .wheel-box { width: 100%; max-width: 520px; }
 .wheel-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
-.choose-spin { font-size: 15px; padding: 10px 30px; font-family: var(--pixel); }
-.wheel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
+.choose-spin { font-size: 13px; padding: 7px 24px; font-family: var(--pixel); }
+/* in the admin bar, pushed to its right end */
+.wheel-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: auto; }
 /* two-button switch: one segmented control with the active mode filled */
 .wheel-mode { display: flex; }
 .wheel-mode .choose-btn { align-self: auto; margin-top: 0; }

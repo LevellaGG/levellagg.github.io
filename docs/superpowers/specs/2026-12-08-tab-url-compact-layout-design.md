@@ -81,3 +81,12 @@ Applies only while the wheel is shown (`st` is `closed` or `done` and the round 
 - Whether the footer stays visible on the wheel tab or moves under the fold (the page itself must not scroll
   beyond what fits; hiding/overlapping the footer there is acceptable).
 - Redraw of the canvas when its size changes (window resize).
+
+## Changes after the first build (decided with the user)
+
+- «Прошлые победители» is removed from the vote tab (winners will move to the archive tab later;
+  `RoundsService.history()` stays for that). The side column holds only «Игры раунда».
+- The mode switch and Крутить moved from under the wheel into the admin bar, right-aligned.
+- Rounds have no name in the UI: no title input, the heading is always «Выбор игры». The DB column
+  `rounds.title` and `open_round(p_title)` are unchanged (new rounds get null).
+- 48px of space under the one-screen layout.

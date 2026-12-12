@@ -31,6 +31,7 @@ export class AuthService {
     this.authChanges$
       .pipe(
         tap(session => {
+          this.dropEmptyHash();
           const prev = this.session();
           this.sessionKnown.set(true);
           this.session.set(session);
@@ -107,6 +108,11 @@ export class AuthService {
         },
       })),
     );
+  }
+
+  // After a login supabase-js clears the tokens with `location.hash = ''`, which leaves a bare "#" in the URL
+  private dropEmptyHash(): void {
+    if (location.href.endsWith('#')) history.replaceState(history.state, '', location.pathname + location.search);
   }
 
   // Twitch redirects back with ?error=... / #error=...: report real failures, clean the URL

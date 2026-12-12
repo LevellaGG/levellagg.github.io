@@ -29,7 +29,6 @@
         <div app-wheel [data]="d"></div>
         <div class="choose-side">
           <app-tally [data]="d" />
-          <section app-history [list]="d.history"></section>
         </div>
       </div>
     } @else {
@@ -39,7 +38,6 @@
       @if (d.st !== 'none') {
         <app-tally [data]="d" />
       }
-      <section app-history [list]="d.history"></section>
     }
   </div>
 } @else if (store.loadError()) {

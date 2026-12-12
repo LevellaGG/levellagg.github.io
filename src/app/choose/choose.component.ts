@@ -5,7 +5,6 @@ import { AdminPanelComponent } from './admin-panel.component.ts';
 import { CHOOSE_CHIP } from './choose-text.ts';
 import { ChooseStore } from './choose.store.ts';
 import { GameSearchComponent } from './game-search.component.ts';
-import { HistoryComponent } from './history.component.ts';
 import { MyPickComponent } from './my-pick.component.ts';
 import { TallyComponent } from './tally.component.ts';
 import { WheelComponent } from './wheel.component.ts';
@@ -14,7 +13,7 @@ import { WheelComponent } from './wheel.component.ts';
 @Component({
   selector: 'section[app-choose]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdminPanelComponent, MyPickComponent, GameSearchComponent, TallyComponent, HistoryComponent, WheelComponent],
+  imports: [AdminPanelComponent, MyPickComponent, GameSearchComponent, TallyComponent, WheelComponent],
   templateUrl: './choose.component.html',
 })
 export class ChooseComponent {
@@ -22,7 +21,7 @@ export class ChooseComponent {
   private readonly search = viewChild(GameSearchComponent);
 
   protected readonly CHOOSE_CHIP = CHOOSE_CHIP;
-  // the wheel, tally and history sit side by side (shared with AppComponent's fit-screen class)
+  // the wheel and the tally sit side by side (shared with AppComponent's fit-screen class)
   protected readonly stage = this.store.stageShown;
 
   constructor() {

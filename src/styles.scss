@@ -478,11 +478,11 @@ footer a { color: var(--muted); }
 }
 .sr-row.mine { border-color: var(--neon); }
 .sr-row.rejected { opacity: .6; }
-.sr-cover, .tally-cover, .history-cover {
+.sr-cover, .tally-cover {
   aspect-ratio: 3 / 4; background: #000; overflow: hidden; display: grid; place-items: center;
   font-family: var(--pixel); color: var(--neon); border: 1px solid var(--line);
 }
-.sr-cover img, .tally-cover img, .history-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sr-cover img, .tally-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sr-cover { font-size: 12px; }
 .sr-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .sr-info b { color: #fff; }
@@ -547,8 +547,9 @@ footer a { color: var(--muted); }
   .fit-screen > main { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .fit-screen > main > section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .fit-screen footer { display: none; }
-  .fit-screen .choose { flex: 1; min-height: 0; padding-bottom: 16px; }
-  /* wheel on the left, games and past winners on the right */
+  /* breathing room under the spin buttons and the games list */
+  .fit-screen .choose { flex: 1; min-height: 0; padding-bottom: 48px; }
+  /* wheel on the left, the round's games on the right */
   .choose-stage {
     display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr); grid-template-rows: minmax(0, 1fr);
     gap: 24px; flex: 1; min-height: 0;
@@ -561,13 +562,6 @@ footer a { color: var(--muted); }
   .choose-side .tally { grid-template-columns: 1fr; }
   .choose-side .tally-card { grid-template-columns: 56px 1fr; }
 }
-
-.choose-history { display: flex; flex-direction: column; gap: 10px; }
-.history-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.history-row { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line-2); padding: 8px; }
-.history-cover { font-size: 13px; }
-.history-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.history-info b { color: #fff; }
 
 .choose-modal { width: min(460px, 100%); }
 .choose-modal .cover { aspect-ratio: auto; height: 280px; }

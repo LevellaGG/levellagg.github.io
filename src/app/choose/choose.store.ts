@@ -6,7 +6,7 @@ import {
 } from 'rxjs';
 import { errorText } from '../core/errors.ts';
 import { roundState, RoundState, sortTally } from '../core/rounds-core.ts';
-import { HistoryEntry, Round, SearchGame, TallyRow } from '../core/types.ts';
+import { Round, SearchGame, TallyRow } from '../core/types.ts';
 import { AuthService } from '../services/auth.service.ts';
 import { RoundsService } from '../services/rounds.service.ts';
 import { SupabaseService } from '../services/supabase.service.ts';
@@ -19,7 +19,6 @@ export interface ChooseData {
   tally: TallyRow[];
   rejected: number[];
   myVote: number | null;
-  history: HistoryEntry[];
 }
 
 type LoadResult = { ok: true; data: ChooseData } | { ok: false; error: string };
@@ -232,9 +231,8 @@ export class ChooseStore {
         forkJoin({
           round: this.rounds.currentRound(),
           admin: session ? this.rounds.isAdmin() : of(false),
-          history: this.rounds.history().pipe(catchError(() => of<HistoryEntry[]>([]))),
         }).pipe(
-          switchMap(({ round, admin, history }) => {
+          switchMap(({ round, admin }) => {
             const rest$ = round
               ? forkJoin({
                   tally: this.rounds.tally(round.id),
@@ -246,7 +244,7 @@ export class ChooseStore {
               : of({ tally: [] as TallyRow[], rejected: [] as number[], myVote: null });
             return rest$.pipe(
               map(({ tally, rejected, myVote }): ChooseData => ({
-                session, admin, round, st: roundState(round, session, myVote), tally: sortTally(tally), rejected, myVote, history,
+                session, admin, round, st: roundState(round, session, myVote), tally: sortTally(tally), rejected, myVote,
               })),
             );
           }),

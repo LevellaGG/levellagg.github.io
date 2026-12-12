@@ -444,10 +444,6 @@ footer a { color: var(--muted); }
 .choose-btn.primary:hover:not(:disabled) { box-shadow: 0 0 18px rgba(var(--neon-rgb), .7); }
 .choose-btn.small { padding: 4px 9px; font-size: 11px; align-self: flex-start; margin-top: 4px; }
 .choose-btn:disabled { opacity: .45; cursor: default; }
-.choose-input {
-  flex: 1 1 220px; min-width: 0; background: #000; border: 1px solid var(--line-2); padding: 8px 12px; outline: none;
-}
-.choose-input:focus { border-color: var(--neon); box-shadow: var(--box-glow); }
 .choose-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border: 1px solid var(--neon); color: var(--neon); }
 .choose-badge.warn { color: var(--yellow); border-color: var(--yellow); }
 .choose-badge.win { color: #000; background: var(--neon); }

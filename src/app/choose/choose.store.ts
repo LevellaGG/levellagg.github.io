@@ -195,8 +195,8 @@ export class ChooseStore {
     this.act(this.rounds.rejectGame(r.id, id));
   }
 
-  open(title: string): void {
-    this.act(this.rounds.openRound(title));
+  open(): void {
+    this.act(this.rounds.openRound());
   }
 
   close(): void {

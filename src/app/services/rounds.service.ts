@@ -134,8 +134,9 @@ export class RoundsService {
     );
   }
 
-  openRound(title: string): Observable<Round> {
-    return this.run(c => query$(() => c.rpc('open_round', { p_title: title })) as Observable<Round>);
+  // Rounds have no name in the UI; the DB's optional title stays null
+  openRound(): Observable<Round> {
+    return this.run(c => query$(() => c.rpc('open_round', { p_title: '' })) as Observable<Round>);
   }
 
   closeRound(id: number): Observable<Round> {

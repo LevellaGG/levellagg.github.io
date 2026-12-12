@@ -6,7 +6,18 @@
   <button class="choose-btn" [disabled]="store.locked()" (click)="store.reopen()">Открыть снова</button>
 }
 @if (action() === 'open' || action() === 'reopen-or-open') {
-  <input #title id="chooseTitle" class="choose-input" type="text" maxlength="100" placeholder="Название раунда (необязательно)" autocomplete="off"
-    (keydown.enter)="open()">
-  <button class="choose-btn primary" [disabled]="store.locked()" (click)="open()">Открыть приём игр</button>
+  <button class="choose-btn primary" [disabled]="store.locked()" (click)="store.open()">Открыть приём игр</button>
+}
+@if (wheelControls()) {
+  <div class="wheel-controls">
+    <div class="wheel-mode">
+      <button class="choose-btn small" [class.primary]="store.spinMode() === 'normal'"
+        [disabled]="store.locked() || store.elimActive()"
+        [attr.aria-pressed]="store.spinMode() === 'normal'" (click)="store.spinMode.set('normal')">Обычное</button>
+      <button class="choose-btn small" [class.primary]="store.spinMode() === 'elim'"
+        [disabled]="store.locked() || store.elimActive()"
+        [attr.aria-pressed]="store.spinMode() === 'elim'" (click)="store.spinMode.set('elim')">На выбывание</button>
+    </div>
+    <button class="choose-btn primary choose-spin" [disabled]="store.locked()" (click)="store.requestSpin()">Крутить</button>
+  </div>
 }

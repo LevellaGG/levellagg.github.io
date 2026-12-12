@@ -19,6 +19,7 @@ import { applyTheme } from '../shared/theme.ts';
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.fit-screen]': 'fitScreen()' },
   imports: [AboutComponent, AuthBoxComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent, WinnerModalComponent],
   templateUrl: './app.component.html',
 })
@@ -32,12 +33,14 @@ export class AppComponent {
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
 
   protected readonly tabs: { id: Tab; label: string }[] = [
-    { id: 'games', label: 'Игры' },
-    { id: 'choose', label: 'Выбор игры' },
+    { id: 'archive', label: 'Игры' },
+    { id: 'vote', label: 'Выбор игры' },
     { id: 'stats', label: 'Статистика' },
     { id: 'about', label: 'О проекте' },
   ];
   protected readonly tab = this.viewState.tab;
+  // On the wheel tab, the page fits the window height (see the fit-screen rules in styles.scss)
+  protected readonly fitScreen = computed(() => this.tab() === 'vote' && this.choose.stageShown());
 
   // The game shown in the modal (nothing is rendered when the id is unknown)
   protected readonly modalGame = computed(() => {
@@ -106,6 +109,6 @@ export class AppComponent {
   // Typing in the search box while on another tab switches to the games tab
   protected onSearch(value: string): void {
     this.viewState.q.set(value);
-    if (this.tab() !== 'games') this.viewState.setTab('games');
+    this.viewState.setTab('archive');
   }
 }

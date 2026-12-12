@@ -6,7 +6,7 @@ import {
 } from 'rxjs';
 import { errorText } from '../core/errors.ts';
 import { roundState, RoundState, sortTally } from '../core/rounds-core.ts';
-import { HistoryEntry, Round, SearchGame, TallyRow } from '../core/types.ts';
+import { Round, SearchGame, TallyRow } from '../core/types.ts';
 import { AuthService } from '../services/auth.service.ts';
 import { RoundsService } from '../services/rounds.service.ts';
 import { SupabaseService } from '../services/supabase.service.ts';
@@ -19,7 +19,6 @@ export interface ChooseData {
   tally: TallyRow[];
   rejected: number[];
   myVote: number | null;
-  history: HistoryEntry[];
 }
 
 type LoadResult = { ok: true; data: ChooseData } | { ok: false; error: string };
@@ -62,6 +61,11 @@ export class ChooseStore {
     const e = this.elim();
     const d = this.data();
     return !!e && !!d?.round && e.roundId === d.round.id && e.out.length < d.tally.length - 1;
+  });
+  // the wheel tab layout is shown: the wheel with the round's games beside it (closed or done round with games)
+  readonly stageShown = computed(() => {
+    const d = this.data();
+    return !!d && (d.st === 'closed' || d.st === 'done') && d.tally.length > 0;
   });
 
   private readonly reload$ = new Subject<void>();
@@ -137,6 +141,13 @@ export class ChooseStore {
     this.reload$.next();
   }
 
+  // The spin button lives in the admin bar, the wheel that spins in WheelComponent: the bar asks, the wheel listens
+  readonly spinRequests = new Subject<void>();
+
+  requestSpin(): void {
+    this.spinRequests.next();
+  }
+
   setSpinning(b: boolean): void {
     this.spinning.set(b);
     this.spinning$.next(b);
@@ -184,8 +195,8 @@ export class ChooseStore {
     this.act(this.rounds.rejectGame(r.id, id));
   }
 
-  open(title: string): void {
-    this.act(this.rounds.openRound(title));
+  open(): void {
+    this.act(this.rounds.openRound());
   }
 
   close(): void {
@@ -227,9 +238,8 @@ export class ChooseStore {
         forkJoin({
           round: this.rounds.currentRound(),
           admin: session ? this.rounds.isAdmin() : of(false),
-          history: this.rounds.history().pipe(catchError(() => of<HistoryEntry[]>([]))),
         }).pipe(
-          switchMap(({ round, admin, history }) => {
+          switchMap(({ round, admin }) => {
             const rest$ = round
               ? forkJoin({
                   tally: this.rounds.tally(round.id),
@@ -241,7 +251,7 @@ export class ChooseStore {
               : of({ tally: [] as TallyRow[], rejected: [] as number[], myVote: null });
             return rest$.pipe(
               map(({ tally, rejected, myVote }): ChooseData => ({
-                session, admin, round, st: roundState(round, session, myVote), tally: sortTally(tally), rejected, myVote, history,
+                session, admin, round, st: roundState(round, session, myVote), tally: sortTally(tally), rejected, myVote,
               })),
             );
           }),

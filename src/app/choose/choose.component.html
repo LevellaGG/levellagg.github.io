@@ -3,7 +3,7 @@
 } @else if (store.data(); as d) {
   <div class="choose">
     <div class="choose-head">
-      <h2 class="choose-title">{{ d.round?.title || 'Выбор игры' }}</h2>
+      <h2 class="choose-title">Выбор игры</h2>
       @if (d.round; as r) {
         <span class="choose-chip st-{{ r.status }}">{{ CHOOSE_CHIP[r.status] || '' }}</span>
       }
@@ -24,17 +24,21 @@
       }
       <div app-game-search [data]="d"></div>
     }
-    @if (d.st === 'closed' || d.st === 'done') {
-      @if (!d.tally.length) {
-        <div class="choose-wheel"><p class="choose-note">В раунде нет игр</p></div>
-      } @else {
+    @if (stage()) {
+      <div class="choose-stage">
         <div app-wheel [data]="d"></div>
+        <div class="choose-side">
+          <app-tally [data]="d" />
+        </div>
+      </div>
+    } @else {
+      @if (d.st === 'closed' || d.st === 'done') {
+        <div class="choose-wheel"><p class="choose-note">В раунде нет игр</p></div>
+      }
+      @if (d.st !== 'none') {
+        <app-tally [data]="d" />
       }
     }
-    @if (d.st !== 'none') {
-      <app-tally [data]="d" />
-    }
-    <section app-history [list]="d.history"></section>
   </div>
 } @else if (store.loadError()) {
   <div class="choose">

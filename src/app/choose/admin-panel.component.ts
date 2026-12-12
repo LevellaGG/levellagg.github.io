@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { adminAction } from '../core/rounds-core.ts';
 import { Round } from '../core/types.ts';
 import { ChooseStore } from './choose.store.ts';
@@ -15,11 +15,8 @@ export class AdminPanelComponent {
   readonly gameCount = input.required<number>();
 
   protected readonly store = inject(ChooseStore);
-  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('title');
 
   protected readonly action = computed(() => adminAction(this.round(), this.gameCount()));
-
-  protected open(): void {
-    this.store.open(this.titleInput()?.nativeElement.value.trim() ?? '');
-  }
+  // the wheel's mode switch and Крутить: a closed round with the wheel on screen
+  protected readonly wheelControls = computed(() => this.round()?.status === 'closed' && this.store.stageShown());
 }

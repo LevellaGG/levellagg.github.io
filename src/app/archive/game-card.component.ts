@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { hasRec } from '../core/archive-core.ts';
-import { initials, periodText, placeholderStyle, safeUrl, STATUS } from '../core/text.ts';
+import { TranslatePipe } from '@ngx-translate/core';
+import { initials, placeholderStyle, safeUrl } from '../core/text.ts';
 import { Game } from '../core/types.ts';
+import { LanguageService } from '../services/language.service.ts';
 import { ViewStateService } from '../services/view-state.service.ts';
 
 // Rendered on the real `.card` element inside `.grid`
@@ -9,6 +11,7 @@ import { ViewStateService } from '../services/view-state.service.ts';
   selector: 'article[app-game-card]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'card', '(click)': 'open($event)' },
+  imports: [TranslatePipe],
   template: `
     <div class="cover" [attr.style]="cover() ? null : placeholder()">
       @if (cover(); as u) {
@@ -17,8 +20,8 @@ import { ViewStateService } from '../services/view-state.service.ts';
         <div class="ph">{{ ini() }}</div>
       }
       <div class="badges">
-        <span class="status {{ game().status }}">{{ statusText() }}</span>
-        <span class="rec {{ rec() ? 'yes' : 'no' }}">{{ rec() ? '▶ ' + game().links.length : 'нет записи' }}</span>
+        <span class="status {{ game().status }}">{{ 'status.' + game().status | translate }}</span>
+        <span class="rec {{ rec() ? 'yes' : 'no' }}">{{ rec() ? '▶ ' + game().links.length : ('archive.noRecShort' | translate) }}</span>
       </div>
     </div>
     <div class="card-body">
@@ -29,7 +32,7 @@ import { ViewStateService } from '../services/view-state.service.ts';
           <span class="tag">{{ t }}</span>
         }
         @if (game().rating != null) {
-          <span class="stars" title="Оценка">★ {{ game().rating }}/10</span>
+          <span class="stars" [title]="'archive.rating' | translate">★ {{ game().rating }}/10</span>
         }
       </div>
     </div>`,
@@ -37,13 +40,13 @@ import { ViewStateService } from '../services/view-state.service.ts';
 export class GameCardComponent {
   readonly game = input.required<Game>();
   private readonly vs = inject(ViewStateService);
+  private readonly language = inject(LanguageService);
 
   protected readonly cover = computed(() => safeUrl(this.game().cover));
   protected readonly placeholder = computed(() => placeholderStyle(this.game().title));
   protected readonly ini = computed(() => initials(this.game().title));
-  protected readonly statusText = computed(() => STATUS[this.game().status] || '');
   protected readonly rec = computed(() => hasRec(this.game()));
-  protected readonly period = computed(() => periodText(this.game()));
+  protected readonly period = computed(() => this.language.period(this.game()));
 
   protected open(e: Event): void {
     if (!(e.target as Element).closest('a')) this.vs.modal.set({ kind: 'game', id: this.game().id });

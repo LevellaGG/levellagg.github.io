@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { filterGames, groupByYear, numberingByYear } from '../core/archive-core.ts';
-import { plural } from '../core/text.ts';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ArchiveService } from '../services/archive.service.ts';
+import { LanguageService } from '../services/language.service.ts';
 import { ViewStateService } from '../services/view-state.service.ts';
 import { FilterBarComponent } from './filter-bar.component.ts';
 import { GameCardComponent } from './game-card.component.ts';
@@ -11,7 +12,7 @@ import { YearBarComponent } from './year-bar.component.ts';
 @Component({
   selector: 'section[app-archive]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [YearBarComponent, FilterBarComponent, GameCardComponent, GamesTableComponent],
+  imports: [TranslatePipe, YearBarComponent, FilterBarComponent, GameCardComponent, GamesTableComponent],
   template: `
     <div class="years" id="years" app-year-bar></div>
     <div class="filters" id="filters" app-filter-bar></div>
@@ -20,11 +21,11 @@ import { YearBarComponent } from './year-bar.component.ts';
       @if (!loaded()) {
         <!-- nothing until data.json arrives -->
       } @else if (!list().length) {
-        <div class="empty"><b>Ничего не нашлось</b>Попробуй изменить поиск или фильтры</div>
+        <div class="empty"><b>{{ 'archive.emptyTitle' | translate }}</b>{{ 'archive.emptyHint' | translate }}</div>
       } @else {
         @for (s of sections(); track s.year) {
           <div class="year-section">
-            <h2 class="year-title">{{ s.year }} <small>{{ s.prefix }}{{ s.total }} {{ s.word }}</small></h2>
+            <h2 class="year-title">{{ s.year }} <small>{{ 'archive.yearCount' | translate: s.count }}</small></h2>
             @if (vs.view() === 'list') {
               <table app-games-table [games]="s.games" [numbers]="numbers()"></table>
             } @else {
@@ -42,6 +43,7 @@ import { YearBarComponent } from './year-bar.component.ts';
 export class ArchiveComponent {
   protected readonly vs = inject(ViewStateService);
   private readonly archive = inject(ArchiveService);
+  private readonly language = inject(LanguageService);
   protected readonly loaded = this.archive.loaded;
 
   private readonly games = computed(() => this.archive.data().games);
@@ -54,7 +56,7 @@ export class ArchiveComponent {
     return this.games().filter(g => y === 'all' || g.year === y).length;
   });
   protected readonly info = computed(() =>
-    this.list().length === this.total() ? '' : `Найдено: ${this.list().length} из ${this.total()}`);
+    this.list().length === this.total() ? '' : this.language.t('archive.found', { shown: this.list().length, total: this.total() }));
   protected readonly numbers = computed(() => numberingByYear(this.games()));
 
   protected readonly sections = computed(() =>
@@ -63,9 +65,7 @@ export class ArchiveComponent {
       return {
         year,
         games,
-        prefix: games.length === total ? '' : games.length + ' из ',
-        total,
-        word: plural(total, 'игра', 'игры', 'игр'),
+        count: { total, shown: games.length, filtered: games.length === total ? 'no' : 'yes' },
       };
     }));
 }

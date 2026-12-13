@@ -51,3 +51,13 @@ test('plurals: hero years', () => {
   assert.equal(fmt(en, 'en', 'hero.years', { count: 1 }), 'year');
   assert.equal(fmt(en, 'en', 'hero.years', { count: 2 }), 'years');
 });
+
+test('plurals: game counts', () => {
+  const ruCounts = { 1: '1 игра', 2: '2 игры', 5: '5 игр', 11: '11 игр', 21: '21 игра' };
+  for (const [n, want] of Object.entries(ruCounts)) assert.equal(fmt(ru, 'ru', 'stats.bestCount', { count: Number(n) }), want);
+  assert.equal(fmt(en, 'en', 'stats.bestCount', { count: 1 }), '1 game');
+  assert.equal(fmt(en, 'en', 'stats.bestCount', { count: 2 }), '2 games');
+  assert.equal(fmt(ru, 'ru', 'archive.yearCount', { total: 5, shown: 2, filtered: 'yes' }), '2 из 5 игр');
+  assert.equal(fmt(ru, 'ru', 'archive.yearCount', { total: 1, shown: 1, filtered: 'no' }), '1 игра');
+  assert.equal(fmt(en, 'en', 'archive.yearCount', { total: 5, shown: 2, filtered: 'yes' }), '2 of 5 games');
+});

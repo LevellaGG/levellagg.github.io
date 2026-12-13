@@ -1,5 +1,9 @@
 {
-  "lang": { "label": "Language", "ru": "RU", "en": "EN" },
+  "lang": {
+    "label": "Language",
+    "ru": "RU",
+    "en": "EN"
+  },
   "nav": {
     "archive": "Games",
     "vote": "Game pick",
@@ -17,5 +21,87 @@
     "years": "{count, plural, one {year} other {years}}",
     "rec": "with recordings"
   },
-  "footer": { "updated": "Updated {date}" }
+  "footer": {
+    "updated": "Updated {date}"
+  },
+  "common": {
+    "close": "Close"
+  },
+  "status": {
+    "completed": "Completed",
+    "in_progress": "In progress",
+    "dropped": "Dropped",
+    "planned": "Planned"
+  },
+  "months": {
+    "1": "Jan",
+    "2": "Feb",
+    "3": "Mar",
+    "4": "Apr",
+    "5": "May",
+    "6": "Jun",
+    "7": "Jul",
+    "8": "Aug",
+    "9": "Sep",
+    "10": "Oct",
+    "11": "Nov",
+    "12": "Dec"
+  },
+  "period": {
+    "now": "now"
+  },
+  "links": {
+    "vkVideo": "VK Video",
+    "vk": "VK",
+    "youtube": "YouTube",
+    "twitch": "Twitch",
+    "generic": "Link",
+    "watch": "Watch"
+  },
+  "archive": {
+    "emptyTitle": "Nothing found",
+    "emptyHint": "Try changing the search or filters",
+    "found": "Found: {shown} of {total}",
+    "all": "All",
+    "yearCount": "{filtered, select, yes {{shown} of } other {}}{total} {total, plural, one {game} other {games}}",
+    "tags": "Tags:",
+    "hasRec": "Has recording",
+    "noRec": "No recording",
+    "viewCards": "Cards",
+    "viewList": "Table",
+    "noRecShort": "no recording",
+    "rating": "Rating",
+    "modal": {
+      "recordings": "Playthrough recordings",
+      "noRec": "There is no recording of this playthrough."
+    },
+    "table": {
+      "num": "#",
+      "when": "When",
+      "game": "Game",
+      "tags": "Tags",
+      "status": "Status",
+      "recs": "Recordings"
+    }
+  },
+  "stats": {
+    "total": "Total games",
+    "overYears": "over {count} {count, plural, one {year} other {years}}",
+    "done": "Completed",
+    "donePct": "{pct}% of all",
+    "recs": "With recordings",
+    "recPct": "{pct}% of games have a recording",
+    "bestYear": "Busiest year",
+    "bestCount": "{count} {count, plural, one {game} other {games}}",
+    "byYear": "Games by year",
+    "byTag": "By tag",
+    "noTags": "No tags yet",
+    "byStatus": "By status",
+    "summary": "Summary by year",
+    "col": {
+      "year": "Year",
+      "games": "Games",
+      "withRec": "Recorded"
+    }
+  }
 }

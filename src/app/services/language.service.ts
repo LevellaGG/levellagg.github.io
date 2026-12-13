@@ -1,8 +1,10 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { TranslateLoader, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { Observable, of, tap } from 'rxjs';
 import { Lang, LOCALES, resolveLang } from '../core/lang.ts';
+import { periodText } from '../core/text.ts';
+import { Game } from '../core/types.ts';
 import en from '../../i18n/en.json';
 import ru from '../../i18n/ru.json';
 
@@ -46,6 +48,13 @@ export class LanguageService {
 
   locale(): string {
     return LOCALES[this.current()];
+  }
+
+  private readonly months = computed(() => Array.from({ length: 12 }, (_, i) => this.t('months.' + (i + 1))));
+
+  // Playthrough period in the current language (language-aware inside computed())
+  period(g: Game): string {
+    return periodText(g, this.months(), this.t('period.now'));
   }
 
   private switchTo(l: Lang): Observable<unknown> {

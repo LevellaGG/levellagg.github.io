@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { yearCounts } from '../core/archive-core.ts';
 import { ArchiveService } from '../services/archive.service.ts';
 import { ViewStateService } from '../services/view-state.service.ts';
@@ -7,9 +8,10 @@ import { ViewStateService } from '../services/view-state.service.ts';
 @Component({
   selector: 'div[app-year-bar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe],
   template: `
     @if (loaded()) {
-    <button class="year-btn" [class.active]="vs.year() === 'all'" (click)="vs.year.set('all')">Все <small>{{ total() }}</small></button>
+    <button class="year-btn" [class.active]="vs.year() === 'all'" (click)="vs.year.set('all')">{{ 'archive.all' | translate }} <small>{{ total() }}</small></button>
     @for (y of years(); track y) {
       <button class="year-btn" [class.active]="vs.year() === y" (click)="vs.year.set(y)">{{ y }} <small>{{ counts().get(y) || 0 }}</small></button>
     }

@@ -1,5 +1,5 @@
 // Pure archive logic extracted from the old js/app.js (filtering, grouping, numbering, stats)
-import { normalize, STATUS } from './text.ts';
+import { normalize, STATUSES } from './text.ts';
 import type { ArchiveFilter, Game, GameStatus } from './types.ts';
 
 export const hasRec = (g: Game): boolean => !!g.links && g.links.length > 0;
@@ -77,7 +77,7 @@ export interface ArchiveStats {
   tags: { tag: string; count: number }[];             // most used first
   tagMax: number;                        // at least 1
   allTags: string[];
-  statusCounts: { status: GameStatus; count: number }[];   // in STATUS order
+  statusCounts: { status: GameStatus; count: number }[];   // in STATUSES order
   statusMax: number;                     // at least 1
 }
 
@@ -96,7 +96,7 @@ export function archiveStats(games: Game[]): ArchiveStats {
   let bestYear: ArchiveStats['bestYear'] = null;
   for (const y of byYear) if (y.games.length > (bestYear?.count || 0)) bestYear = { year: y.year, count: y.games.length };
   const tags = tagCounts(games);
-  const statusCounts = (Object.keys(STATUS) as GameStatus[]).map(status => ({ status, count: games.filter(g => g.status === status).length }));
+  const statusCounts = STATUSES.map(status => ({ status, count: games.filter(g => g.status === status).length }));
   const pct = (n: number) => total ? Math.round(n / total * 100) : 0;
   return {
     total, years, byYear, maxPerYear, recCount, doneCount,

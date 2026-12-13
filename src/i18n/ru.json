@@ -1,5 +1,9 @@
 {
-  "lang": { "label": "Язык", "ru": "RU", "en": "EN" },
+  "lang": {
+    "label": "Язык",
+    "ru": "RU",
+    "en": "EN"
+  },
   "nav": {
     "archive": "Игры",
     "vote": "Выбор игры",
@@ -17,5 +21,87 @@
     "years": "{count, plural, one {год} few {года} many {лет} other {года}}",
     "rec": "с записями"
   },
-  "footer": { "updated": "Обновлено {date}" }
+  "footer": {
+    "updated": "Обновлено {date}"
+  },
+  "common": {
+    "close": "Закрыть"
+  },
+  "status": {
+    "completed": "Пройдено",
+    "in_progress": "В процессе",
+    "dropped": "Брошено",
+    "planned": "В планах"
+  },
+  "months": {
+    "1": "янв",
+    "2": "фев",
+    "3": "мар",
+    "4": "апр",
+    "5": "май",
+    "6": "июн",
+    "7": "июл",
+    "8": "авг",
+    "9": "сен",
+    "10": "окт",
+    "11": "ноя",
+    "12": "дек"
+  },
+  "period": {
+    "now": "сейчас"
+  },
+  "links": {
+    "vkVideo": "VK Видео",
+    "vk": "VK",
+    "youtube": "YouTube",
+    "twitch": "Twitch",
+    "generic": "Ссылка",
+    "watch": "Смотреть"
+  },
+  "archive": {
+    "emptyTitle": "Ничего не нашлось",
+    "emptyHint": "Попробуй изменить поиск или фильтры",
+    "found": "Найдено: {shown} из {total}",
+    "all": "Все",
+    "yearCount": "{filtered, select, yes {{shown} из } other {}}{total} {total, plural, one {игра} few {игры} many {игр} other {игры}}",
+    "tags": "Теги:",
+    "hasRec": "Есть запись",
+    "noRec": "Нет записи",
+    "viewCards": "Карточки",
+    "viewList": "Таблица",
+    "noRecShort": "нет записи",
+    "rating": "Оценка",
+    "modal": {
+      "recordings": "Записи прохождения",
+      "noRec": "Записи этого прохождения нет."
+    },
+    "table": {
+      "num": "№",
+      "when": "Когда",
+      "game": "Игра",
+      "tags": "Теги",
+      "status": "Статус",
+      "recs": "Записи"
+    }
+  },
+  "stats": {
+    "total": "Всего игр",
+    "overYears": "за {count} {count, plural, one {год} few {года} many {лет} other {года}}",
+    "done": "Пройдено",
+    "donePct": "{pct}% от всех",
+    "recs": "Есть записи",
+    "recPct": "{pct}% игр с прохождением",
+    "bestYear": "Самый насыщенный год",
+    "bestCount": "{count} {count, plural, one {игра} few {игры} many {игр} other {игры}}",
+    "byYear": "Игры по годам",
+    "byTag": "По тегам",
+    "noTags": "Тегов пока нет",
+    "byStatus": "По статусу",
+    "summary": "Сводка по годам",
+    "col": {
+      "year": "Год",
+      "games": "Игр",
+      "withRec": "С записью"
+    }
+  }
 }

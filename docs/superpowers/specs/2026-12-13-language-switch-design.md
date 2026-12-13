@@ -37,7 +37,9 @@ switch the language on the fly, without a page reload.
   `TranslateLoader` (no HTTP request, so no flash of untranslated keys on first load).
 - Providers in `app.config.ts` via `provideTranslateService({ loader, compiler })`, no `providedIn: 'root'`.
 - `LanguageService` (provided in `app.config.ts`):
-  - picks the starting language (saved choice → browser → `en`) and calls `translate.use()`;
+  - picks the starting language (saved choice → browser → `en`) and calls `translate.use()` from a
+    `provideAppInitializer` that returns the `use()` Observable, so the first render already uses the
+    resolved language (no Russian-then-English flash);
   - exposes the current language as a signal (`'ru' | 'en'`);
   - keeps `<html lang>` and `document.title` in sync;
   - `setLang()` saves to `localStorage` and switches.
@@ -51,8 +53,8 @@ switch the language on the fly, without a page reload.
 - `data.json`: `settings.siteTitle`, `settings.subtitle` and `settings.about` are removed, and so are
   their fields in `Settings` and the "fill in About in the admin" fallback. `theme` and `updatedAt` stay.
 - Toggle: a compact RU / EN control in the nav bar next to the auth box, styled like the existing tabs.
-- `index.html` keeps `lang="ru"` and the Russian title as the pre-bootstrap default; the service corrects
-  both on startup.
+- `index.html` keeps `lang="ru"` and the Russian title as the pre-bootstrap default; the initializer
+  corrects both before the first render (only the tab title is visible before bootstrap, for milliseconds).
 - Test: a Node test checks that `ru.json` and `en.json` have the same set of keys.
 
 ## Left to the builder

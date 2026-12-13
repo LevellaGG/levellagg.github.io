@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Tiny5&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap");
 
 :root {
   /* green theme (default) */
@@ -22,9 +22,8 @@
   --accent: var(--neon);
   --radius: 4px;
   --shadow: 0 0 30px rgba(var(--neon-rgb), .15);
-  /* both fonts cover Latin and Cyrillic, so RU and EN render alike */
+  /* covers Latin and Cyrillic, so RU and EN render alike */
   --font: "JetBrains Mono", "Consolas", "Courier New", monospace;
-  --pixel: "Tiny5", "JetBrains Mono", monospace;
 }
 
 * { box-sizing: border-box; }
@@ -32,8 +31,6 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--font);
-  /* Tiny5 has one weight: no synthetic bold, which smears pixel glyphs */
-  font-synthesis-weight: none;
   font-size: 14.5px;
   background-color: var(--bg);
   color: var(--text);
@@ -127,7 +124,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .hero-top { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .logo {
-  font-family: var(--pixel);
+  font-family: var(--font);
   font-size: clamp(28px, 4vw, 46px);
   font-weight: 700;
   line-height: 1.02;
@@ -144,7 +141,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--neon); color: #000; padding: 3px 12px; min-width: 0;
   box-shadow: 0 0 16px rgba(var(--neon-rgb), .5);
 }
-.hero-stat b { display: inline; margin-right: 6px; font-family: var(--pixel); font-size: 18px; line-height: 1.2; }
+.hero-stat b { display: inline; margin-right: 6px; font-family: var(--font); font-size: 18px; line-height: 1.2; }
 .hero-stat span { font-size: 11px; font-weight: 700; text-transform: uppercase; }
 
 /* ---------- navigation ---------- */
@@ -179,7 +176,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .year-btn {
   flex: none; cursor: pointer; padding: 6px 14px;
   background: #000; border: 1px solid var(--line-2); color: var(--muted);
-  display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-family: var(--pixel); font-size: 15px;
+  display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-family: var(--font); font-size: 15px;
 }
 .year-btn small { font-family: var(--font); font-weight: 400; color: var(--dim); font-size: 11px; }
 .year-btn:hover { color: var(--neon); border-color: var(--neon); text-shadow: var(--glow); }
@@ -206,7 +203,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .year-section { padding-top: 30px; }
 .year-title {
   display: flex; align-items: baseline; gap: 14px; margin: 0 0 4px;
-  font-family: var(--pixel); font-size: 40px; font-weight: 700; color: var(--neon); text-shadow: var(--glow);
+  font-family: var(--font); font-size: 40px; font-weight: 700; color: var(--neon); text-shadow: var(--glow);
 }
 .year-title small { font-family: var(--font); font-size: 15px; font-weight: 400; color: var(--muted); text-shadow: none; }
 .month-title {
@@ -248,7 +245,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card:hover .cover::after { opacity: 0; }
 .card:hover .cover::before { opacity: .4; }
 .cover .ph {
-  font-family: var(--pixel); font-size: 38px; font-weight: 700; color: var(--neon);
+  font-family: var(--font); font-size: 38px; font-weight: 700; color: var(--neon);
   text-shadow: 0 0 6px rgba(var(--neon-rgb), .9), 0 0 20px rgba(var(--neon-rgb), .5); position: relative;
 }
 .cover .badges { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; z-index: 1; }
@@ -287,7 +284,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- empty ---------- */
 .empty { text-align: center; color: var(--muted); padding: 80px 0; }
-.empty b { display: block; font-family: var(--pixel); font-size: 24px; color: var(--neon); text-shadow: var(--glow); margin-bottom: 6px; }
+.empty b { display: block; font-family: var(--font); font-size: 24px; color: var(--neon); text-shadow: var(--glow); margin-bottom: 6px; }
 
 /* ---------- modal ---------- */
 .modal-bg {
@@ -303,7 +300,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .modal .cover { aspect-ratio: 21 / 9; }
 .modal .cover .ph { font-size: 64px; }
 .modal-body { padding: 22px 26px 26px; }
-.modal h2 { margin: 0 0 4px; font-family: var(--pixel); font-size: 28px; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
+.modal h2 { margin: 0 0 4px; font-family: var(--font); font-size: 28px; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
 .modal .alt { color: var(--dim); font-size: 13px; margin: 0 0 14px; }
 .modal .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
 .modal .notes { white-space: pre-wrap; color: var(--text); border-left: 2px solid var(--neon); background: var(--neon-soft); padding: 12px 16px; margin: 0 0 18px; }
@@ -329,7 +326,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; padding-top: 30px; }
 .kpi { background: var(--panel); border: 1px solid var(--line-2); padding: 14px 18px; }
 .kpi span { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-.kpi b { display: block; font-family: var(--pixel); font-size: 36px; color: var(--neon); text-shadow: var(--glow); margin-top: 2px; }
+.kpi b { display: block; font-family: var(--font); font-size: 36px; color: var(--neon); text-shadow: var(--glow); margin-top: 2px; }
 .kpi small { color: var(--dim); font-size: 12px; }
 .panel { background: var(--panel); border: 1px solid var(--line-2); padding: 20px 22px; margin-top: 16px; }
 .panel h3 { margin: 0 0 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--neon); }
@@ -419,7 +416,7 @@ footer a { color: var(--muted); }
 .auth-box { display: flex; align-items: center; gap: 10px; flex: none; }
 .auth-avatar { width: 28px; height: 28px; border: 1px solid var(--neon); box-shadow: var(--box-glow); object-fit: cover; }
 .auth-name { font-weight: 700; color: var(--text); font-size: 13px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.auth-badge { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+.auth-badge { font-family: var(--font); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
 .auth-btn {
   background: var(--panel); border: 1px solid var(--neon); color: var(--neon); cursor: pointer;
   padding: 7px 12px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
@@ -433,7 +430,7 @@ footer a { color: var(--muted); }
 /* ---------- game choice ---------- */
 .choose { padding-top: 30px; display: flex; flex-direction: column; gap: 18px; }
 .choose-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.choose-title { margin: 0; font-family: var(--pixel); font-size: 32px; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
+.choose-title { margin: 0; font-family: var(--font); font-size: 32px; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
 .choose-chip { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border: 1px solid currentColor; background: rgba(0, 0, 0, .88); }
 .choose-chip.st-open { color: #000; background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
 .choose-chip.st-closed { color: var(--yellow); }
@@ -463,7 +460,7 @@ footer a { color: var(--muted); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   border: 1px dashed var(--line-2); background: var(--panel); padding: 12px 14px;
 }
-.choose-admin-label { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+.choose-admin-label { font-family: var(--font); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
 .choose-cta { display: flex; }
 
 .choose-mine {
@@ -486,7 +483,7 @@ footer a { color: var(--muted); }
 .sr-row.rejected { opacity: .6; }
 .sr-cover, .tally-cover {
   aspect-ratio: 3 / 4; background: #000; overflow: hidden; display: grid; place-items: center;
-  font-family: var(--pixel); color: var(--neon); border: 1px solid var(--line);
+  font-family: var(--font); color: var(--neon); border: 1px solid var(--line);
 }
 .sr-cover img, .tally-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sr-cover { font-size: 12px; }
@@ -505,7 +502,7 @@ footer a { color: var(--muted); }
 .tally-num {
   position: absolute; top: 4px; left: 4px; min-width: 26px; height: 26px; padding: 0 5px;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--pixel); font-size: 13px; font-weight: 700; color: var(--text);
+  font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--text);
   background: #000; background-image: linear-gradient(rgba(var(--neon-rgb), var(--a)), rgba(var(--neon-rgb), var(--a)));
   border: 1px solid rgba(0, 0, 0, .85); box-shadow: 0 0 8px rgba(var(--neon-rgb), .5);
 }
@@ -526,7 +523,7 @@ footer a { color: var(--muted); }
 
 .choose-wheel { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .wheel-now {
-  max-width: 520px; text-align: center; font-family: var(--pixel);
+  max-width: 520px; text-align: center; font-family: var(--font);
   font-size: clamp(16px, 3.2vw, 24px); line-height: 1.3; color: #fff; text-shadow: var(--glow);
   overflow-wrap: anywhere;
   // always two lines tall (longer names are cut with an ellipsis), so a wrapping name doesn't shift the wheel
@@ -535,7 +532,7 @@ footer a { color: var(--muted); }
 }
 .wheel-box { width: 100%; max-width: 520px; }
 .wheel-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
-.choose-spin { font-size: 13px; padding: 7px 24px; font-family: var(--pixel); }
+.choose-spin { font-size: 13px; padding: 7px 24px; font-family: var(--font); }
 /* in the admin bar, pushed to its right end */
 .wheel-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: auto; }
 /* two-button switch: one segmented control with the active mode filled */

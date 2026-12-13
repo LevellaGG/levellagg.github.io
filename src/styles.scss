@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Silkscreen:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Tiny5&display=swap");
 
 :root {
   /* green theme (default) */
@@ -22,8 +22,9 @@
   --accent: var(--neon);
   --radius: 4px;
   --shadow: 0 0 30px rgba(var(--neon-rgb), .15);
-  --font: "Space Mono", "Consolas", "Courier New", monospace;
-  --pixel: "Silkscreen", "Space Mono", monospace;
+  /* both fonts cover Latin and Cyrillic, so RU and EN render alike */
+  --font: "JetBrains Mono", "Consolas", "Courier New", monospace;
+  --pixel: "Tiny5", "JetBrains Mono", monospace;
 }
 
 * { box-sizing: border-box; }
@@ -31,6 +32,8 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--font);
+  /* Tiny5 has one weight: no synthetic bold, which smears pixel glyphs */
+  font-synthesis-weight: none;
   font-size: 14.5px;
   background-color: var(--bg);
   color: var(--text);

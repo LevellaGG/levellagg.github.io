@@ -93,7 +93,8 @@ export function createWheel(canvas: HTMLCanvasElement, initial: Slice[], opts: {
     // drawn unrotated so they always read upright
     const fontPx = Math.max(12, Math.min(26, size / 18));
     const numR = r * 0.78;
-    ctx.font = `700 ${fontPx}px ${v.pixel}`;
+    // the pixel font has a single weight: a bold request would be synthesized and smeared
+    ctx.font = `400 ${fontPx}px ${v.pixel}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     slices.forEach((s, i) => {

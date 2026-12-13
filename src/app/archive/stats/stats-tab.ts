@@ -5,7 +5,9 @@ import { ArchiveStore } from '../archive-store.ts';
 import { ViewState } from '../../layout/view-state.ts';
 
 @Component({
-  selector: 'section[app-stats]',
+  selector: 'app-stats',
+  // the host takes no box: its content is laid out by the <section> in app.html
+  host: { style: 'display: contents' },
   imports: [TranslatePipe],
   templateUrl: './stats-tab.html',
 })

@@ -55,13 +55,13 @@
 <main class="wrap">
   @switch (tab()) {
     @case ('archive') {
-      <section id="view-games" app-archive></section>
+      <section id="view-games"><app-archive /></section>
     }
     @case ('vote') {
-      <section id="view-voting" app-voting></section>
+      <section id="view-voting"><app-voting /></section>
     }
     @case ('stats') {
-      <section id="view-stats" app-stats></section>
+      <section id="view-stats"><app-stats /></section>
     }
     @case ('about') {
       <section id="view-about" class="about"><app-about /></section>
@@ -75,9 +75,9 @@
 
 <div id="modalRoot">
   @if (modalGame(); as g) {
-    <div app-game-modal [game]="g"></div>
+    <app-game-modal [game]="g" />
   }
   @if (modalWinner(); as w) {
-    <div app-winner-modal [round]="w.round" [game]="w.game"></div>
+    <app-winner-modal [round]="w.round" [game]="w.game" />
   }
 </div>

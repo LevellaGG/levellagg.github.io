@@ -10,7 +10,7 @@
     </div>
     <p class="voting-error" [hidden]="!store.error()">{{ store.error() ? (store.error() | translate) : '' }}</p>
     @if (d.admin) {
-      <div app-admin-panel [round]="d.round" [gameCount]="d.tally.length"></div>
+      <app-admin-panel [round]="d.round" [gameCount]="d.tally.length" />
     }
     @if (d.st === 'none') {
       <div class="empty voting-empty"><b>{{ 'voting.closedTitle' | translate }}</b>{{ 'voting.closedHint' | translate }}</div>
@@ -20,13 +20,13 @@
     }
     @if (d.st === 'open-voter') {
       @if (d.myVote != null) {
-        <div app-my-pick [data]="d" (edit)="focusSearch()"></div>
+        <app-my-pick [data]="d" (edit)="focusSearch()" />
       }
-      <div app-game-search [data]="d"></div>
+      <app-game-search [data]="d" />
     }
     @if (stage()) {
       <div class="voting-stage">
-        <div app-wheel [data]="d"></div>
+        <app-wheel [data]="d" />
         <div class="voting-side">
           <app-tally [data]="d" />
         </div>

@@ -2,9 +2,9 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { VotingData, VotingStore } from '../voting-store.ts';
 
-// Rendered on the real `.voting-mine` element (only when the user has a vote)
+// The host is the .voting-mine block (only when the user has a vote)
 @Component({
-  selector: 'div[app-my-pick]',
+  selector: 'app-my-pick',
   host: { class: 'voting-mine' },
   imports: [TranslatePipe],
   templateUrl: './my-pick.html',

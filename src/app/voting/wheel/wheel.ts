@@ -10,10 +10,9 @@ import { ViewState } from '../../layout/view-state.ts';
 import { VotingData, VotingStore } from '../voting-store.ts';
 import { createWheel, WheelCanvas } from './wheel-canvas.ts';
 
-// The wheel block; only for closed/done rounds with games.
-// The host is the original div.voting-wheel.
+// The wheel block (the host is .voting-wheel); only for closed/done rounds with games.
 @Component({
-  selector: 'div[app-wheel]',
+  selector: 'app-wheel',
   host: { class: 'voting-wheel' },
   template: `
     <div class="wheel-now" aria-live="polite">{{ now() }}</div>

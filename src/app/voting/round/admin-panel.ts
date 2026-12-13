@@ -4,9 +4,9 @@ import { adminAction } from './round-rules.ts';
 import { Round } from './round.ts';
 import { VotingStore } from '../voting-store.ts';
 
-// Rendered on the real `.voting-admin` element
+// The host is the .voting-admin block
 @Component({
-  selector: 'div[app-admin-panel]',
+  selector: 'app-admin-panel',
   host: { class: 'voting-admin' },
   imports: [TranslatePipe],
   templateUrl: './admin-panel.html',

@@ -7,36 +7,12 @@ import { Game } from './game.ts';
 import { Language } from '../../shared/language.ts';
 import { ViewState } from '../../layout/view-state.ts';
 
-// Rendered on the real `<table>` element
+// The <table> is in the template; the host takes no box
 @Component({
-  selector: 'table[app-games-table]',
-  host: { class: 'table games-table' },
+  selector: 'app-games-table',
+  host: { style: 'display: contents' },
   imports: [TranslatePipe],
-  template: `
-    <thead><tr>
-      <th>{{ 'archive.table.num' | translate }}</th><th>{{ 'archive.table.when' | translate }}</th><th>{{ 'archive.table.game' | translate }}</th>
-      <th>{{ 'archive.table.tags' | translate }}</th><th>{{ 'archive.table.status' | translate }}</th><th>{{ 'archive.table.recs' | translate }}</th>
-    </tr></thead>
-    <tbody>
-      @for (g of games(); track g.id) {
-        <tr (click)="open($event, g)">
-          <td class="num">{{ numbers().get(g.id) }}</td>
-          <td class="c-when" style="white-space:nowrap">{{ period(g) }}</td>
-          <td class="c-title"><b>{{ g.title }}</b></td>
-          <td class="c-tags">@for (t of g.tags; track $index) {<span class="tag">{{ t }}</span>{{ $last ? '' : ' ' }}}</td>
-          <td class="c-status"><span class="status {{ g.status }}">{{ 'status.' + g.status | translate }}</span></td>
-          <td class="links">
-            @if (rec(g)) {
-              @for (l of g.links; track $index) {
-                <a [href]="url(l.url)" target="_blank" rel="noopener">{{ l.label || (source(l.url) | translate) }}</a>
-              }
-            } @else {
-              <span class="rec no">{{ 'archive.noRecShort' | translate }}</span>
-            }
-          </td>
-        </tr>
-      }
-    </tbody>`,
+  templateUrl: './games-table.html',
 })
 export class GamesTable {
   public readonly games = input.required<Game[]>();

@@ -4,17 +4,11 @@ import { yearCounts } from './archive-filter.ts';
 import { ArchiveStore } from '../archive-store.ts';
 import { ViewState } from '../../layout/view-state.ts';
 
-// Rendered on the real `.years` element so the stylesheet's parent/child relations stay intact
+// The host carries .years, so the stylesheet's parent/child relations stay intact
 @Component({
-  selector: 'div[app-year-bar]',
+  selector: 'app-year-bar',
   imports: [TranslatePipe],
-  template: `
-    @if (loaded()) {
-    <button class="year-btn" [class.active]="vs.year() === 'all'" (click)="vs.year.set('all')">{{ 'archive.all' | translate }} <small>{{ total() }}</small></button>
-    @for (y of years(); track y) {
-      <button class="year-btn" [class.active]="vs.year() === y" (click)="vs.year.set(y)">{{ y }} <small>{{ counts().get(y) || 0 }}</small></button>
-    }
-    }`,
+  templateUrl: './year-bar.html',
 })
 export class YearBar {
   protected readonly vs = inject(ViewState);

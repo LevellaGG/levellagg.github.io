@@ -40,6 +40,16 @@ feature, goes into `shared/` (or the domain that owns the data). Avoid generic f
 - Pure logic that has no Angular imports gets a descriptive name (`round-rules.ts`, `wheel-math.ts`,
   `archive-filter.ts`) so `node --test` can import it directly.
 
+## Components
+
+- Templates go into a separate `.html` file next to the component (`templateUrl`). Inline `template` only for really
+  small ones (a few lines, e.g. `about-tab.ts`, `cover.ts`).
+- Selectors are plain elements: `app-archive`, never attribute selectors like `section[app-archive]` or
+  `div[app-wheel]`. Put semantic wrappers (`<section>`, `<table>`) at the usage site or inside the template.
+- A host that should take no box of its own gets `host: { style: 'display: contents' }`; a host that is a styled
+  block gets its class (`host: { class: 'voting-admin' }`), and that class sets `display`, since custom elements are
+  inline by default.
+
 ## Services and DI
 
 - Decorate services with `@Service({ autoProvided: false })`, not `@Injectable`.

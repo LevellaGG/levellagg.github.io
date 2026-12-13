@@ -10,34 +10,11 @@ import { GamesTable } from './game/games-table.ts';
 import { YearBar } from './filters/year-bar.ts';
 
 @Component({
-  selector: 'section[app-archive]',
+  selector: 'app-archive',
+  // the host takes no box: its content is laid out by the <section> in app.html
+  host: { style: 'display: contents' },
   imports: [TranslatePipe, YearBar, FilterBar, GameCard, GamesTable],
-  template: `
-    <div class="years" id="years" app-year-bar></div>
-    <div class="filters" id="filters" app-filter-bar></div>
-    <div class="result-info" id="resultInfo">{{ loaded() ? info() : '' }}</div>
-    <div id="list">
-      @if (!loaded()) {
-        <!-- nothing until data.json arrives -->
-      } @else if (!list().length) {
-        <div class="empty"><b>{{ 'archive.emptyTitle' | translate }}</b>{{ 'archive.emptyHint' | translate }}</div>
-      } @else {
-        @for (s of sections(); track s.year) {
-          <div class="year-section">
-            <h2 class="year-title">{{ s.year }} <small>{{ 'archive.yearCount' | translate: s.count }}</small></h2>
-            @if (vs.view() === 'list') {
-              <table app-games-table [games]="s.games" [numbers]="numbers()"></table>
-            } @else {
-              <div class="grid">
-                @for (g of s.games; track g.id) {
-                  <article app-game-card [game]="g"></article>
-                }
-              </div>
-            }
-          </div>
-        }
-      }
-    </div>`,
+  templateUrl: './archive-tab.html',
 })
 export class ArchiveTab {
   protected readonly vs = inject(ViewState);

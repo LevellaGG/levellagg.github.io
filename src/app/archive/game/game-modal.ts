@@ -8,53 +8,12 @@ import { Game } from './game.ts';
 import { Language } from '../../shared/language.ts';
 import { ViewState } from '../../layout/view-state.ts';
 
-// Rendered by App on the `.modal-bg` backdrop element inside #modalRoot
+// The host is the .modal-bg backdrop, rendered by App inside #modalRoot
 @Component({
-  selector: 'div[app-game-modal]',
+  selector: 'app-game-modal',
   host: { class: 'modal-bg', '(click)': 'onBackdrop($event)' },
   imports: [TranslatePipe],
-  template: `
-    <div class="modal" role="dialog" aria-modal="true">
-      <div class="cover" [attr.style]="cover() ? null : placeholder()">
-        @if (cover(); as u) {
-          <img [src]="u" alt="" loading="lazy">
-        } @else {
-          <div class="ph">{{ ini() }}</div>
-        }
-        <button class="close-x" [attr.aria-label]="'common.close' | translate">✕</button></div>
-      <div class="modal-body">
-        <h2>{{ game().title }}</h2>
-        @if (game().altTitles) {
-          <p class="alt">{{ game().altTitles }}</p>
-        }
-        <div class="row">
-          <span class="tag" style="background:rgba(79,216,232,.12);color:var(--cyan)">{{ when() }}</span>
-          <span class="status {{ game().status }}" style="background:var(--bg-2)">{{ 'status.' + game().status | translate }}</span>
-          @for (t of game().tags; track $index) {
-            <span class="tag">{{ t }}</span>
-          }
-          @if (game().rating != null) {
-            <span class="stars">★ {{ game().rating }} / 10</span>
-          }
-        </div>
-        @if (game().notes) {
-          <p class="notes">{{ game().notes }}</p>
-        }
-        <h3>{{ 'archive.modal.recordings' | translate }}</h3>
-        @if (rec()) {
-          <div class="link-list">
-            @for (l of links(); track $index) {
-              <a class="link-btn" [href]="l.url" target="_blank" rel="noopener">
-                <span class="src {{ l.cls }}">{{ l.badge || (l.sourceKey | translate) }}</span>
-                <span>{{ l.label || ('links.watch' | translate) }}</span>
-                <span class="url">{{ l.display }}</span></a>
-            }
-          </div>
-        } @else {
-          <div class="no-rec">{{ 'archive.modal.noRec' | translate }}</div>
-        }
-      </div>
-    </div>`,
+  templateUrl: './game-modal.html',
 })
 export class GameModal {
   public readonly game = input.required<Game>();

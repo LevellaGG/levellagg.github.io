@@ -10,9 +10,10 @@ import { MyPick } from './ballot/my-pick.ts';
 import { Tally } from './ballot/tally.ts';
 import { Wheel } from './wheel/wheel.ts';
 
-// The game-pick tab, rendered on the real #view-voting section
+// The voting tab; the host takes no box, so .voting is the flex child of the <section> in app.html
 @Component({
-  selector: 'section[app-voting]',
+  selector: 'app-voting',
+  host: { style: 'display: contents' },
   imports: [TranslatePipe, AdminPanel, MyPick, GameSearch, Tally, Wheel],
   templateUrl: './voting-tab.html',
 })

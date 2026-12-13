@@ -10,32 +10,12 @@ import { ViewState } from '../../layout/view-state.ts';
 import { gameMeta } from '../voting-text.ts';
 import { VotingStore } from '../voting-store.ts';
 
-// "The wheel picked" modal; rendered by App on the `.modal-bg` backdrop in #modalRoot
+// "The wheel picked" modal; the host is the .modal-bg backdrop, rendered by App inside #modalRoot
 @Component({
-  selector: 'div[app-winner-modal]',
+  selector: 'app-winner-modal',
   host: { class: 'modal-bg', '(click)': 'onBackdrop($event)' },
   imports: [TranslatePipe],
-  template: `
-    <div class="modal voting-modal" role="dialog" aria-modal="true">
-      <div class="cover" [attr.style]="cover() ? null : placeholder()">
-        @if (cover(); as u) {
-          <img [src]="u" alt="">
-        } @else {
-          <div class="ph">{{ ini() }}</div>
-        }
-        <button class="close-x" [attr.aria-label]="'common.close' | translate">✕</button>
-      </div>
-      <div class="modal-body">
-        <h3>{{ 'voting.winner.title' | translate }}</h3>
-        <h2>{{ game().name }}</h2>
-        <p class="alt">{{ meta() }}{{ meta() ? ' · ' : '' }}{{ 'voting.votes' | translate: { count: votes() } }}</p>
-        <p class="voting-error" [hidden]="!error()">{{ error() ? (error() | translate) : '' }}</p>
-        <div class="voting-actions">
-          <button class="voting-btn primary" [disabled]="store.winnerSaving()" (click)="save()">{{ 'voting.winner.save' | translate }}</button>
-          <button class="voting-btn" [disabled]="store.winnerSaving()" (click)="again()">{{ 'voting.winner.again' | translate }}</button>
-        </div>
-      </div>
-    </div>`,
+  templateUrl: './winner-modal.html',
 })
 export class WinnerModal {
   public readonly round = input.required<Round>();

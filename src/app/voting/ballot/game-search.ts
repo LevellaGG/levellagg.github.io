@@ -6,9 +6,9 @@ import { Cover } from '../../shared/cover.ts';
 import { gameMeta } from '../voting-text.ts';
 import { VotingData, VotingStore } from '../voting-store.ts';
 
-// Rendered on the real `.voting-search` element
+// The host is the .voting-search block
 @Component({
-  selector: 'div[app-game-search]',
+  selector: 'app-game-search',
   host: { class: 'voting-search' },
   imports: [TranslatePipe, Cover],
   templateUrl: './game-search.html',

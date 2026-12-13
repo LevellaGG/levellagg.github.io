@@ -7,7 +7,8 @@ switch the language on the fly, without a page reload.
 
 ## Goals
 
-1. Two languages: Russian and English. All UI text, plus the site title, subtitle and "About" text, is translated.
+1. Two languages: Russian and English. All UI text, plus the site title (the header logo), subtitle and
+   "About" text, is translated. The browser tab title is a fixed brand name, `LevellaGG`, in both languages.
 2. First visit: Russian if any of `navigator.languages` starts with `ru`, English otherwise
    (including `uk`, `be`, `kk`: Russian is only for Russian-language browsers).
 3. A RU / EN toggle switches the language instantly, without a reload. The choice is saved in
@@ -41,7 +42,7 @@ switch the language on the fly, without a page reload.
     `provideAppInitializer` that returns the `use()` Observable, so the first render already uses the
     resolved language (no Russian-then-English flash);
   - exposes the current language as a signal (`'ru' | 'en'`);
-  - keeps `<html lang>` and `document.title` in sync;
+  - keeps `<html lang>` in sync (the tab title is not touched);
   - `setLang()` saves to `localStorage` and switches.
 - Templates use the standalone `TranslatePipe`; TS code that builds strings (statuses, error messages,
   chips, plural helpers, the "Updated …" footer, wheel canvas text) gets them from `TranslateService`
@@ -53,8 +54,9 @@ switch the language on the fly, without a page reload.
 - `data.json`: `settings.siteTitle`, `settings.subtitle` and `settings.about` are removed, and so are
   their fields in `Settings` and the "fill in About in the admin" fallback. `theme` and `updatedAt` stay.
 - Toggle: a compact RU / EN control in the nav bar next to the auth box, styled like the existing tabs.
-- `index.html` keeps `lang="ru"` and the Russian title as the pre-bootstrap default; the initializer
-  corrects both before the first render (only the tab title is visible before bootstrap, for milliseconds).
+- `index.html`: `<title>LevellaGG</title>`, static and language-neutral, so nothing in the wrong language
+  shows before bootstrap and link previews get the brand name. The code that sets `document.title` from
+  `settings.siteTitle` is removed. `lang="ru"` stays as the pre-bootstrap default; the initializer sets it.
 - Test: a Node test checks that `ru.json` and `en.json` have the same set of keys.
 
 ## Left to the builder

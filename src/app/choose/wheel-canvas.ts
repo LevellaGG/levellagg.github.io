@@ -32,7 +32,7 @@ export function createWheel(canvas: HTMLCanvasElement, initial: Slice[], opts: {
     const cs = getComputedStyle(canvas);
     return {
       rgb: (cs.getPropertyValue('--neon-rgb') || '255, 46, 166').trim(),
-      pixel: (cs.getPropertyValue('--pixel') || 'monospace').trim(),
+      font: (cs.getPropertyValue('--font') || 'monospace').trim(),
       text: (cs.getPropertyValue('--text') || '#fff').trim(),
     };
   }
@@ -93,7 +93,7 @@ export function createWheel(canvas: HTMLCanvasElement, initial: Slice[], opts: {
     // drawn unrotated so they always read upright
     const fontPx = Math.max(12, Math.min(26, size / 18));
     const numR = r * 0.78;
-    ctx.font = `700 ${fontPx}px ${v.pixel}`;
+    ctx.font = `700 ${fontPx}px ${v.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     slices.forEach((s, i) => {
@@ -180,7 +180,7 @@ export function createWheel(canvas: HTMLCanvasElement, initial: Slice[], opts: {
   }
 
   draw(0);
-  // the pixel font may finish loading after the first frame
+  // the web font may finish loading after the first frame
   if (document.fonts?.ready) {
     from(document.fonts.ready).subscribe(() => { if (!destroyed && canvas.isConnected) draw(); });
   }

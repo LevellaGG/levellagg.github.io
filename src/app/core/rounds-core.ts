@@ -40,13 +40,13 @@ export interface SearchActionCtx {
   myVote?: number | null;
 }
 
-// Button for a search result
-export function searchAction(igdbId: number, ctx?: SearchActionCtx): { kind: SearchActionKind; label: string; disabled: boolean } {
+// Button for a search result; `labelKey` is the translation key of its text
+export function searchAction(igdbId: number, ctx?: SearchActionCtx): { kind: SearchActionKind; labelKey: string; disabled: boolean } {
   const c = ctx || {};
-  if ((c.rejectedIds || []).includes(igdbId)) return { kind: 'rejected', label: 'Отклонена', disabled: true };
-  if (c.myVote === igdbId) return { kind: 'mine', label: 'Твой выбор', disabled: true };
-  if ((c.tallyIds || []).includes(igdbId)) return { kind: 'support', label: 'Поддержать', disabled: false };
-  return { kind: 'pick', label: 'Выбрать', disabled: false };
+  if ((c.rejectedIds || []).includes(igdbId)) return { kind: 'rejected', labelKey: 'choose.action.rejected', disabled: true };
+  if (c.myVote === igdbId) return { kind: 'mine', labelKey: 'choose.action.mine', disabled: true };
+  if ((c.tallyIds || []).includes(igdbId)) return { kind: 'support', labelKey: 'choose.action.support', disabled: false };
+  return { kind: 'pick', labelKey: 'choose.action.pick', disabled: false };
 }
 
 // What the admin can do with the current round.

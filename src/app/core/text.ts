@@ -1,13 +1,7 @@
 import type { Game, GameStatus } from './types.ts';
 
-export const STATUS: Record<GameStatus, string> = {
-  completed: 'Пройдено',
-  in_progress: 'В процессе',
-  dropped: 'Брошено',
-  planned: 'В планах',
-};
-
-export const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+// Display order of statuses; labels are the `status.<id>` translation keys
+export const STATUSES: readonly GameStatus[] = ['completed', 'in_progress', 'dropped', 'planned'];
 
 // A link is safe only if it is http(s) or a local path
 export function safeUrl(u: unknown): string {
@@ -39,30 +33,31 @@ export function initials(title: string): string {
   return (words.slice(0, 2).map(w => w[0]).join('') || '?').toUpperCase();
 }
 
-// Detect the platform from the link
-export function linkSource(url: string, label?: string): { cls: string; name: string } {
+// Detect the platform from the link; `key` is the translation key of its name
+export function linkSource(url: string): { cls: string; key: string } {
   const u = String(url).toLowerCase();
-  if (u.includes('vkvideo.ru') || u.includes('vk.com/video') || u.includes('vk.ru/video')) return { cls: 'vkv', name: 'VK Видео' };
-  if (u.includes('vk.com') || u.includes('vk.ru')) return { cls: 'vk', name: 'VK' };
-  if (u.includes('youtu')) return { cls: 'yt', name: 'YouTube' };
-  if (u.includes('twitch')) return { cls: 'tw', name: 'Twitch' };
-  return { cls: '', name: label || 'Ссылка' };
+  if (u.includes('vkvideo.ru') || u.includes('vk.com/video') || u.includes('vk.ru/video')) return { cls: 'vkv', key: 'links.vkVideo' };
+  if (u.includes('vk.com') || u.includes('vk.ru')) return { cls: 'vk', key: 'links.vk' };
+  if (u.includes('youtu')) return { cls: 'yt', key: 'links.youtube' };
+  if (u.includes('twitch')) return { cls: 'tw', key: 'links.twitch' };
+  return { cls: '', key: 'links.generic' };
 }
 
 export function normalize(s: unknown): string {
   return String(s || '').toLowerCase().replace(/ё/g, 'е');
 }
 
-// Playthrough period, e.g. «ноя – дек 2026», «ноя 2026 – янв 2027», «ноя 2026 – сейчас»
-export function periodText(g: Game): string {
-  const m = (n: number) => MONTHS_SHORT[n - 1];
+// Playthrough period, e.g. "Nov – Dec 2026", "Nov 2026 – Jan 2027", "Nov 2026 – now".
+// `months` are the 12 short month names, `now` the word for an ongoing playthrough.
+export function periodText(g: Game, months: readonly string[], now: string): string {
+  const m = (n: number) => months[n - 1];
   const start = g.month ? m(g.month) : '';
   if (g.endMonth) {
     if (g.endYear === g.year) return `${start || '?'} – ${m(g.endMonth)} ${g.year}`;
     return `${[start, g.year].filter(Boolean).join(' ')} – ${m(g.endMonth)} ${g.endYear}`;
   }
   const s = [start, g.year].filter(Boolean).join(' ');
-  return g.status === 'in_progress' ? `${s} – сейчас` : s;
+  return g.status === 'in_progress' ? `${s} – ${now}` : s;
 }
 
 // For sorting: playthrough start in months
@@ -73,11 +68,4 @@ export function startKey(g: Game): number {
 // Game title normalization for comparison: case, ё→е, whitespace
 export function normalizeTitle(s: unknown): string {
   return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-}
-
-export function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-  return many;
 }

@@ -1,13 +1,8 @@
-// Text helpers of the choose tab (chooseVotes / chooseMeta / CHOOSE_CHIP in js/rounds.js)
-import { plural } from '../core/text.ts';
+// Text helpers of the choose tab
 import { SearchGame } from '../core/types.ts';
 
-export const CHOOSE_CHIP: Record<string, string> = { open: 'Приём игр открыт', closed: 'Приём закрыт', done: 'Победитель выбран' };
-
-export function chooseVotes(n: unknown): string {
-  const v = Number(n) || 0;
-  return `${v} ${plural(v, 'голос', 'голоса', 'голосов')}`;
-}
+// Round status -> translation key of its chip
+export const CHOOSE_CHIP: Record<string, string> = { open: 'choose.chip.open', closed: 'choose.chip.closed', done: 'choose.chip.done' };
 
 export function chooseMeta(g: Pick<SearchGame, 'release_year' | 'platforms'>): string {
   const pl = Array.isArray(g.platforms) ? g.platforms.slice(0, 4).join(', ') : '';

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../services/auth.service.ts';
 import { AdminPanelComponent } from './admin-panel.component.ts';
 import { CHOOSE_CHIP } from './choose-text.ts';
@@ -9,11 +10,11 @@ import { MyPickComponent } from './my-pick.component.ts';
 import { TallyComponent } from './tally.component.ts';
 import { WheelComponent } from './wheel.component.ts';
 
-// The "Выбор игры" tab, rendered on the real #view-choose section
+// The game-pick tab, rendered on the real #view-choose section
 @Component({
   selector: 'section[app-choose]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdminPanelComponent, MyPickComponent, GameSearchComponent, TallyComponent, WheelComponent],
+  imports: [TranslatePipe, AdminPanelComponent, MyPickComponent, GameSearchComponent, TallyComponent, WheelComponent],
   templateUrl: './choose.component.html',
 })
 export class ChooseComponent {

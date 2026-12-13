@@ -1,13 +1,13 @@
 @if (loaded()) {
 <div class="stats-grid">
-  <div class="kpi"><span>Всего игр</span><b>{{ s().total }}</b><small>за {{ s().years.length }} {{ yearsWord() }}</small></div>
-  <div class="kpi"><span>Пройдено</span><b>{{ s().doneCount }}</b><small>{{ s().donePct }}% от всех</small></div>
-  <div class="kpi"><span>Есть записи</span><b>{{ s().recCount }}</b><small>{{ s().recPct }}% игр с прохождением</small></div>
-  <div class="kpi"><span>Самый насыщенный год</span><b>{{ s().bestYear ? s().bestYear!.year : '—' }}</b><small>{{ bestWord() }}</small></div>
+  <div class="kpi"><span>{{ 'stats.total' | translate }}</span><b>{{ s().total }}</b><small>{{ 'stats.overYears' | translate: { count: s().years.length } }}</small></div>
+  <div class="kpi"><span>{{ 'stats.done' | translate }}</span><b>{{ s().doneCount }}</b><small>{{ 'stats.donePct' | translate: { pct: s().donePct } }}</small></div>
+  <div class="kpi"><span>{{ 'stats.recs' | translate }}</span><b>{{ s().recCount }}</b><small>{{ 'stats.recPct' | translate: { pct: s().recPct } }}</small></div>
+  <div class="kpi"><span>{{ 'stats.bestYear' | translate }}</span><b>{{ s().bestYear ? s().bestYear!.year : '—' }}</b><small>{{ s().bestYear ? ('stats.bestCount' | translate: { count: s().bestYear!.count }) : '' }}</small></div>
 </div>
 
 <div class="panel">
-  <h3>Игры по годам</h3>
+  <h3>{{ 'stats.byYear' | translate }}</h3>
   <div class="bars">
     @for (y of s().byYear; track y.year) {
       <div class="bar-col" title="{{ y.year }}: {{ y.games.length }}" (click)="goYear(y.year)">
@@ -19,23 +19,23 @@
 </div>
 
 <div class="panels-2" style="margin-top:16px">
-  <div class="panel"><h3>По тегам</h3><div class="hbars">
+  <div class="panel"><h3>{{ 'stats.byTag' | translate }}</h3><div class="hbars">
     @for (t of s().tags; track t.tag) {
       <div class="hbar"><span>{{ t.tag }}</span><div class="track"><div class="fill" [style.width.%]="t.count / s().tagMax * 100"></div></div><span class="n">{{ t.count }}</span></div>
     } @empty {
-      <span style="color:var(--dim)">Тегов пока нет</span>
+      <span style="color:var(--dim)">{{ 'stats.noTags' | translate }}</span>
     }
   </div></div>
-  <div class="panel"><h3>По статусу</h3><div class="hbars">
+  <div class="panel"><h3>{{ 'stats.byStatus' | translate }}</h3><div class="hbars">
     @for (c of s().statusCounts; track c.status) {
-      <div class="hbar"><span>{{ STATUS[c.status] }}</span><div class="track"><div class="fill" [style.width.%]="c.count / s().statusMax * 100" [style.background]="stColor[c.status]"></div></div><span class="n">{{ c.count }}</span></div>
+      <div class="hbar"><span>{{ 'status.' + c.status | translate }}</span><div class="track"><div class="fill" [style.width.%]="c.count / s().statusMax * 100" [style.background]="stColor[c.status]"></div></div><span class="n">{{ c.count }}</span></div>
     }
   </div></div>
 </div>
 
 <div class="panel">
-  <h3>Сводка по годам</h3>
-  <table class="table ytable"><thead><tr><th>Год</th><th>Игр</th>@for (t of s().allTags; track t) {<th>{{ t }}</th>}<th>С записью</th></tr></thead>
+  <h3>{{ 'stats.summary' | translate }}</h3>
+  <table class="table ytable"><thead><tr><th>{{ 'stats.col.year' | translate }}</th><th>{{ 'stats.col.games' | translate }}</th>@for (t of s().allTags; track t) {<th>{{ t }}</th>}<th>{{ 'stats.col.withRec' | translate }}</th></tr></thead>
   <tbody>
     @for (y of reversed(); track y.year) {
       <tr (click)="goYear(y.year)">

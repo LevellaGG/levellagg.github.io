@@ -1,15 +1,15 @@
 <label class="search choose-search-box">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-  <input #q id="chooseQ" type="search" placeholder="Найди игру…" autocomplete="off"
+  <input #q id="chooseQ" type="search" [placeholder]="'choose.search.placeholder' | translate" autocomplete="off"
     [value]="store.q()" (input)="store.searchInput($any($event.target).value)">
 </label>
 <div id="chooseResults" class="choose-results">@if (active()) {
   @if (store.searching()) {
-    <p class="choose-note">Ищу…</p>
+    <p class="choose-note">{{ 'choose.search.searching' | translate }}</p>
   } @else if (store.searchError()) {
-    <p class="choose-error">{{ store.searchError() }}</p>
+    <p class="choose-error">{{ store.searchError() | translate }}</p>
   } @else if (!rows().length) {
-    <p class="choose-note">Ничего не нашлось</p>
+    <p class="choose-note">{{ 'choose.search.nothing' | translate }}</p>
   } @else {
     @for (r of rows(); track r.g.igdb_id) {
       <div class="sr-row {{ r.a.kind }}">
@@ -18,11 +18,11 @@
           <b>{{ r.g.name }}</b>
           <span class="choose-meta">{{ r.meta }}</span>
           @if (r.inArchive) {
-            <span class="choose-badge warn">уже в архиве</span>
+            <span class="choose-badge warn">{{ 'choose.search.inArchive' | translate }}</span>
           }
         </div>
         <button class="choose-btn" [class.primary]="r.primary" [disabled]="r.a.disabled || store.locked()"
-          (click)="store.pick(r.g.igdb_id)">{{ r.a.label }}</button>
+          (click)="store.pick(r.g.igdb_id)">{{ r.a.labelKey | translate }}</button>
       </div>
     }
   }

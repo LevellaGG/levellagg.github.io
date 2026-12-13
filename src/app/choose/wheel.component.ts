@@ -68,7 +68,7 @@ export class WheelComponent {
       this.store.elim();
       untracked(() => this.wheel?.setSlices(this.shownSlices()));
     });
-    // the Крутить button sits in the admin bar (AdminPanelComponent)
+    // the Spin button sits in the admin bar (AdminPanelComponent)
     this.store.spinRequests.pipe(takeUntilDestroyed()).subscribe(() => this.spin());
   }
 

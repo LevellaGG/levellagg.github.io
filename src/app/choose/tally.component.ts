@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { archiveMatch } from '../core/rounds-core.ts';
 import { sliceAlpha } from '../core/wheel-core.ts';
 import { ArchiveService } from '../services/archive.service.ts';
 import { CoverComponent } from '../shared/cover.component.ts';
-import { chooseMeta, chooseVotes } from './choose-text.ts';
+import { chooseMeta } from './choose-text.ts';
 import { ChooseData, ChooseStore } from './choose.store.ts';
 
-// The "Игры раунда" heading + .tally grid; the host is display: contents so both sit directly in .choose
+// The "games in this round" heading + .tally grid; the host is display: contents so both sit directly in .choose
 @Component({
   selector: 'app-tally',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
-  imports: [CoverComponent],
+  imports: [TranslatePipe, CoverComponent],
   templateUrl: './tally.component.html',
 })
 export class TallyComponent {
@@ -51,7 +52,7 @@ export class TallyComponent {
           mine: d.myVote != null && Number(d.myVote) === id,
           win: r.status === 'done' && Number(r.winner_igdb_id) === id,
           meta: chooseMeta(t),
-          votes: chooseVotes(t.vote_count),
+          votes: Number(t.vote_count) || 0,
           inArchive: archiveMatch(t.name, games),
         };
       }),

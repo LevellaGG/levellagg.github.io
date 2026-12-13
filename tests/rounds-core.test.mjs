@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { roundState, archiveMatch, sortTally, thumbUrl, searchAction, adminAction } from '../src/app/core/rounds-core.ts';
 import { pickEnv, ENVS } from '../src/app/core/env.ts';
-import { errorText, requireRows } from '../src/app/core/errors.ts';
+import { errorKey, requireRows } from '../src/app/core/errors.ts';
 
 const sess = { user: { id: 'u' } };
 
@@ -38,19 +38,19 @@ test('pickEnv branches', () => {
   assert.ok(ENVS.prod.url.startsWith('https://') && ENVS.dev.url.startsWith('https://'));
 });
 
-test('errorText mapping', () => {
-  assert.equal(errorText({ message: 'not_admin' }), 'Только для админов');
-  assert.equal(errorText({ message: 'round_not_open' }), 'Приём игр закрыт');
-  assert.equal(errorText({ code: '42501', message: 'x' }), 'Приём игр закрыт');
-  assert.equal(errorText({ message: 'new row violates row-level security policy' }), 'Приём игр закрыт');
-  assert.equal(errorText({ message: 'round_already_open' }), 'Раунд уже открыт');
-  assert.equal(errorText({ message: 'no_votes_for_game' }), 'За эту игру никто не голосовал');
-  assert.equal(errorText({ message: 'boom' }), 'Что-то пошло не так, попробуй ещё раз');
-  assert.equal(errorText(null), 'Что-то пошло не так, попробуй ещё раз');
+test('errorKey mapping', () => {
+  assert.equal(errorKey({ message: 'not_admin' }), 'errors.notAdmin');
+  assert.equal(errorKey({ message: 'round_not_open' }), 'errors.roundNotOpen');
+  assert.equal(errorKey({ code: '42501', message: 'x' }), 'errors.roundNotOpen');
+  assert.equal(errorKey({ message: 'new row violates row-level security policy' }), 'errors.roundNotOpen');
+  assert.equal(errorKey({ message: 'round_already_open' }), 'errors.roundAlreadyOpen');
+  assert.equal(errorKey({ message: 'no_votes_for_game' }), 'errors.noVotesForGame');
+  assert.equal(errorKey({ message: 'boom' }), 'errors.generic');
+  assert.equal(errorKey(null), 'errors.generic');
 });
 
 test('requireRows: empty result means round closed', () => {
-  assert.throws(() => requireRows([]), (e) => errorText(e) === 'Приём игр закрыт');
+  assert.throws(() => requireRows([]), (e) => errorKey(e) === 'errors.roundNotOpen');
   assert.throws(() => requireRows(null), (e) => e.message === 'round_not_open');
   assert.deepEqual(requireRows([{ igdb_id: 1 }]), [{ igdb_id: 1 }]);
 });
@@ -77,10 +77,10 @@ test('thumbUrl: t_cover_big -> t_cover_small, other urls untouched', () => {
 
 test('searchAction: rejected > mine > support > pick', () => {
   const ctx = { tallyIds: [10, 11], rejectedIds: [12], myVote: 11 };
-  assert.deepEqual(searchAction(12, ctx), { kind: 'rejected', label: 'Отклонена', disabled: true });
-  assert.deepEqual(searchAction(11, ctx), { kind: 'mine', label: 'Твой выбор', disabled: true });
-  assert.deepEqual(searchAction(10, ctx), { kind: 'support', label: 'Поддержать', disabled: false });
-  assert.deepEqual(searchAction(99, ctx), { kind: 'pick', label: 'Выбрать', disabled: false });
+  assert.deepEqual(searchAction(12, ctx), { kind: 'rejected', labelKey: 'choose.action.rejected', disabled: true });
+  assert.deepEqual(searchAction(11, ctx), { kind: 'mine', labelKey: 'choose.action.mine', disabled: true });
+  assert.deepEqual(searchAction(10, ctx), { kind: 'support', labelKey: 'choose.action.support', disabled: false });
+  assert.deepEqual(searchAction(99, ctx), { kind: 'pick', labelKey: 'choose.action.pick', disabled: false });
   assert.equal(searchAction(5, {}).kind, 'pick');
 });
 
@@ -98,10 +98,10 @@ test('adminAction: closed round with no games can be reopened or replaced', () =
   assert.equal(adminAction({ status: 'done' }, 0), 'open');
 });
 
-test('errorText: RPC state codes and unauthorized', () => {
-  assert.equal(errorText({ message: 'round_not_closed' }), 'Сначала закрой приём');
-  assert.equal(errorText({ message: 'round_done' }), 'Раунд уже завершён');
-  assert.equal(errorText({ message: 'round_not_found' }), 'Раунд не найден');
-  assert.equal(errorText({ message: 'unauthorized' }), 'Войди через Twitch');
-  assert.equal(errorText({ code: '42501', message: 'permission denied for table votes' }), 'Приём игр закрыт');
+test('errorKey: RPC state codes and unauthorized', () => {
+  assert.equal(errorKey({ message: 'round_not_closed' }), 'errors.roundNotClosed');
+  assert.equal(errorKey({ message: 'round_done' }), 'errors.roundDone');
+  assert.equal(errorKey({ message: 'round_not_found' }), 'errors.roundNotFound');
+  assert.equal(errorKey({ message: 'unauthorized' }), 'errors.unauthorized');
+  assert.equal(errorKey({ code: '42501', message: 'permission denied for table votes' }), 'errors.roundNotOpen');
 });

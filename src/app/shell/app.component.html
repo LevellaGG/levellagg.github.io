@@ -22,14 +22,14 @@
   <div class="floor"></div>
   <div class="hero-top">
     <div>
-      <h1 class="logo" id="siteTitle">{{ title() }}</h1>
-      <p class="subtitle" id="siteSubtitle">{{ subtitle() }}</p>
+      <h1 class="logo" id="siteTitle">{{ 'site.title' | translate }}</h1>
+      <p class="subtitle" id="siteSubtitle">{{ 'site.subtitle' | translate }}</p>
     </div>
     <div class="hero-stats" id="heroStats">
       @if (loaded()) {
-      <div class="hero-stat"><b>{{ heroStats().games }}</b><span>игр всего</span></div>
-      <div class="hero-stat"><b>{{ heroStats().years }}</b><span>{{ heroStats().yearsWord }}</span></div>
-      <div class="hero-stat"><b>{{ heroStats().rec }}</b><span>с записями</span></div>
+      <div class="hero-stat"><b>{{ heroStats().games }}</b><span>{{ 'hero.games' | translate }}</span></div>
+      <div class="hero-stat"><b>{{ heroStats().years }}</b><span>{{ 'hero.years' | translate: { count: heroStats().years } }}</span></div>
+      <div class="hero-stat"><b>{{ heroStats().rec }}</b><span>{{ 'hero.rec' | translate }}</span></div>
       }
     </div>
   </div>
@@ -39,14 +39,15 @@
   <div class="wrap nav-inner" style="padding-left:24px;padding-right:24px">
     <div class="tabs">
       @for (t of tabs; track t.id) {
-        <button class="tab" [class.active]="tab() === t.id" (click)="viewState.setTab(t.id)">{{ t.label }}</button>
+        <button class="tab" [class.active]="tab() === t.id" (click)="viewState.setTab(t.id)">{{ t.key | translate }}</button>
       }
     </div>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input #search id="q" type="search" placeholder="Поиск по названию…" autocomplete="off"
+      <input #search id="q" type="search" [placeholder]="'nav.search' | translate" autocomplete="off"
         [value]="viewState.q()" (input)="onSearch($any($event.target).value)">
     </label>
+    <app-lang-switch class="lang-switch" />
     <app-auth-box class="auth-box" id="authBox" />
   </div>
 </nav>

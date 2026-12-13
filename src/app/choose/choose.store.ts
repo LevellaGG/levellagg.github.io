@@ -4,10 +4,11 @@ import {
   BehaviorSubject, catchError, debounceTime, filter, finalize, forkJoin, map, Observable, of, Subject, switchMap, take,
   takeUntil, tap,
 } from 'rxjs';
-import { errorText } from '../core/errors.ts';
+import { errorKey } from '../core/errors.ts';
 import { roundState, RoundState, sortTally } from '../core/rounds-core.ts';
 import { Round, SearchGame, TallyRow } from '../core/types.ts';
 import { AuthService } from '../services/auth.service.ts';
+import { LanguageService } from '../services/language.service.ts';
 import { RoundsService } from '../services/rounds.service.ts';
 import { SupabaseService } from '../services/supabase.service.ts';
 
@@ -29,6 +30,7 @@ type LoadResult = { ok: true; data: ChooseData } | { ok: false; error: string };
 export class ChooseStore {
   private readonly rounds = inject(RoundsService);
   private readonly auth = inject(AuthService);
+  private readonly language = inject(LanguageService);
 
   // false when the Supabase client could not be created
   readonly available = inject(SupabaseService).client != null;
@@ -54,7 +56,7 @@ export class ChooseStore {
   readonly wheelRot = signal<{ roundId: number; rot: number } | null>(null);
   // the wheel's spin mode; kept for this session only
   readonly spinMode = signal<'normal' | 'elim'>('normal');
-  // The elimination run of a round: one game is knocked out per press of «Крутить»; `out` are the ids knocked out so far.
+  // The elimination run of a round: one game is knocked out per press of Spin; `out` are the ids knocked out so far.
   readonly elim = signal<{ roundId: number; out: number[] } | null>(null);
   // an elimination run is under way for this round (more than one game still on the wheel)
   readonly elimActive = computed(() => {
@@ -83,7 +85,7 @@ export class ChooseStore {
         switchMap(() =>
           idle$.pipe(
             tap(() => {
-              if (!this.data()) this.loadError.set(''); // back to "Загрузка…"
+              if (!this.data()) this.loadError.set(''); // back to the loading note
             }),
             switchMap(() => this.load$()),
           ),
@@ -123,7 +125,7 @@ export class ChooseStore {
             ? of(null)
             : this.rounds.search(q).pipe(
                 map(res => ({ res, err: '' })),
-                catchError(e => of({ res: null, err: errorText(e) })),
+                catchError(e => of({ res: null, err: errorKey(e) })),
                 // any newer input drops this response, even before its debounce fires
                 takeUntil(this.query$),
               ),
@@ -175,7 +177,7 @@ export class ChooseStore {
       )
       .subscribe({
         complete: () => onOk?.(),
-        error: e => this.setError(errorText(e), false),
+        error: e => this.setError(errorKey(e), false),
       });
   }
 
@@ -191,7 +193,7 @@ export class ChooseStore {
 
   reject(id: number): void {
     const r = this.data()?.round;
-    if (!r || this.busy() || this.spinning() || !confirm('Отклонить игру?')) return;
+    if (!r || this.busy() || this.spinning() || !confirm(this.language.t('choose.confirmReject'))) return;
     this.act(this.rounds.rejectGame(r.id, id));
   }
 
@@ -212,7 +214,7 @@ export class ChooseStore {
   // On success the page navigates away to Twitch (the tab is remembered for the return)
   signIn(): void {
     if (this.busy()) return;
-    this.auth.signIn().subscribe({ error: e => this.setError(errorText(e), true) });
+    this.auth.signIn().subscribe({ error: e => this.setError(errorKey(e), true) });
   }
 
   searchInput(value: string): void {
@@ -220,8 +222,9 @@ export class ChooseStore {
   }
 
   // `shown`: the error is on screen right away (no load follows), so the next load clears it
-  private setError(text: string, shown: boolean): void {
-    this.error.set(text);
+  // `key`: translation key of the message
+  private setError(key: string, shown: boolean): void {
+    this.error.set(key);
     this.errorShown = shown;
   }
 
@@ -258,7 +261,7 @@ export class ChooseStore {
         ),
       ),
       map((data): LoadResult => ({ ok: true, data })),
-      catchError(e => of<LoadResult>({ ok: false, error: errorText(e) })),
+      catchError(e => of<LoadResult>({ ok: false, error: errorKey(e) })),
     );
   }
 }

@@ -25,9 +25,6 @@ export interface Game {
 }
 
 export interface Settings {
-  siteTitle?: string;
-  subtitle?: string;
-  about?: string;
   theme?: string;
   updatedAt?: string;
 }

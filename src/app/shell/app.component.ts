@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
 import { filter, fromEvent } from 'rxjs';
 import { AboutComponent } from '../about/about.component.ts';
 import { ArchiveComponent } from '../archive/archive.component.ts';
@@ -11,9 +12,9 @@ import { StatsComponent } from '../stats/stats.component.ts';
 import { AuthBoxComponent } from '../auth-box/auth-box.component.ts';
 import { LangSwitchComponent } from './lang-switch.component.ts';
 import { hasRec } from '../core/archive-core.ts';
-import { plural } from '../core/text.ts';
 import { ArchiveService } from '../services/archive.service.ts';
 import { AuthService } from '../services/auth.service.ts';
+import { LanguageService } from '../services/language.service.ts';
 import { Tab, ViewStateService } from '../services/view-state.service.ts';
 import { applyTheme } from '../shared/theme.ts';
 
@@ -21,7 +22,7 @@ import { applyTheme } from '../shared/theme.ts';
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.fit-screen]': 'fitScreen()' },
-  imports: [AboutComponent, AuthBoxComponent, LangSwitchComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent, WinnerModalComponent],
+  imports: [TranslatePipe, AboutComponent, AuthBoxComponent, LangSwitchComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent, WinnerModalComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
@@ -33,11 +34,13 @@ export class AppComponent {
   private readonly _auth = inject(AuthService);
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('search');
 
-  protected readonly tabs: { id: Tab; label: string }[] = [
-    { id: 'archive', label: 'Игры' },
-    { id: 'vote', label: 'Выбор игры' },
-    { id: 'stats', label: 'Статистика' },
-    { id: 'about', label: 'О проекте' },
+  private readonly language = inject(LanguageService);
+
+  protected readonly tabs: { id: Tab; key: string }[] = [
+    { id: 'archive', key: 'nav.archive' },
+    { id: 'vote', key: 'nav.vote' },
+    { id: 'stats', key: 'nav.stats' },
+    { id: 'about', key: 'nav.about' },
   ];
   protected readonly tab = this.viewState.tab;
   // On the wheel tab, the page fits the window height (see the fit-screen rules in styles.scss)
@@ -54,25 +57,20 @@ export class AppComponent {
     return m?.kind === 'winner' ? m : undefined;
   });
 
-  protected readonly title = computed(() => this.archive.data().settings.siteTitle || 'Архив прохождений');
-  protected readonly subtitle = computed(() => this.archive.data().settings.subtitle || '');
-
   protected readonly heroStats = computed(() => {
     const games = this.archive.data().games;
-    const years = new Set(games.map(g => g.year)).size;
     return {
       games: games.length,
-      years,
-      yearsWord: plural(years, 'год', 'года', 'лет'),
+      years: new Set(games.map(g => g.year)).size,
       rec: games.filter(hasRec).length,
     };
   });
 
   protected readonly updatedText = computed(() => {
     const last = this.archive.lastUpdated();
-    return last
-      ? 'Обновлено ' + new Date(last).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
-      : '';
+    if (!last) return '';
+    const date = new Date(last).toLocaleDateString(this.language.locale(), { day: 'numeric', month: 'long', year: 'numeric' });
+    return this.language.t('footer.updated', { date });
   });
 
   constructor() {

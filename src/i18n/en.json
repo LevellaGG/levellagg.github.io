@@ -1,3 +1,21 @@
 {
-  "lang": { "label": "Language", "ru": "RU", "en": "EN" }
+  "lang": { "label": "Language", "ru": "RU", "en": "EN" },
+  "nav": {
+    "archive": "Games",
+    "vote": "Game pick",
+    "stats": "Stats",
+    "about": "About",
+    "search": "Search by title…"
+  },
+  "site": {
+    "title": "Playthrough Archive",
+    "subtitle": "Every game I’ve played through on stream since 2026 — by year, with links to the recordings.",
+    "about": "This site lists every game I’ve played on stream since 2026. Games, not streams!\n\nGames are grouped by year and month. Each game is marked with whether a recording of the playthrough survived, plus links to it.\n\nSearch understands both English and Russian titles."
+  },
+  "hero": {
+    "games": "games total",
+    "years": "{count, plural, one {year} other {years}}",
+    "rec": "with recordings"
+  },
+  "footer": { "updated": "Updated {date}" }
 }

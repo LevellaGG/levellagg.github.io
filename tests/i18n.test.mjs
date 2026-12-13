@@ -42,3 +42,12 @@ test('resolveLang', () => {
   assert.equal(resolveLang(null, ['ru']), 'ru');
   assert.equal(resolveLang('de', []), 'en');
 });
+
+test('plurals: hero years', () => {
+  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 1 }), 'год');
+  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 3 }), 'года');
+  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 5 }), 'лет');
+  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 21 }), 'год');
+  assert.equal(fmt(en, 'en', 'hero.years', { count: 1 }), 'year');
+  assert.equal(fmt(en, 'en', 'hero.years', { count: 2 }), 'years');
+});

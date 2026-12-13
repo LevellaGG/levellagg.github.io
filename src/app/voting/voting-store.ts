@@ -1,0 +1,267 @@
+import { computed, inject, Service, signal } from '@angular/core';
+import { Session } from '@supabase/supabase-js';
+import {
+  BehaviorSubject, catchError, debounceTime, filter, finalize, forkJoin, map, Observable, of, Subject, switchMap, take,
+  takeUntil, tap,
+} from 'rxjs';
+import { errorKey } from '../supabase/errors.ts';
+import { roundState, RoundState, sortTally } from './round/round-rules.ts';
+import { Round, SearchGame, TallyRow } from './round/round.ts';
+import { Auth } from '../auth/auth.ts';
+import { Language } from '../shared/language.ts';
+import { RoundsApi } from './round/rounds-api.ts';
+import { Supabase } from '../supabase/supabase.ts';
+
+export interface VotingData {
+  session: Session | null;
+  admin: boolean;
+  round: Round | null;
+  st: RoundState;
+  tally: TallyRow[];
+  rejected: number[];
+  myVote: number | null;
+}
+
+type LoadResult = { ok: true; data: VotingData } | { ok: false; error: string };
+
+// State of the voting tab.
+// Provided app-wide so it survives tab switches.
+@Service({ autoProvided: false })
+export class VotingStore {
+  private readonly rounds = inject(RoundsApi);
+  private readonly auth = inject(Auth);
+  private readonly language = inject(Language);
+
+  // false when the Supabase client could not be created
+  public readonly available = inject(Supabase).client != null;
+
+  public readonly data = signal<VotingData | null>(null);
+  // set when the last load failed and there is no data to show
+  public readonly loadError = signal('');
+  // the .voting-error text; see clearShownError()
+  public readonly error = signal('');
+  // an action request is in flight: buttons are disabled
+  public readonly busy = signal(false);
+  // the wheel is spinning: reloads are held until it stops
+  public readonly spinning = signal(false);
+  // buttons are disabled: a request is in flight or the wheel is spinning
+  public readonly locked = computed(() => this.busy() || this.spinning());
+  // the winner modal is saving the result: Escape / backdrop must not close it
+  public readonly winnerSaving = signal(false);
+  public readonly q = signal('');
+  public readonly results = signal<SearchGame[] | null>(null);
+  public readonly searching = signal(false);
+  public readonly searchError = signal('');
+  // where the wheel stopped
+  public readonly wheelRot = signal<{ roundId: number; rot: number } | null>(null);
+  // the wheel's spin mode; kept for this session only
+  public readonly spinMode = signal<'normal' | 'elim'>('normal');
+  // The elimination run of a round: one game is knocked out per press of Spin; `out` are the ids knocked out so far.
+  public readonly elim = signal<{ roundId: number; out: number[] } | null>(null);
+  // an elimination run is under way for this round (more than one game still on the wheel)
+  public readonly elimActive = computed(() => {
+    const e = this.elim();
+    const d = this.data();
+    return !!e && !!d?.round && e.roundId === d.round.id && e.out.length < d.tally.length - 1;
+  });
+  // the wheel tab layout is shown: the wheel with the round's games beside it (closed or done round with games)
+  public readonly stageShown = computed(() => {
+    const d = this.data();
+    return !!d && (d.st === 'closed' || d.st === 'done') && d.tally.length > 0;
+  });
+
+  private readonly reload$ = new Subject<void>();
+  private readonly spinning$ = new BehaviorSubject(false);
+  private readonly query$ = new Subject<string>();
+  // whether the current `error` has already been rendered by a completed load
+  private errorShown = false;
+
+  public constructor() {
+    const idle$ = this.spinning$.pipe(filter(s => !s), take(1));
+
+    this.reload$
+      .pipe(
+        // latest request wins; while the wheel spins the request waits and runs once spinning turns false
+        switchMap(() =>
+          idle$.pipe(
+            tap(() => {
+              if (!this.data()) this.loadError.set(''); // back to the loading note
+            }),
+            switchMap(() => this.load$()),
+          ),
+        ),
+      )
+      .subscribe(r => {
+        // a spin started while loading: drop the result and load again after the spin
+        if (this.spinning()) {
+          this.reload();
+          return;
+        }
+        if (r.ok) {
+          this.clearShownError();
+          this.data.set(r.data);
+        } else {
+          this.data.set(null);
+          this.loadError.set(r.error);
+        }
+      });
+
+    this.query$
+      .pipe(
+        tap(value => {
+          this.q.set(value);
+          this.searchError.set('');
+          if (value.trim().length < 2) {
+            this.results.set(null);
+            this.searching.set(false);
+          } else {
+            this.searching.set(true);
+          }
+        }),
+        map(value => value.trim()),
+        debounceTime(450), // IGDB allows 4 requests/s for the whole app
+        switchMap(q =>
+          q.length < 2
+            ? of(null)
+            : this.rounds.search(q).pipe(
+                map(res => ({ res, err: '' })),
+                catchError(e => of({ res: null, err: errorKey(e) })),
+                // any newer input drops this response, even before its debounce fires
+                takeUntil(this.query$),
+              ),
+        ),
+      )
+      .subscribe(r => {
+        if (!r) return;
+        this.results.set(r.res);
+        this.searchError.set(r.err);
+        this.searching.set(false);
+      });
+  }
+
+  public reload(): void {
+    this.reload$.next();
+  }
+
+  // The spin button lives in the admin bar, the wheel that spins in Wheel: the bar asks, the wheel listens
+  public readonly spinRequests = new Subject<void>();
+
+  public requestSpin(): void {
+    this.spinRequests.next();
+  }
+
+  public setSpinning(b: boolean): void {
+    this.spinning.set(b);
+    this.spinning$.next(b);
+  }
+
+  // ids knocked out in this round's elimination run (none for another round)
+  public knockedOutIds(roundId: number): number[] {
+    const e = this.elim();
+    return e && e.roundId === roundId ? e.out : [];
+  }
+
+  // Request with buttons locked; then reload (on error too: the round state may have changed)
+  public act(op$: Observable<unknown>, onOk?: () => void): void {
+    if (this.busy() || this.spinning()) return;
+    this.busy.set(true);
+    this.error.set('');
+    // any round change (close, reopen, reject...) makes an earlier elimination result stale
+    this.elim.set(null);
+    op$
+      .pipe(
+        finalize(() => {
+          this.busy.set(false);
+          this.reload();
+        }),
+      )
+      .subscribe({
+        complete: () => onOk?.(),
+        error: e => this.setError(errorKey(e), false),
+      });
+  }
+
+  public pick(id: number): void {
+    const r = this.data()?.round;
+    if (r) this.act(this.rounds.vote(r.id, id), () => this.searchInput(''));
+  }
+
+  public withdraw(): void {
+    const r = this.data()?.round;
+    if (r) this.act(this.rounds.withdraw(r.id));
+  }
+
+  public reject(id: number): void {
+    const r = this.data()?.round;
+    if (!r || this.busy() || this.spinning() || !confirm(this.language.t('voting.confirmReject'))) return;
+    this.act(this.rounds.rejectGame(r.id, id));
+  }
+
+  public open(): void {
+    this.act(this.rounds.openRound());
+  }
+
+  public close(): void {
+    const r = this.data()?.round;
+    if (r) this.act(this.rounds.closeRound(r.id));
+  }
+
+  public reopen(): void {
+    const r = this.data()?.round;
+    if (r) this.act(this.rounds.reopenRound(r.id));
+  }
+
+  // On success the page navigates away to Twitch (the tab is remembered for the return)
+  public signIn(): void {
+    if (this.busy()) return;
+    this.auth.signIn().subscribe({ error: e => this.setError(errorKey(e), true) });
+  }
+
+  public searchInput(value: string): void {
+    this.query$.next(value);
+  }
+
+  // `shown`: the error is on screen right away (no load follows), so the next load clears it
+  // `key`: translation key of the message
+  private setError(key: string, shown: boolean): void {
+    this.error.set(key);
+    this.errorShown = shown;
+  }
+
+  // "Shown once" (the tab renders error, then clears it): an error survives the
+  // load that follows its action, and the load after that clears it.
+  private clearShownError(): void {
+    if (this.errorShown) this.error.set('');
+    this.errorShown = true;
+  }
+
+  private load$(): Observable<LoadResult> {
+    return this.rounds.session().pipe(
+      switchMap(session =>
+        forkJoin({
+          round: this.rounds.currentRound(),
+          admin: session ? this.rounds.isAdmin() : of(false),
+        }).pipe(
+          switchMap(({ round, admin }) => {
+            const rest$ = round
+              ? forkJoin({
+                  tally: this.rounds.tally(round.id),
+                  rejected: session && round.status === 'open'
+                    ? this.rounds.rejectedIds(round.id).pipe(catchError(() => of<number[]>([])))
+                    : of<number[]>([]),
+                  myVote: session ? this.rounds.myVote(round.id) : of(null),
+                })
+              : of({ tally: [] as TallyRow[], rejected: [] as number[], myVote: null });
+            return rest$.pipe(
+              map(({ tally, rejected, myVote }): VotingData => ({
+                session, admin, round, st: roundState(round, session, myVote), tally: sortTally(tally), rejected, myVote,
+              })),
+            );
+          }),
+        ),
+      ),
+      map((data): LoadResult => ({ ok: true, data })),
+      catchError(e => of<LoadResult>({ ok: false, error: errorKey(e) })),
+    );
+  }
+}

@@ -1,0 +1,6 @@
+<span class="voting-mine-label">{{ 'voting.mine.label' | translate }}</span>
+<b>{{ name() }}</b>
+<span class="voting-mine-actions">
+  <button class="voting-btn" [disabled]="store.locked()" (click)="edit.emit()">{{ 'voting.mine.edit' | translate }}</button>
+  <button class="voting-btn" [disabled]="store.locked()" (click)="store.withdraw()">{{ 'voting.mine.withdraw' | translate }}</button>
+</span>

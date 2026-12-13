@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import MessageFormat from '@messageformat/core';
-import { resolveLang } from '../src/app/core/lang.ts';
+import { resolveLang } from '../src/app/shared/lang.ts';
 
 const load = name => JSON.parse(readFileSync(new URL(`../src/i18n/${name}.json`, import.meta.url), 'utf8'));
 const ru = load('ru');
@@ -64,7 +64,7 @@ test('plurals: game counts', () => {
 
 test('plurals: votes', () => {
   const ruVotes = { 1: '1 голос', 2: '2 голоса', 5: '5 голосов', 11: '11 голосов', 21: '21 голос' };
-  for (const [n, want] of Object.entries(ruVotes)) assert.equal(fmt(ru, 'ru', 'choose.votes', { count: Number(n) }), want);
-  assert.equal(fmt(en, 'en', 'choose.votes', { count: 1 }), '1 vote');
-  assert.equal(fmt(en, 'en', 'choose.votes', { count: 2 }), '2 votes');
+  for (const [n, want] of Object.entries(ruVotes)) assert.equal(fmt(ru, 'ru', 'voting.votes', { count: Number(n) }), want);
+  assert.equal(fmt(en, 'en', 'voting.votes', { count: 1 }), '1 vote');
+  assert.equal(fmt(en, 'en', 'voting.votes', { count: 2 }), '2 votes');
 });

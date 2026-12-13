@@ -1,6 +1,6 @@
 # Dev and production setup (Twitch login, suggestion rounds, wheel)
 
-The site picks its Supabase project automatically (`pickEnv` in `src/app/core/env.ts`):
+The site picks its Supabase project automatically (`pickEnv` in `src/app/supabase/env.ts`):
 
 - `npm start` serves the Angular app on http://localhost:8000 with the **dev/test** project; `npm run start:prod` serves it on the same port with **prod**. The project is chosen by the Angular build configuration (`development` replaces `src/environments/environment.ts` with the dev one; `development-prod` keeps `prod`). This replaces the old `window.LG_ENV` / `js/env.js` mechanism.
   Note: with `npm run start:prod`, Twitch login redirects to the **production Site URL** (the live site) unless `http://localhost:8000/**` is also added to the prod project's Redirect URLs.
@@ -28,7 +28,7 @@ No Docker or Python needed.
 1. https://supabase.com/dashboard -> **New project**. Name it e.g. `levellag-dev`, pick a region, set a database password (save it somewhere).
 2. Wait until the project is ready. Note the **project ref** (the part of `https://<ref>.supabase.co`).
 3. **Project Settings -> API Keys**: copy the **publishable key** (`sb_publishable_...`). Never use the secret / `service_role` key in the site.
-4. In `src/app/core/env.ts` set the `dev` entry of `ENVS` to `https://<dev-ref>.supabase.co` and your publishable key.
+4. In `src/app/supabase/env.ts` set the `dev` entry of `ENVS` to `https://<dev-ref>.supabase.co` and your publishable key.
 
 ## 3. Auth: Twitch provider and URLs
 
@@ -134,7 +134,7 @@ Same steps as 3, 5 and 6, on project `ybsuxeviicgghipazycu`, **without seed or r
 - [ ] SQL Editor: `supabase/schema.sql` run (only that file).
 - [ ] Edge Function secrets set and `igdb-search` deployed with **JWT verification OFF** (`--no-verify-jwt` or "Enforce JWT verification" unticked); the function checks the user token itself.
 - [ ] Log in once on the live site, then make yourself admin (step 6 SQL).
-- [ ] Prod key in `ENVS.prod` (`src/app/core/env.ts`) is the publishable key, not the secret key.
+- [ ] Prod key in `ENVS.prod` (`src/app/supabase/env.ts`) is the publishable key, not the secret key.
 - [ ] Open the first real round as admin.
 
 ## End-to-end checklist (on localhost)

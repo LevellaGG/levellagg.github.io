@@ -1,0 +1,50 @@
+@if (!store.available) {
+  <div class="empty"><b>{{ 'voting.unavailableTitle' | translate }}</b>{{ 'voting.unavailableHint' | translate }}</div>
+} @else if (store.data(); as d) {
+  <div class="voting">
+    <div class="voting-head">
+      <h2 class="voting-title">{{ 'voting.title' | translate }}</h2>
+      @if (d.round; as r) {
+        <span class="voting-chip st-{{ r.status }}">{{ ROUND_CHIP[r.status] ? (ROUND_CHIP[r.status] | translate) : '' }}</span>
+      }
+    </div>
+    <p class="voting-error" [hidden]="!store.error()">{{ store.error() ? (store.error() | translate) : '' }}</p>
+    @if (d.admin) {
+      <div app-admin-panel [round]="d.round" [gameCount]="d.tally.length"></div>
+    }
+    @if (d.st === 'none') {
+      <div class="empty voting-empty"><b>{{ 'voting.closedTitle' | translate }}</b>{{ 'voting.closedHint' | translate }}</div>
+    }
+    @if (d.st === 'open-guest') {
+      <div class="voting-cta"><button class="voting-btn primary" [disabled]="store.locked()" (click)="store.signIn()">{{ 'voting.signInCta' | translate }}</button></div>
+    }
+    @if (d.st === 'open-voter') {
+      @if (d.myVote != null) {
+        <div app-my-pick [data]="d" (edit)="focusSearch()"></div>
+      }
+      <div app-game-search [data]="d"></div>
+    }
+    @if (stage()) {
+      <div class="voting-stage">
+        <div app-wheel [data]="d"></div>
+        <div class="voting-side">
+          <app-tally [data]="d" />
+        </div>
+      </div>
+    } @else {
+      @if (d.st === 'closed' || d.st === 'done') {
+        <div class="voting-wheel"><p class="voting-note">{{ 'voting.noGames' | translate }}</p></div>
+      }
+      @if (d.st !== 'none') {
+        <app-tally [data]="d" />
+      }
+    }
+  </div>
+} @else if (store.loadError()) {
+  <div class="voting">
+    <p class="voting-error">{{ store.loadError() | translate }}</p>
+    <button class="voting-btn" [disabled]="store.locked()" (click)="store.reload()">{{ 'voting.reload' | translate }}</button>
+  </div>
+} @else {
+  <div class="voting"><p class="voting-note">{{ 'voting.loading' | translate }}</p></div>
+}

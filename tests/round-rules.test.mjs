@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { roundState, archiveMatch, sortTally, thumbUrl, searchAction, adminAction } from '../src/app/voting/round/round-rules.ts';
-import { pickEnv, ENVS } from '../src/app/supabase/env.ts';
+import { supabaseConfig } from '../src/app/supabase/env.ts';
+import { environment as prod } from '../src/environments/environment.ts';
+import { environment as dev } from '../src/environments/environment.development.ts';
 import { errorKey, requireRows } from '../src/app/supabase/errors.ts';
 
 const sess = { user: { id: 'u' } };
@@ -28,14 +30,14 @@ test('archiveMatch', () => {
   assert.equal(archiveMatch('Doom', []), false);
 });
 
-test('pickEnv branches', () => {
-  assert.equal(pickEnv('localhost', 'dev'), 'dev');
-  assert.equal(pickEnv('127.0.0.1', 'dev'), 'dev');
-  assert.equal(pickEnv('localhost', 'prod'), 'prod');
-  assert.equal(pickEnv('localhost', undefined), 'prod'); // no env.js -> the safe default is the committed one
-  assert.equal(pickEnv('levellagg.github.io', 'prod'), 'prod');
-  assert.equal(pickEnv('levellagg.github.io', 'dev'), 'prod'); // the live site never uses test
-  assert.ok(ENVS.prod.url.startsWith('https://') && ENVS.dev.url.startsWith('https://'));
+test('supabaseConfig: dev only on localhost, prod everywhere', () => {
+  assert.equal(supabaseConfig(dev, 'localhost'), dev.supabase);
+  assert.equal(supabaseConfig(dev, '127.0.0.1'), dev.supabase);
+  assert.equal(supabaseConfig(dev, 'levellagg.github.io'), null); // the live site never uses test
+  assert.equal(supabaseConfig(prod, 'localhost'), prod.supabase);
+  assert.equal(supabaseConfig(prod, 'levellagg.github.io'), prod.supabase);
+  assert.ok(prod.supabase.url.startsWith('https://') && dev.supabase.url.startsWith('https://'));
+  assert.notEqual(prod.supabase.url, dev.supabase.url);
 });
 
 test('errorKey mapping', () => {

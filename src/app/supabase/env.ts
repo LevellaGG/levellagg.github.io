@@ -1,14 +1,17 @@
-export type EnvName = 'prod' | 'dev';
+// Shape of src/environments/environment*.ts
+export interface SupabaseConfig {
+  url: string;
+  key: string;
+}
 
-export const ENVS: Record<EnvName, { url: string; key: string }> = {
-  // live site (GitHub Pages); never run seed.sql / reset.sql here
-  prod: { url: 'https://ybsuxeviicgghipazycu.supabase.co', key: 'sb_publishable_6MnDn9uP9UtZslY1TvKOcw_HTcY88MF' },
-  // test project with fake viewers and seed data; used on localhost
-  dev: { url: 'https://wdoigvfdculiwzmuxyyj.supabase.co', key: 'sb_publishable_O0CdY24VGgaW7rfXKecaAg_XmZwEbaV' },
-};
+export interface Environment {
+  production: boolean;
+  supabase: SupabaseConfig;
+}
 
-// Only localhost may use dev, so the live site can never end up on the test project.
-export function pickEnv(hostname: string, requested: string): EnvName {
+// A non-production (dev/test) config works only on localhost, so a dev build deployed by mistake
+// can never reach the test project from the live site; there it gets no client ('service_unavailable').
+export function supabaseConfig(env: Environment, hostname: string): SupabaseConfig | null {
   const local = hostname === 'localhost' || hostname === '127.0.0.1';
-  return local && requested === 'dev' ? 'dev' : 'prod';
+  return env.production || local ? env.supabase : null;
 }

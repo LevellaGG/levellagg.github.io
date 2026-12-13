@@ -103,5 +103,81 @@
       "games": "Игр",
       "withRec": "С записью"
     }
+  },
+  "errors": {
+    "generic": "Что-то пошло не так, попробуй ещё раз",
+    "notAdmin": "Только для админов",
+    "roundNotOpen": "Приём игр закрыт",
+    "roundAlreadyOpen": "Раунд уже открыт",
+    "roundNotClosed": "Сначала закрой приём",
+    "roundDone": "Раунд уже завершён",
+    "roundNotFound": "Раунд не найден",
+    "unauthorized": "Войди через Twitch",
+    "noVotesForGame": "За эту игру никто не голосовал"
+  },
+  "auth": {
+    "signIn": "Войти через Twitch",
+    "signOut": "Выйти",
+    "admin": "админ",
+    "viewer": "Зритель",
+    "signInFailed": "Не удалось войти через Twitch: {desc}"
+  },
+  "choose": {
+    "title": "Выбор игры",
+    "unavailableTitle": "Сервис временно недоступен",
+    "unavailableHint": "Попробуй обновить страницу позже",
+    "closedTitle": "Сейчас приём игр закрыт",
+    "closedHint": "Загляни позже",
+    "signInCta": "Войди через Twitch, чтобы предложить игру",
+    "noGames": "В раунде нет игр",
+    "reload": "Обновить",
+    "loading": "Загрузка…",
+    "confirmReject": "Отклонить игру?",
+    "votes": "{count, plural, one {# голос} few {# голоса} many {# голосов} other {# голоса}}",
+    "chip": {
+      "open": "Приём игр открыт",
+      "closed": "Приём закрыт",
+      "done": "Победитель выбран"
+    },
+    "action": {
+      "rejected": "Отклонена",
+      "mine": "Твой выбор",
+      "support": "Поддержать",
+      "pick": "Выбрать"
+    },
+    "search": {
+      "placeholder": "Найди игру…",
+      "searching": "Ищу…",
+      "nothing": "Ничего не нашлось",
+      "inArchive": "уже в архиве"
+    },
+    "mine": {
+      "label": "Твой выбор:",
+      "edit": "Изменить",
+      "withdraw": "Отозвать"
+    },
+    "tally": {
+      "empty": "Пока никто ничего не предложил",
+      "title": "Игры раунда",
+      "out": "выбыл",
+      "winner": "победитель",
+      "yours": "твой выбор",
+      "support": "Поддержать",
+      "reject": "Отклонить игру"
+    },
+    "admin": {
+      "label": "админ",
+      "close": "Закрыть приём",
+      "reopen": "Открыть снова",
+      "open": "Открыть приём игр",
+      "normal": "Обычное",
+      "elim": "На выбывание",
+      "spin": "Крутить"
+    },
+    "winner": {
+      "title": "Колесо выбрало",
+      "save": "Записать результат",
+      "again": "Крутить ещё"
+    }
   }
 }

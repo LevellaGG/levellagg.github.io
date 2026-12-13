@@ -4,6 +4,7 @@ import {
   asapScheduler, catchError, defer, distinctUntilChanged, forkJoin, map, merge, Observable, observeOn, of, shareReplay,
   switchMap, tap, throwError,
 } from 'rxjs';
+import { LanguageService } from './language.service.ts';
 import { SupabaseService, UNAVAILABLE } from './supabase.service.ts';
 
 export interface Profile {
@@ -14,6 +15,7 @@ export interface Profile {
 @Injectable()
 export class AuthService {
   private readonly client = inject(SupabaseService).client;
+  private readonly language = inject(LanguageService);
 
   readonly session = signal<Session | null>(null);
   // false until the first auth emission (session known, signed in or not)
@@ -103,7 +105,7 @@ export class AuthService {
       map(({ p, admin }) => ({
         admin,
         profile: {
-          name: p?.twitch_name || meta['preferred_username'] || meta['name'] || meta['full_name'] || 'Зритель',
+          name: p?.twitch_name || meta['preferred_username'] || meta['name'] || meta['full_name'] || '', // '' = the auth box shows a translated "Viewer"
           avatar: p?.avatar_url || meta['avatar_url'] || meta['picture'] || '',
         },
       })),
@@ -123,7 +125,7 @@ export class AuthService {
     // a cancelled Twitch prompt (access_denied) is not worth a message; anything else is a real failure
     const code = q.get('error') || h.get('error');
     const desc = q.get('error_description') || h.get('error_description') || code;
-    if (code !== 'access_denied') setTimeout(() => alert('Не удалось войти через Twitch: ' + desc), 0);
+    if (code !== 'access_denied') setTimeout(() => alert(this.language.t('auth.signInFailed', { desc })), 0);
     q.delete('error');
     q.delete('error_code');
     q.delete('error_description');

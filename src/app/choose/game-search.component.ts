@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { archiveMatch, searchAction, thumbUrl } from '../core/rounds-core.ts';
 import { ArchiveService } from '../services/archive.service.ts';
 import { CoverComponent } from '../shared/cover.component.ts';
@@ -10,7 +11,7 @@ import { ChooseData, ChooseStore } from './choose.store.ts';
   selector: 'div[app-game-search]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'choose-search' },
-  imports: [CoverComponent],
+  imports: [TranslatePipe, CoverComponent],
   templateUrl: './game-search.component.html',
 })
 export class GameSearchComponent {

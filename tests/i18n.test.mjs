@@ -61,3 +61,10 @@ test('plurals: game counts', () => {
   assert.equal(fmt(ru, 'ru', 'archive.yearCount', { total: 1, shown: 1, filtered: 'no' }), '1 игра');
   assert.equal(fmt(en, 'en', 'archive.yearCount', { total: 5, shown: 2, filtered: 'yes' }), '2 of 5 games');
 });
+
+test('plurals: votes', () => {
+  const ruVotes = { 1: '1 голос', 2: '2 голоса', 5: '5 голосов', 11: '11 голосов', 21: '21 голос' };
+  for (const [n, want] of Object.entries(ruVotes)) assert.equal(fmt(ru, 'ru', 'choose.votes', { count: Number(n) }), want);
+  assert.equal(fmt(en, 'en', 'choose.votes', { count: 1 }), '1 vote');
+  assert.equal(fmt(en, 'en', 'choose.votes', { count: 2 }), '2 votes');
+});

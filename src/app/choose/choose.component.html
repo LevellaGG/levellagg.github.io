@@ -1,22 +1,22 @@
 @if (!store.available) {
-  <div class="empty"><b>Сервис временно недоступен</b>Попробуй обновить страницу позже</div>
+  <div class="empty"><b>{{ 'choose.unavailableTitle' | translate }}</b>{{ 'choose.unavailableHint' | translate }}</div>
 } @else if (store.data(); as d) {
   <div class="choose">
     <div class="choose-head">
-      <h2 class="choose-title">Выбор игры</h2>
+      <h2 class="choose-title">{{ 'choose.title' | translate }}</h2>
       @if (d.round; as r) {
-        <span class="choose-chip st-{{ r.status }}">{{ CHOOSE_CHIP[r.status] || '' }}</span>
+        <span class="choose-chip st-{{ r.status }}">{{ CHOOSE_CHIP[r.status] ? (CHOOSE_CHIP[r.status] | translate) : '' }}</span>
       }
     </div>
-    <p class="choose-error" [hidden]="!store.error()">{{ store.error() }}</p>
+    <p class="choose-error" [hidden]="!store.error()">{{ store.error() ? (store.error() | translate) : '' }}</p>
     @if (d.admin) {
       <div app-admin-panel [round]="d.round" [gameCount]="d.tally.length"></div>
     }
     @if (d.st === 'none') {
-      <div class="empty choose-empty"><b>Сейчас приём игр закрыт</b>Загляни позже</div>
+      <div class="empty choose-empty"><b>{{ 'choose.closedTitle' | translate }}</b>{{ 'choose.closedHint' | translate }}</div>
     }
     @if (d.st === 'open-guest') {
-      <div class="choose-cta"><button class="choose-btn primary" [disabled]="store.locked()" (click)="store.signIn()">Войди через Twitch, чтобы предложить игру</button></div>
+      <div class="choose-cta"><button class="choose-btn primary" [disabled]="store.locked()" (click)="store.signIn()">{{ 'choose.signInCta' | translate }}</button></div>
     }
     @if (d.st === 'open-voter') {
       @if (d.myVote != null) {
@@ -33,7 +33,7 @@
       </div>
     } @else {
       @if (d.st === 'closed' || d.st === 'done') {
-        <div class="choose-wheel"><p class="choose-note">В раунде нет игр</p></div>
+        <div class="choose-wheel"><p class="choose-note">{{ 'choose.noGames' | translate }}</p></div>
       }
       @if (d.st !== 'none') {
         <app-tally [data]="d" />
@@ -42,9 +42,9 @@
   </div>
 } @else if (store.loadError()) {
   <div class="choose">
-    <p class="choose-error">{{ store.loadError() }}</p>
-    <button class="choose-btn" [disabled]="store.locked()" (click)="store.reload()">Обновить</button>
+    <p class="choose-error">{{ store.loadError() | translate }}</p>
+    <button class="choose-btn" [disabled]="store.locked()" (click)="store.reload()">{{ 'choose.reload' | translate }}</button>
   </div>
 } @else {
-  <div class="choose"><p class="choose-note">Загрузка…</p></div>
+  <div class="choose"><p class="choose-note">{{ 'choose.loading' | translate }}</p></div>
 }

@@ -1,9 +1,9 @@
 @if (!data().tally.length) {
   @if (!wheelShown()) {
-    <p class="choose-note">Пока никто ничего не предложил</p>
+    <p class="choose-note">{{ 'choose.tally.empty' | translate }}</p>
   }
 } @else {
-  <h3 class="choose-h">Игры раунда</h3>
+  <h3 class="choose-h">{{ 'choose.tally.title' | translate }}</h3>
   <div class="tally">
     @for (c of view().cards; track c.id) {
       <div class="tally-card" [class.mine]="c.mine" [class.winner]="c.win" [class.out]="c.out">
@@ -14,22 +14,22 @@
         <div class="tally-info">
           <b class="tally-name">{{ c.t.name }}</b>
           <span class="choose-meta">{{ c.meta }}</span>
-          <span class="tally-votes">{{ c.votes }}</span>
+          <span class="tally-votes">{{ 'choose.votes' | translate: { count: c.votes } }}</span>
           <span class="tally-badges">@if (c.out) {
-            <span class="choose-badge warn">выбыл</span>
+            <span class="choose-badge warn">{{ 'choose.tally.out' | translate }}</span>
           }@if (c.win) {
-            <span class="choose-badge win">победитель</span>
+            <span class="choose-badge win">{{ 'choose.tally.winner' | translate }}</span>
           }@if (c.mine) {
-            <span class="choose-badge">твой выбор</span>
+            <span class="choose-badge">{{ 'choose.tally.yours' | translate }}</span>
           }@if (c.inArchive) {
-            <span class="choose-badge warn">уже в архиве</span>
+            <span class="choose-badge warn">{{ 'choose.search.inArchive' | translate }}</span>
           }</span>
           @if (view().voter && !c.mine) {
-            <button class="choose-btn small" [disabled]="store.locked()" (click)="store.pick(c.id)">Поддержать</button>
+            <button class="choose-btn small" [disabled]="store.locked()" (click)="store.pick(c.id)">{{ 'choose.tally.support' | translate }}</button>
           }
         </div>
         @if (view().canReject) {
-          <button class="tally-x" [disabled]="store.locked()" (click)="store.reject(c.id)" title="Отклонить игру" aria-label="Отклонить игру">✕</button>
+          <button class="tally-x" [disabled]="store.locked()" (click)="store.reject(c.id)" [title]="'choose.tally.reject' | translate" [attr.aria-label]="'choose.tally.reject' | translate">✕</button>
         }
       </div>
     }

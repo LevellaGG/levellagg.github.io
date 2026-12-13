@@ -1,23 +1,23 @@
-<span class="choose-admin-label">админ</span>
+<span class="choose-admin-label">{{ 'choose.admin.label' | translate }}</span>
 @if (action() === 'close') {
-  <button class="choose-btn" [disabled]="store.locked()" (click)="store.close()">Закрыть приём</button>
+  <button class="choose-btn" [disabled]="store.locked()" (click)="store.close()">{{ 'choose.admin.close' | translate }}</button>
 }
 @if (action() === 'reopen' || action() === 'reopen-or-open') {
-  <button class="choose-btn" [disabled]="store.locked()" (click)="store.reopen()">Открыть снова</button>
+  <button class="choose-btn" [disabled]="store.locked()" (click)="store.reopen()">{{ 'choose.admin.reopen' | translate }}</button>
 }
 @if (action() === 'open' || action() === 'reopen-or-open') {
-  <button class="choose-btn primary" [disabled]="store.locked()" (click)="store.open()">Открыть приём игр</button>
+  <button class="choose-btn primary" [disabled]="store.locked()" (click)="store.open()">{{ 'choose.admin.open' | translate }}</button>
 }
 @if (wheelControls()) {
   <div class="wheel-controls">
     <div class="wheel-mode">
       <button class="choose-btn small" [class.primary]="store.spinMode() === 'normal'"
         [disabled]="store.locked() || store.elimActive()"
-        [attr.aria-pressed]="store.spinMode() === 'normal'" (click)="store.spinMode.set('normal')">Обычное</button>
+        [attr.aria-pressed]="store.spinMode() === 'normal'" (click)="store.spinMode.set('normal')">{{ 'choose.admin.normal' | translate }}</button>
       <button class="choose-btn small" [class.primary]="store.spinMode() === 'elim'"
         [disabled]="store.locked() || store.elimActive()"
-        [attr.aria-pressed]="store.spinMode() === 'elim'" (click)="store.spinMode.set('elim')">На выбывание</button>
+        [attr.aria-pressed]="store.spinMode() === 'elim'" (click)="store.spinMode.set('elim')">{{ 'choose.admin.elim' | translate }}</button>
     </div>
-    <button class="choose-btn primary choose-spin" [disabled]="store.locked()" (click)="store.requestSpin()">Крутить</button>
+    <button class="choose-btn primary choose-spin" [disabled]="store.locked()" (click)="store.requestSpin()">{{ 'choose.admin.spin' | translate }}</button>
   </div>
 }

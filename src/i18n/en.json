@@ -103,5 +103,81 @@
       "games": "Games",
       "withRec": "Recorded"
     }
+  },
+  "errors": {
+    "generic": "Something went wrong, please try again",
+    "notAdmin": "Admins only",
+    "roundNotOpen": "Game suggestions are closed",
+    "roundAlreadyOpen": "The round is already open",
+    "roundNotClosed": "Close suggestions first",
+    "roundDone": "The round is already finished",
+    "roundNotFound": "Round not found",
+    "unauthorized": "Sign in with Twitch",
+    "noVotesForGame": "Nobody voted for this game"
+  },
+  "auth": {
+    "signIn": "Sign in with Twitch",
+    "signOut": "Sign out",
+    "admin": "admin",
+    "viewer": "Viewer",
+    "signInFailed": "Could not sign in with Twitch: {desc}"
+  },
+  "choose": {
+    "title": "Game pick",
+    "unavailableTitle": "Service temporarily unavailable",
+    "unavailableHint": "Try reloading the page later",
+    "closedTitle": "Game suggestions are closed right now",
+    "closedHint": "Check back later",
+    "signInCta": "Sign in with Twitch to suggest a game",
+    "noGames": "No games in this round",
+    "reload": "Reload",
+    "loading": "Loading…",
+    "confirmReject": "Reject this game?",
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "chip": {
+      "open": "Suggestions open",
+      "closed": "Suggestions closed",
+      "done": "Winner picked"
+    },
+    "action": {
+      "rejected": "Rejected",
+      "mine": "Your pick",
+      "support": "Support",
+      "pick": "Pick"
+    },
+    "search": {
+      "placeholder": "Find a game…",
+      "searching": "Searching…",
+      "nothing": "Nothing found",
+      "inArchive": "already in archive"
+    },
+    "mine": {
+      "label": "Your pick:",
+      "edit": "Change",
+      "withdraw": "Withdraw"
+    },
+    "tally": {
+      "empty": "Nobody has suggested anything yet",
+      "title": "Games in this round",
+      "out": "out",
+      "winner": "winner",
+      "yours": "your pick",
+      "support": "Support",
+      "reject": "Reject game"
+    },
+    "admin": {
+      "label": "admin",
+      "close": "Close suggestions",
+      "reopen": "Reopen",
+      "open": "Open suggestions",
+      "normal": "Normal",
+      "elim": "Elimination",
+      "spin": "Spin"
+    },
+    "winner": {
+      "title": "The wheel picked",
+      "save": "Save result",
+      "again": "Spin again"
+    }
   }
 }

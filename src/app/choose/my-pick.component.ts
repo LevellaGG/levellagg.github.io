@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ChooseData, ChooseStore } from './choose.store.ts';
 
 // Rendered on the real `.choose-mine` element (only when the user has a vote)
@@ -6,11 +7,12 @@ import { ChooseData, ChooseStore } from './choose.store.ts';
   selector: 'div[app-my-pick]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'choose-mine' },
+  imports: [TranslatePipe],
   templateUrl: './my-pick.component.html',
 })
 export class MyPickComponent {
   readonly data = input.required<ChooseData>();
-  // «Изменить»: the parent focuses the search input
+  // "Change": the parent focuses the search input
   readonly edit = output<void>();
 
   protected readonly store = inject(ChooseStore);

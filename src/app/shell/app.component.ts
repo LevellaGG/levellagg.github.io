@@ -9,6 +9,7 @@ import { WinnerModalComponent } from '../choose/winner-modal.component.ts';
 import { ChooseComponent } from '../choose/choose.component.ts';
 import { StatsComponent } from '../stats/stats.component.ts';
 import { AuthBoxComponent } from '../auth-box/auth-box.component.ts';
+import { LangSwitchComponent } from './lang-switch.component.ts';
 import { hasRec } from '../core/archive-core.ts';
 import { plural } from '../core/text.ts';
 import { ArchiveService } from '../services/archive.service.ts';
@@ -20,7 +21,7 @@ import { applyTheme } from '../shared/theme.ts';
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.fit-screen]': 'fitScreen()' },
-  imports: [AboutComponent, AuthBoxComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent, WinnerModalComponent],
+  imports: [AboutComponent, AuthBoxComponent, LangSwitchComponent, ArchiveComponent, ChooseComponent, StatsComponent, GameModalComponent, WinnerModalComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
@@ -83,7 +84,6 @@ export class AppComponent {
       .subscribe({
         next: d => {
           applyTheme(d.settings.theme);
-          if (d.settings.siteTitle) document.title = d.settings.siteTitle;
         },
         error: e => console.error(e),
       });

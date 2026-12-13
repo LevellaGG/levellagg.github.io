@@ -406,6 +406,13 @@ footer a { color: var(--muted); }
 }
 
 /* ---------- Twitch sign-in (header) ---------- */
+.lang-switch { display: flex; gap: 2px; flex: none; }
+.lang-btn {
+  background: none; border: 1px solid transparent; padding: 5px 8px; cursor: pointer;
+  color: var(--muted); font-weight: 700; font-size: 12px; letter-spacing: .04em;
+}
+.lang-btn:hover { color: var(--neon); text-shadow: var(--glow); }
+.lang-btn.active { color: #000; background: var(--neon); box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
 .auth-box { display: flex; align-items: center; gap: 10px; flex: none; }
 .auth-avatar { width: 28px; height: 28px; border: 1px solid var(--neon); box-shadow: var(--box-glow); object-fit: cover; }
 .auth-name { font-weight: 700; color: var(--text); font-size: 13px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

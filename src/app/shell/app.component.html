@@ -47,6 +47,7 @@
       <input #search id="q" type="search" placeholder="Поиск по названию…" autocomplete="off"
         [value]="viewState.q()" (input)="onSearch($any($event.target).value)">
     </label>
+    <app-lang-switch class="lang-switch" />
     <app-auth-box class="auth-box" id="authBox" />
   </div>
 </nav>

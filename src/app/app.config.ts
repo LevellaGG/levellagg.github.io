@@ -2,13 +2,13 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideTranslateCompiler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
 import { TranslateMessageFormatCompiler } from 'ngx-translate-messageformat-compiler';
-import { ArchiveService } from './services/archive.service.ts';
-import { ChooseStore } from './choose/choose.store.ts';
-import { AuthService } from './services/auth.service.ts';
-import { BundledTranslateLoader, LanguageService } from './services/language.service.ts';
-import { RoundsService } from './services/rounds.service.ts';
-import { SupabaseService } from './services/supabase.service.ts';
-import { ViewStateService } from './services/view-state.service.ts';
+import { ArchiveStore } from './archive/archive-store.ts';
+import { VotingStore } from './voting/voting-store.ts';
+import { Auth } from './auth/auth.ts';
+import { BundledTranslateLoader, Language } from './shared/language.ts';
+import { RoundsApi } from './voting/round/rounds-api.ts';
+import { Supabase } from './supabase/supabase.ts';
+import { ViewState } from './layout/view-state.ts';
 
 // Angular 22 is zoneless by default: no zone.js, no extra provider needed.
 export const appConfig: ApplicationConfig = {
@@ -21,14 +21,14 @@ export const appConfig: ApplicationConfig = {
       compiler: provideTranslateCompiler(TranslateMessageFormatCompiler),
       fallbackLang: 'en',
     }),
-    LanguageService,
+    Language,
     // Resolve and load the language before the first render
-    provideAppInitializer(() => inject(LanguageService).init()),
-    SupabaseService,
-    ViewStateService,
-    AuthService,
-    RoundsService,
-    ArchiveService,
-    ChooseStore,
+    provideAppInitializer(() => inject(Language).init()),
+    Supabase,
+    ViewState,
+    Auth,
+    RoundsApi,
+    ArchiveStore,
+    VotingStore,
   ],
 };

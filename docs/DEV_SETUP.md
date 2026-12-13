@@ -1,10 +1,10 @@
 # Dev and production setup (Twitch login, suggestion rounds, wheel)
 
-The site picks its Supabase project automatically (`pickEnv` in `src/app/core/env.ts`):
+The Supabase project (URL + publishable key) comes from the Angular environment files: `src/environments/environment.ts` (prod) and `src/environments/environment.development.ts` (dev/test).
 
 - `npm start` serves the Angular app on http://localhost:8000 with the **dev/test** project; `npm run start:prod` serves it on the same port with **prod**. The project is chosen by the Angular build configuration (`development` replaces `src/environments/environment.ts` with the dev one; `development-prod` keeps `prod`). This replaces the old `window.LG_ENV` / `js/env.js` mechanism.
   Note: with `npm run start:prod`, Twitch login redirects to the **production Site URL** (the live site) unless `http://localhost:8000/**` is also added to the prod project's Redirect URLs.
-- `pickEnv` still only allows dev on `localhost` / `127.0.0.1` **and** when the build requests dev. Any other host (GitHub Pages) always uses **prod**.
+- The dev config only works on `localhost` / `127.0.0.1` (`supabaseConfig` in `src/app/supabase/env.ts`). On any other host (GitHub Pages) a dev build gets no Supabase client, so the live site can never reach the test project; the production build always uses **prod**.
 
 Production project ref: `ybsuxeviicgghipazycu`. Dev/test project ref: `wdoigvfdculiwzmuxyyj`.
 
@@ -28,7 +28,7 @@ No Docker or Python needed.
 1. https://supabase.com/dashboard -> **New project**. Name it e.g. `levellag-dev`, pick a region, set a database password (save it somewhere).
 2. Wait until the project is ready. Note the **project ref** (the part of `https://<ref>.supabase.co`).
 3. **Project Settings -> API Keys**: copy the **publishable key** (`sb_publishable_...`). Never use the secret / `service_role` key in the site.
-4. In `src/app/core/env.ts` set the `dev` entry of `ENVS` to `https://<dev-ref>.supabase.co` and your publishable key.
+4. In `src/environments/environment.development.ts` set `supabase.url` to `https://<dev-ref>.supabase.co` and `supabase.key` to your publishable key.
 
 ## 3. Auth: Twitch provider and URLs
 
@@ -134,7 +134,7 @@ Same steps as 3, 5 and 6, on project `ybsuxeviicgghipazycu`, **without seed or r
 - [ ] SQL Editor: `supabase/schema.sql` run (only that file).
 - [ ] Edge Function secrets set and `igdb-search` deployed with **JWT verification OFF** (`--no-verify-jwt` or "Enforce JWT verification" unticked); the function checks the user token itself.
 - [ ] Log in once on the live site, then make yourself admin (step 6 SQL).
-- [ ] Prod key in `ENVS.prod` (`src/app/core/env.ts`) is the publishable key, not the secret key.
+- [ ] Prod key in `src/environments/environment.ts` is the publishable key, not the secret key.
 - [ ] Open the first real round as admin.
 
 ## End-to-end checklist (on localhost)
@@ -175,6 +175,6 @@ Every pull request into `main` is checked by `.github/workflows/pr-check.yml`: t
 
 - **Login returns to the site but shows signed out:** the URL you used is not in Authentication -> URL Configuration -> Redirect URLs (check `localhost` vs `127.0.0.1`, and the `/**` suffix). Also confirm the Twitch callback URL matches the project ref.
 - **Game search returns an error:** check the secrets `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` are set, the function `igdb-search` is deployed (both `index.ts` and `lib.ts`), and read logs in Dashboard -> Edge Functions -> `igdb-search` -> Logs.
-- **Search fails with 401 / "Войди через Twitch":** the request had no valid user token. Sign out and sign in again (expired session). If it fails for everyone, check the function was deployed with JWT verification **off** (a 401 from the gateway has no `{"error":"unauthorized"}` body, the function's own 401 does) and that it runs in the same project as the site's `ENVS` entry (a dev token is invalid in prod).
+- **Search fails with 401 / "Войди через Twitch":** the request had no valid user token. Sign out and sign in again (expired session). If it fails for everyone, check the function was deployed with JWT verification **off** (a 401 from the gateway has no `{"error":"unauthorized"}` body, the function's own 401 does) and that it runs in the same project as the site's environment file (a dev token is invalid in prod).
 - **"Приём игр закрыт":** there is no open round. Open one as admin.
 - **Everything times out / project unreachable:** free Supabase projects pause after inactivity. Open the dashboard and click **Restore project**.

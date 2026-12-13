@@ -1,0 +1,25 @@
+<app-year-bar class="years" id="years" />
+<app-filter-bar class="filters" id="filters" />
+<div class="result-info" id="resultInfo">{{ loaded() ? info() : '' }}</div>
+<div id="list">
+  @if (!loaded()) {
+    <!-- nothing until data.json arrives -->
+  } @else if (!list().length) {
+    <div class="empty"><b>{{ 'archive.emptyTitle' | translate }}</b>{{ 'archive.emptyHint' | translate }}</div>
+  } @else {
+    @for (s of sections(); track s.year) {
+      <div class="year-section">
+        <h2 class="year-title">{{ s.year }} <small>{{ 'archive.yearCount' | translate: s.count }}</small></h2>
+        @if (vs.view() === 'list') {
+          <app-games-table [games]="s.games" [numbers]="numbers()" />
+        } @else {
+          <div class="grid">
+            @for (g of s.games; track g.id) {
+              <app-game-card [game]="g" />
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

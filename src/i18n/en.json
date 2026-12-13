@@ -122,7 +122,7 @@
     "viewer": "Viewer",
     "signInFailed": "Could not sign in with Twitch: {desc}"
   },
-  "choose": {
+  "voting": {
     "title": "Game pick",
     "unavailableTitle": "Service temporarily unavailable",
     "unavailableHint": "Try reloading the page later",

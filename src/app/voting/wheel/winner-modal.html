@@ -1,0 +1,20 @@
+<div class="modal voting-modal" role="dialog" aria-modal="true">
+  <div class="cover" [attr.style]="cover() ? null : placeholder()">
+    @if (cover(); as u) {
+      <img [src]="u" alt="">
+    } @else {
+      <div class="ph">{{ ini() }}</div>
+    }
+    <button class="close-x" [attr.aria-label]="'common.close' | translate">✕</button>
+  </div>
+  <div class="modal-body">
+    <h3>{{ 'voting.winner.title' | translate }}</h3>
+    <h2>{{ game().name }}</h2>
+    <p class="alt">{{ meta() }}{{ meta() ? ' · ' : '' }}{{ 'voting.votes' | translate: { count: votes() } }}</p>
+    <p class="voting-error" [hidden]="!error()">{{ error() ? (error() | translate) : '' }}</p>
+    <div class="voting-actions">
+      <button class="voting-btn primary" [disabled]="store.winnerSaving()" (click)="save()">{{ 'voting.winner.save' | translate }}</button>
+      <button class="voting-btn" [disabled]="store.winnerSaving()" (click)="again()">{{ 'voting.winner.again' | translate }}</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+@if (loaded()) {
+<button class="year-btn" [class.active]="vs.year() === 'all'" (click)="vs.year.set('all')">{{ 'archive.all' | translate }} <small>{{ total() }}</small></button>
+@for (y of years(); track y) {
+  <button class="year-btn" [class.active]="vs.year() === y" (click)="vs.year.set(y)">{{ y }} <small>{{ counts().get(y) || 0 }}</small></button>
+}
+}

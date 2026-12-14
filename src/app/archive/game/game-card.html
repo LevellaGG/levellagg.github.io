@@ -17,4 +17,7 @@
       <span class="tag">{{ t }}</span>
     }
   </div>
+  @if (editor.visible()) {
+    <app-status-switch [game]="game()" />
+  }
 </div>

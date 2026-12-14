@@ -71,6 +71,7 @@ test('every archive RPC refuses a viewer', () => withSetup(async ({ db }) => {
     ['select archive_set_details($1, $2, null, null, null, null)', [g.id, []]],
     ['select archive_add_link($1, $2, null)', [g.id, 'https://twitch.tv/x']],
     ['select archive_remove_link($1, 0)', [g.id]],
+    ['select archive_set_link($1, 0, $2, null)', [g.id, 'https://twitch.tv/x']],
   ];
   for (const [sql, args] of calls) await assert.rejects(db.query(sql, args), /not_admin/, sql);
 }));
@@ -197,6 +198,24 @@ test('links are added in order and removed by index', () => withSetup(async ({ d
   r = (await db.query('select * from archive_remove_link($1, 0)', [g.id])).rows[0];
   assert.deepEqual(r.links, [{ url: 'https://youtu.be/2' }]);
   await assert.rejects(db.query('select archive_remove_link($1, 5)', [g.id]), /archive_bad_value/);
+}));
+
+test('a link is changed in place', () => withSetup(async ({ db }) => {
+  const g = await addGame(db);
+  await db.query('select archive_add_link($1, $2, $3)', [g.id, 'https://twitch.tv/videos/1', 'Part 1']);
+  await db.query('select archive_add_link($1, $2, null)', [g.id, 'https://youtu.be/2']);
+  const set = async (i, url, label) => (await db.query('select * from archive_set_link($1, $2, $3, $4)', [g.id, i, url, label])).rows[0];
+
+  let r = await set(0, ' https://twitch.tv/videos/9 ', '  ');
+  assert.deepEqual(r.links, [{ url: 'https://twitch.tv/videos/9' }, { url: 'https://youtu.be/2' }]);
+  r = await set(1, 'https://youtu.be/3', 'Finale');
+  assert.deepEqual(r.links, [{ url: 'https://twitch.tv/videos/9' }, { url: 'https://youtu.be/3', label: 'Finale' }]);
+
+  await assert.rejects(set(2, 'https://x.test', null), /archive_bad_value/);
+  await assert.rejects(set(-1, 'https://x.test', null), /archive_bad_value/);
+  await assert.rejects(set(0, 'javascript:alert(1)', null), /archive_bad_url/);
+  await assert.rejects(set(0, 'https://x.test', 'x'.repeat(101)), /archive_bad_value/);
+  await assert.rejects(db.query('select archive_set_link($1, 0, $2, null)', [MISSING, 'https://x.test']), /archive_game_not_found/);
 }));
 
 test('only http(s) links are accepted', () => withSetup(async ({ db }) => {

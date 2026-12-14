@@ -4,6 +4,7 @@ import { provideTranslateCompiler, provideTranslateLoader, provideTranslateServi
 import { TranslateMessageFormatCompiler } from 'ngx-translate-messageformat-compiler';
 import { ArchiveApi } from './archive/archive-api.ts';
 import { ArchiveStore } from './archive/archive-store.ts';
+import { ArchiveEditor } from './archive/admin/archive-editor.ts';
 import { VotingStore } from './voting/voting-store.ts';
 import { Auth } from './auth/auth.ts';
 import { BundledTranslateLoader, Language } from './shared/language.ts';
@@ -31,6 +32,7 @@ export const appConfig: ApplicationConfig = {
     RoundsApi,
     ArchiveApi,
     ArchiveStore,
+    ArchiveEditor,
     VotingStore,
   ],
 };

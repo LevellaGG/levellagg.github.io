@@ -657,13 +657,54 @@ begin
 end;
 $$;
 
+-- Replaces the recording at p_index (0-based) with a new URL and label, keeping its place in the list.
+create or replace function public.archive_set_link(p_id uuid, p_index int, p_url text, p_label text)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  u text := btrim(coalesce(p_url, ''));
+  l text := nullif(btrim(coalesce(p_label, '')), '');
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  select * into g from public.archive_games where id = p_id for update;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+  if p_index is null or p_index < 0 or p_index >= jsonb_array_length(g.links) then
+    raise exception 'archive_bad_value';
+  end if;
+  if u !~* '^https?://[^[:space:]]+$' or length(u) > 2000 then
+    raise exception 'archive_bad_url';
+  end if;
+  if length(l) > 100 then
+    raise exception 'archive_bad_value';
+  end if;
+  update public.archive_games
+     set links = jsonb_set(links, array[p_index::text],
+                   case when l is null then jsonb_build_object('url', u)
+                        else jsonb_build_object('url', u, 'label', l) end),
+         updated_at = now()
+   where id = p_id
+  returning * into g;
+  return g;
+end;
+$$;
+
 revoke all on function public.archive_add_game(text, bigint, text)                    from public, anon, authenticated;
 revoke all on function public.archive_set_status(uuid, text)                          from public, anon, authenticated;
 revoke all on function public.archive_set_details(uuid, text[], numeric, int, int, text) from public, anon, authenticated;
 revoke all on function public.archive_add_link(uuid, text, text)                      from public, anon, authenticated;
 revoke all on function public.archive_remove_link(uuid, int)                          from public, anon, authenticated;
+revoke all on function public.archive_set_link(uuid, int, text, text)                  from public, anon, authenticated;
 grant execute on function public.archive_add_game(text, bigint, text)                    to authenticated;
 grant execute on function public.archive_set_status(uuid, text)                          to authenticated;
 grant execute on function public.archive_set_details(uuid, text[], numeric, int, int, text) to authenticated;
 grant execute on function public.archive_add_link(uuid, text, text)                      to authenticated;
 grant execute on function public.archive_remove_link(uuid, int)                          to authenticated;
+grant execute on function public.archive_set_link(uuid, int, text, text)                  to authenticated;

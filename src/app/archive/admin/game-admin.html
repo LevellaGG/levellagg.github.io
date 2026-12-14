@@ -1,0 +1,12 @@
+<div class="game-admin-head">
+  <span class="voting-admin-label">{{ 'voting.admin.label' | translate }}</span>
+  <app-status-switch [game]="game()" />
+</div>
+@if (editor.offline()) {
+  <p class="voting-note">{{ 'archive.admin.offline' | translate }}</p>
+}
+@if (editor.error(); as e) {
+  <p class="voting-error" role="alert">{{ e | translate }}</p>
+}
+<app-recordings-editor [game]="game()" />
+<app-details-form [game]="game()" />

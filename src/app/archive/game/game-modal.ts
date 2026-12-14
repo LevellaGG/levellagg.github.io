@@ -1,6 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { hasRec } from './game.ts';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ArchiveEditor } from '../admin/archive-editor.ts';
+import { GameAdmin } from '../admin/game-admin.ts';
 import { initials, placeholderStyle } from '../../shared/cover-art.ts';
 import { linkSource } from './game-text.ts';
 import { safeUrl } from '../../shared/safe-url.ts';
@@ -12,13 +14,14 @@ import { ViewState } from '../../layout/view-state.ts';
 @Component({
   selector: 'app-game-modal',
   host: { class: 'modal-bg', '(click)': 'onBackdrop($event)' },
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, GameAdmin],
   templateUrl: './game-modal.html',
 })
 export class GameModal {
   public readonly game = input.required<Game>();
   private readonly vs = inject(ViewState);
   private readonly language = inject(Language);
+  protected readonly editor = inject(ArchiveEditor);
 
   protected readonly cover = computed(() => safeUrl(this.game().cover));
   protected readonly placeholder = computed(() => placeholderStyle(this.game().title));

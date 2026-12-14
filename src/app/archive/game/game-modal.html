@@ -43,5 +43,8 @@
     } @else {
       <div class="no-rec">{{ 'archive.modal.noRec' | translate }}</div>
     }
+    @if (editor.visible()) {
+      <app-game-admin [game]="game()" />
+    }
   </div>
 </div>

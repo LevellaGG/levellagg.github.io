@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
 import { catchError, concat, EMPTY, map, Observable, of, switchMap, tap } from 'rxjs';
 import { ArchiveApi } from './archive-api.ts';
-import { ArchiveData } from './game/game.ts';
+import { ArchiveData, Game } from './game/game.ts';
 
 // Where the games on screen came from: the database, or the data.json snapshot when it is unreachable
 export type ArchiveSource = 'db' | 'snapshot';
@@ -43,6 +43,11 @@ export class ArchiveStore {
     return snapshot$.pipe(
       switchMap(d => concat(of(d), this.fromDb())),
     );
+  }
+
+  // Puts a game the database just returned in place of its old copy
+  public replace(game: Game): void {
+    this.state.update(d => ({ ...d, games: d.games.map(g => (g.id === game.id ? game : g)) }));
   }
 
   private fromDb(): Observable<ArchiveData> {

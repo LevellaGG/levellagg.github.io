@@ -1,0 +1,30 @@
+<h4 class="admin-h">{{ 'archive.admin.recordings' | translate }}</h4>
+@for (l of game().links; track $index; let i = $index) {
+  @if (editing() === i) {
+    <form class="admin-row" (submit)="saveEdit($event, i)">
+      <input class="admin-input grow" type="url" required [placeholder]="'archive.admin.linkUrl' | translate"
+        [value]="editUrl()" (input)="editUrl.set(value($event))" [disabled]="editor.locked()">
+      <input class="admin-input" type="text" maxlength="100" [placeholder]="'archive.admin.linkLabel' | translate"
+        [value]="editLabel()" (input)="editLabel.set(value($event))" [disabled]="editor.locked()">
+      <button class="voting-btn primary" type="submit" [disabled]="editor.locked() || !editUrl().trim()">{{ 'archive.admin.save' | translate }}</button>
+      <button class="voting-btn" type="button" (click)="cancelEdit()">{{ 'archive.admin.cancel' | translate }}</button>
+    </form>
+  } @else {
+    <div class="admin-link">
+      <span class="admin-link-url" [title]="l.url">{{ l.label ? l.label + ' · ' : '' }}{{ l.url }}</span>
+      <button type="button" class="admin-x" [disabled]="editor.locked()"
+        [attr.aria-label]="'archive.admin.editLink' | translate" [title]="'archive.admin.editLink' | translate"
+        (click)="startEdit(i)">✎</button>
+      <button type="button" class="admin-x danger" [disabled]="editor.locked()"
+        [attr.aria-label]="'archive.admin.removeLink' | translate" [title]="'archive.admin.removeLink' | translate"
+        (click)="remove(i)">✕</button>
+    </div>
+  }
+}
+<form class="admin-row" (submit)="add($event)">
+  <input class="admin-input grow" type="url" required [placeholder]="'archive.admin.linkUrl' | translate"
+    [value]="url()" (input)="url.set(value($event))" [disabled]="editor.locked()">
+  <input class="admin-input" type="text" maxlength="100" [placeholder]="'archive.admin.linkLabel' | translate"
+    [value]="label()" (input)="label.set(value($event))" [disabled]="editor.locked()">
+  <button class="voting-btn" type="submit" [disabled]="editor.locked() || !url().trim()">+ {{ 'archive.admin.addLink' | translate }}</button>
+</form>

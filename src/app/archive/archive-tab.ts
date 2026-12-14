@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { filterGames, groupByYear, numberingByYear } from './filters/archive-filter.ts';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ArchiveStore } from './archive-store.ts';
+import { ArchiveEditor } from './admin/archive-editor.ts';
 import { Language } from '../shared/language.ts';
 import { ViewState } from '../layout/view-state.ts';
 import { FilterBar } from './filters/filter-bar.ts';
@@ -18,6 +19,7 @@ import { YearBar } from './filters/year-bar.ts';
 })
 export class ArchiveTab {
   protected readonly vs = inject(ViewState);
+  protected readonly editor = inject(ArchiveEditor);
   private readonly archive = inject(ArchiveStore);
   private readonly language = inject(Language);
   protected readonly loaded = this.archive.loaded;

@@ -1,5 +1,8 @@
 <app-year-bar class="years" id="years" />
 <app-filter-bar class="filters" id="filters" />
+@if (editor.visible() && editor.error(); as e) {
+  <p class="voting-error" role="alert">{{ e | translate }}</p>
+}
 <div class="result-info" id="resultInfo">{{ loaded() ? info() : '' }}</div>
 <div id="list">
   @if (!loaded()) {

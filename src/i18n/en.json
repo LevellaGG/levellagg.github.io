@@ -83,6 +83,30 @@
       "tags": "Tags",
       "status": "Status",
       "recs": "Recordings"
+    },
+    "admin": {
+      "status": "Status",
+      "offline": "The database is unreachable, so this is a copy of the archive. Editing is off.",
+      "recordings": "Recordings",
+      "editLink": "Edit recording",
+      "removeLink": "Remove recording",
+      "linkUrl": "Recording link",
+      "linkLabel": "Label (optional)",
+      "addLink": "Add recording",
+      "details": "Playthrough",
+      "tags": "Tags",
+      "tagsHint": "Comma separated",
+      "rating": "Rating",
+      "deaths": "Deaths",
+      "reloads": "Reloads",
+      "review": "Review",
+      "save": "Save",
+      "cancel": "Cancel",
+      "bad": {
+        "rating": "Rating: a number from 1 to 10, halves allowed (7.5)",
+        "deaths": "Deaths: a whole number from 0",
+        "reloads": "Reloads: a whole number from 0"
+      }
     }
   },
   "stats": {
@@ -114,7 +138,10 @@
     "roundDone": "The round is already finished",
     "roundNotFound": "Round not found",
     "unauthorized": "Sign in with Twitch",
-    "noVotesForGame": "Nobody voted for this game"
+    "noVotesForGame": "Nobody voted for this game",
+    "archiveBadUrl": "The link must start with http:// or https://",
+    "archiveBadValue": "Check the values: something is out of range",
+    "archiveGameNotFound": "Game not found"
   },
   "auth": {
     "signIn": "Sign in with Twitch",

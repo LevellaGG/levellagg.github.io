@@ -1,5 +1,5 @@
 // Text helpers of the voting tab
-import { SearchGame } from './round/round.ts';
+import type { SearchGame } from '../shared/igdb-search.ts';
 
 // Round status -> translation key of its chip
 export const ROUND_CHIP: Record<string, string> = { open: 'voting.chip.open', closed: 'voting.chip.closed', done: 'voting.chip.done' };

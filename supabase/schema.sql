@@ -448,3 +448,283 @@ on conflict (id) do update
   set twitch_name = excluded.twitch_name,
       avatar_url  = excluded.avatar_url,
       updated_at  = excluded.updated_at;
+
+-- ===================================================================
+-- Archive of played games (the «Games» tab). Clients only read it; the
+-- admin RPCs below write it. public/data.json is a snapshot of this table
+-- that the deploy regenerates, so the archive stays visible while the
+-- project is paused. Errors are raised with short codes as the message
+-- (not_admin, archive_game_not_found, archive_bad_value, archive_bad_url).
+-- ===================================================================
+
+create table if not exists public.archive_games (
+  id         uuid primary key default gen_random_uuid(),
+  title      text not null,
+  alt_titles text,
+  year       int not null,
+  month      int constraint archive_games_month_check check (month between 1 and 12),
+  end_year   int,
+  end_month  int constraint archive_games_end_month_check check (end_month between 1 and 12),
+  status     text not null
+             constraint archive_games_status_check
+             check (status in ('completed', 'in_progress', 'dropped', 'planned')),
+  tags       text[] not null default '{}',
+  links      jsonb not null default '[]'::jsonb,  -- [{url, label?}]
+  cover      text,
+  notes      text,                                -- the review
+  rating     numeric(3, 1)
+             constraint archive_games_rating_check
+             check (rating is null or (rating between 1 and 10 and rating * 2 = trunc(rating * 2))),
+  deaths     int constraint archive_games_deaths_check check (deaths is null or deaths >= 0),
+  reloads    int constraint archive_games_reloads_check check (reloads is null or reloads >= 0),
+  igdb_id    bigint,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+revoke all on public.archive_games from anon, authenticated;
+grant select on public.archive_games to anon, authenticated;
+grant select, insert, update, delete on public.archive_games to service_role;
+
+alter table public.archive_games enable row level security;
+
+drop policy if exists archive_games_read on public.archive_games;
+create policy archive_games_read on public.archive_games for select to anon, authenticated using (true);
+
+-- New game: in progress from the current month. The cover, if any, must be an http(s) URL.
+create or replace function public.archive_add_game(p_title text, p_igdb_id bigint, p_cover text)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  t text := btrim(coalesce(p_title, ''));
+  c text := nullif(btrim(coalesce(p_cover, '')), '');
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  if t = '' or length(t) > 200 then
+    raise exception 'archive_bad_value';
+  end if;
+  if c is not null and c !~* '^https?://[^[:space:]]+$' then
+    raise exception 'archive_bad_url';
+  end if;
+  insert into public.archive_games (title, year, month, status, igdb_id, cover)
+  values (t, extract(year from now())::int, extract(month from now())::int, 'in_progress', p_igdb_id, c)
+  returning * into g;
+  return g;
+end;
+$$;
+
+-- Completed / dropped end the playthrough in the current month (an earlier end
+-- is kept when switching between the two); in progress / planned clear the end.
+create or replace function public.archive_set_status(p_id uuid, p_status text)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  if p_status is null or p_status not in ('completed', 'in_progress', 'dropped', 'planned') then
+    raise exception 'archive_bad_value';
+  end if;
+  update public.archive_games
+     set end_year  = case when p_status in ('completed', 'dropped') then
+                       case when status in ('completed', 'dropped') and end_year is not null
+                            then end_year else extract(year from now())::int end end,
+         end_month = case when p_status in ('completed', 'dropped') then
+                       case when status in ('completed', 'dropped') and end_year is not null
+                            then end_month else extract(month from now())::int end end,
+         status     = p_status,
+         updated_at = now()
+   where id = p_id
+  returning * into g;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+  return g;
+end;
+$$;
+
+-- Playthrough details; every one is optional and replaced as a whole.
+-- Tags are trimmed and de-duplicated (first spelling wins), empty ones dropped.
+create or replace function public.archive_set_details(
+  p_id uuid, p_tags text[], p_rating numeric, p_deaths int, p_reloads int, p_notes text)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  clean text[];
+  n text := nullif(btrim(coalesce(p_notes, '')), '');
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  select coalesce(array_agg(tag order by pos), '{}') into clean
+    from (select btrim(x) as tag, min(ord) as pos
+            from unnest(coalesce(p_tags, '{}')) with ordinality as u (x, ord)
+           where btrim(x) <> ''
+           group by btrim(x)) s;
+  if cardinality(clean) > 20 or exists (select 1 from unnest(clean) as t (tag) where length(tag) > 40)
+     or (p_rating is not null and (p_rating < 1 or p_rating > 10 or p_rating * 2 <> trunc(p_rating * 2)))
+     or p_deaths < 0 or p_reloads < 0
+     or length(n) > 5000 then
+    raise exception 'archive_bad_value';
+  end if;
+  update public.archive_games
+     set tags = clean, rating = p_rating, deaths = p_deaths, reloads = p_reloads, notes = n,
+         updated_at = now()
+   where id = p_id
+  returning * into g;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+  return g;
+end;
+$$;
+
+-- Recordings: appended at the end; only http(s) URLs; the label is optional.
+create or replace function public.archive_add_link(p_id uuid, p_url text, p_label text)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  u text := btrim(coalesce(p_url, ''));
+  l text := nullif(btrim(coalesce(p_label, '')), '');
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  if u !~* '^https?://[^[:space:]]+$' or length(u) > 2000 then
+    raise exception 'archive_bad_url';
+  end if;
+  if length(l) > 100 then
+    raise exception 'archive_bad_value';
+  end if;
+  update public.archive_games
+     set links = links || jsonb_build_array(
+                   case when l is null then jsonb_build_object('url', u)
+                        else jsonb_build_object('url', u, 'label', l) end),
+         updated_at = now()
+   where id = p_id
+  returning * into g;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+  return g;
+end;
+$$;
+
+-- Removes the recording at p_index (0-based, the order the site shows them in).
+create or replace function public.archive_remove_link(p_id uuid, p_index int)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  select * into g from public.archive_games where id = p_id for update;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+  if p_index is null or p_index < 0 or p_index >= jsonb_array_length(g.links) then
+    raise exception 'archive_bad_value';
+  end if;
+  update public.archive_games
+     set links = links - p_index, updated_at = now()
+   where id = p_id
+  returning * into g;
+  return g;
+end;
+$$;
+
+-- Replaces the recording at p_index (0-based) with a new URL and label, keeping its place in the list.
+create or replace function public.archive_set_link(p_id uuid, p_index int, p_url text, p_label text)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  u text := btrim(coalesce(p_url, ''));
+  l text := nullif(btrim(coalesce(p_label, '')), '');
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  select * into g from public.archive_games where id = p_id for update;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+  if p_index is null or p_index < 0 or p_index >= jsonb_array_length(g.links) then
+    raise exception 'archive_bad_value';
+  end if;
+  if u !~* '^https?://[^[:space:]]+$' or length(u) > 2000 then
+    raise exception 'archive_bad_url';
+  end if;
+  if length(l) > 100 then
+    raise exception 'archive_bad_value';
+  end if;
+  update public.archive_games
+     set links = jsonb_set(links, array[p_index::text],
+                   case when l is null then jsonb_build_object('url', u)
+                        else jsonb_build_object('url', u, 'label', l) end),
+         updated_at = now()
+   where id = p_id
+  returning * into g;
+  return g;
+end;
+$$;
+
+-- Deletes a game from the archive (a game added by mistake). Cannot be undone.
+create or replace function public.archive_delete_game(p_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  delete from public.archive_games where id = p_id;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+end;
+$$;
+
+revoke all on function public.archive_add_game(text, bigint, text)                    from public, anon, authenticated;
+revoke all on function public.archive_set_status(uuid, text)                          from public, anon, authenticated;
+revoke all on function public.archive_set_details(uuid, text[], numeric, int, int, text) from public, anon, authenticated;
+revoke all on function public.archive_add_link(uuid, text, text)                      from public, anon, authenticated;
+revoke all on function public.archive_remove_link(uuid, int)                          from public, anon, authenticated;
+revoke all on function public.archive_set_link(uuid, int, text, text)                  from public, anon, authenticated;
+revoke all on function public.archive_delete_game(uuid)                                from public, anon, authenticated;
+grant execute on function public.archive_add_game(text, bigint, text)                    to authenticated;
+grant execute on function public.archive_set_status(uuid, text)                          to authenticated;
+grant execute on function public.archive_set_details(uuid, text[], numeric, int, int, text) to authenticated;
+grant execute on function public.archive_add_link(uuid, text, text)                      to authenticated;
+grant execute on function public.archive_remove_link(uuid, int)                          to authenticated;
+grant execute on function public.archive_set_link(uuid, int, text, text)                  to authenticated;
+grant execute on function public.archive_delete_game(uuid)                                to authenticated;

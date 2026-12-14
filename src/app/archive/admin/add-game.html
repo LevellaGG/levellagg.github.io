@@ -1,0 +1,46 @@
+<div class="add-game-head">
+  <span class="voting-admin-label">{{ 'voting.admin.label' | translate }}</span>
+  <button class="voting-btn" [class.primary]="!open()" [disabled]="editor.offline()" [attr.aria-expanded]="open()"
+    (click)="toggle()">{{ (open() ? 'archive.admin.close' : 'archive.admin.addGame') | translate }}</button>
+  @if (editor.offline()) {
+    <span class="voting-note">{{ 'archive.admin.offline' | translate }}</span>
+  }
+</div>
+@if (open()) {
+  <label class="search voting-search-box">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" autocomplete="off" [placeholder]="'archive.admin.searchPlaceholder' | translate"
+      [value]="q()" (input)="input($event)" [disabled]="editor.locked()">
+  </label>
+  @if (active()) {
+    <div class="voting-results">
+      @if (searching()) {
+        <p class="voting-note">{{ 'voting.search.searching' | translate }}</p>
+      } @else if (searchError()) {
+        <p class="voting-error">{{ searchError() | translate }}</p>
+      } @else if (!rows().length) {
+        <p class="voting-note">{{ 'voting.search.nothing' | translate }}</p>
+      }
+      @for (r of rows(); track r.g.igdb_id) {
+        <div class="sr-row">
+          <app-cover [url]="r.cover" [title]="r.g.name" cls="sr-cover" />
+          <div class="sr-info">
+            <b>{{ r.g.name }}</b>
+            @if (r.year) {
+              <span class="voting-meta">{{ r.year }}</span>
+            }
+            @if (r.inArchive) {
+              <span class="voting-badge warn">{{ 'voting.search.inArchive' | translate }}</span>
+            }
+          </div>
+          <button class="voting-btn" [class.primary]="!r.inArchive" [disabled]="editor.locked()"
+            (click)="addFound(r.g)">{{ 'archive.admin.add' | translate }}</button>
+        </div>
+      }
+      @if (!searching()) {
+        <button class="voting-btn small add-by-title" [disabled]="editor.locked()" (click)="addByTitle()">
+          {{ 'archive.admin.addByTitle' | translate: { title: q().trim() } }}</button>
+      }
+    </div>
+  }
+}

@@ -2,7 +2,8 @@ import { inject, Service } from '@angular/core';
 import { Session, SupabaseClient } from '@supabase/supabase-js';
 import { defer, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { requireRows } from '../../supabase/errors.ts';
-import { HistoryEntry, Round, SearchGame, TallyRow } from './round.ts';
+import { HistoryEntry, Round, TallyRow } from './round.ts';
+import type { SearchGame } from '../../shared/igdb-search.ts';
 import { query$, Supabase, UNAVAILABLE } from '../../supabase/supabase.ts';
 
 // Supabase queries and RPCs of voting rounds. Every method is a lazy single-value Observable.
@@ -95,21 +96,6 @@ export class RoundsApi {
             map(rows => { requireRows(rows); }),
           ),
         ),
-      ),
-    );
-  }
-
-  public search(q: string): Observable<SearchGame[]> {
-    return this.run(c =>
-      defer(() => c.functions.invoke('igdb-search', { body: { q } })).pipe(
-        map(({ data, error }) => {
-          if (error) {
-            // functions.invoke sends the current session's access token by itself
-            if ((error as { context?: { status?: number } }).context?.status === 401) throw { message: 'unauthorized' };
-            throw error;
-          }
-          return ((data && data.games) || []) as SearchGame[];
-        }),
       ),
     );
   }

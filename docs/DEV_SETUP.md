@@ -1,4 +1,4 @@
-# Dev and production setup (Twitch login, suggestion rounds, wheel)
+# Dev and production setup (Twitch login, suggestion rounds, wheel, games archive)
 
 The Supabase project (URL + publishable key) comes from the Angular environment files: `src/environments/environment.ts` (prod) and `src/environments/environment.development.ts` (dev/test).
 
@@ -51,7 +51,9 @@ https://<dev-ref>.supabase.co/auth/v1/callback
 Dashboard -> **SQL Editor** -> **New query**. Paste the whole file, **Run**:
 
 1. `supabase/schema.sql` (idempotent, safe to re-run).
-2. `supabase/seed.sql` (sample round and data, **dev only**).
+2. `supabase/archive-import.sql` (copies the games of `public/data.json` into `archive_games`; safe to re-run, it
+   skips games that are already there). Dev and prod.
+3. `supabase/seed.sql` (sample round and data, **dev only**).
 
 > **WARNING: `supabase/seed.sql` and `supabase/reset.sql` are for the DEV project ONLY.**
 > `reset.sql` is destructive and deletes round data. **Never run either of them in production** (`ybsuxeviicgghipazycu`). Check the project name in the dashboard header before pressing Run.
@@ -131,11 +133,29 @@ Same steps as 3, 5 and 6, on project `ybsuxeviicgghipazycu`, **without seed or r
 - [ ] Authentication -> Providers -> Twitch enabled (already done).
 - [ ] Authentication -> Sign In / Providers -> **Email: disabled**; **anonymous sign-ins: off**.
 - [ ] Authentication -> URL Configuration: Site URL `https://levellagg.github.io/`; Redirect URLs include `https://levellagg.github.io/**`.
-- [ ] SQL Editor: `supabase/schema.sql` run (only that file).
+- [ ] SQL Editor: `supabase/schema.sql`, then `supabase/archive-import.sql` (no seed, no reset).
 - [ ] Edge Function secrets set and `igdb-search` deployed with **JWT verification OFF** (`--no-verify-jwt` or "Enforce JWT verification" unticked); the function checks the user token itself.
 - [ ] Log in once on the live site, then make yourself admin (step 6 SQL).
 - [ ] Prod key in `src/environments/environment.ts` is the publishable key, not the secret key.
 - [ ] Open the first real round as admin.
+
+## 10. Games archive
+
+The archive lives in `public.archive_games`. Anyone can read it; only admins change it, through the `archive_*`
+functions in `schema.sql` (status, recordings, playthrough details, adding and deleting games).
+
+- **Admin controls** (signed in as admin): a status picker on every card; at the bottom of the game modal an admin
+  block with the status, recordings (add, edit ✎, remove ✕), the playthrough form (tags, rating 1–10 with halves,
+  deaths, reloads, review) and «Delete game»; «+ Add game» above the years (IGDB search, or the title alone).
+- **`public/data.json` is a copy.** The site shows it at once and swaps in the database games when they arrive; if
+  the database is unreachable the copy stays on screen and the admin controls are off. The deploy writes a fresh copy
+  from the database before every build (`scripts/export-archive.mjs`) and also runs daily at 04:17 UTC, so the copy is
+  at most a day behind. The committed `public/data.json` only holds the site settings (theme) and the last resort
+  games; it is not updated by the deploy.
+- **Copy looks stale:** **Actions -> Deploy to GitHub Pages -> Run workflow**. The log line `archive: N games from the
+  database` says where the games came from (`live site` or `committed` means the database did not answer).
+- **Try the export locally:** `node scripts/export-archive.mjs --dev` writes the dev games into `public/data.json`;
+  undo with `git checkout public/data.json`.
 
 ## End-to-end checklist (on localhost)
 
@@ -161,9 +181,18 @@ Look and feel:
 - [ ] Mobile width (~380 px) is usable.
 - [ ] Archive tabs and search work.
 
+Archive (admin):
+- [ ] «+ Add game» finds a game on IGDB and adds it; the modal opens; adding by title alone works.
+- [ ] The card status picker changes the status; completed/dropped set the end month.
+- [ ] Recordings: add, edit and remove; a bad link shows an error.
+- [ ] The playthrough form saves tags, rating (7.5), deaths, reloads and the review; viewers see them in the modal.
+- [ ] «Delete game» asks first, then removes the game.
+- [ ] With a wrong Supabase URL in `environment.development.ts` the archive still shows (from `data.json`) and the
+      admin controls are off.
+
 ## Deploy
 
-The live site (https://levellagg.github.io/) is built and published by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main` (or manually via **Actions -> Deploy to GitHub Pages -> Run workflow**). The workflow runs `npm ci`, `npm test` and `npm run build`, then publishes `dist/levellag-site/browser`.
+The live site (https://levellagg.github.io/) is built and published by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main` (or manually via **Actions -> Deploy to GitHub Pages -> Run workflow**). The workflow runs `npm ci`, `npm test`, `node scripts/export-archive.mjs` (the archive copy, see section 10) and `npm run build`, then publishes `dist/levellag-site/browser`. It also runs daily at 04:17 UTC to refresh the archive copy.
 
 Every pull request into `main` is checked by `.github/workflows/pr-check.yml`: the same `npm ci`, `npm test` and `npm run build`, without deploying. To block merging a PR whose check fails, add a branch protection rule (or ruleset) for `main` in **Settings -> Branches** that requires the **PR check / build** status check.
 

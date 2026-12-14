@@ -4,7 +4,7 @@ import { roundState, archiveMatch, sortTally, thumbUrl, searchAction, adminActio
 import { supabaseConfig } from '../src/app/supabase/env.ts';
 import { environment as prod } from '../src/environments/environment.ts';
 import { environment as dev } from '../src/environments/environment.development.ts';
-import { errorKey, requireRows } from '../src/app/supabase/errors.ts';
+import { archiveErrorKey, errorKey, requireRows } from '../src/app/supabase/errors.ts';
 
 const sess = { user: { id: 'u' } };
 
@@ -47,8 +47,18 @@ test('errorKey mapping', () => {
   assert.equal(errorKey({ message: 'new row violates row-level security policy' }), 'errors.roundNotOpen');
   assert.equal(errorKey({ message: 'round_already_open' }), 'errors.roundAlreadyOpen');
   assert.equal(errorKey({ message: 'no_votes_for_game' }), 'errors.noVotesForGame');
+  assert.equal(errorKey({ message: 'archive_bad_url' }), 'errors.archiveBadUrl');
+  assert.equal(errorKey({ message: 'archive_bad_value' }), 'errors.archiveBadValue');
+  assert.equal(errorKey({ message: 'archive_game_not_found' }), 'errors.archiveGameNotFound');
   assert.equal(errorKey({ message: 'boom' }), 'errors.generic');
   assert.equal(errorKey(null), 'errors.generic');
+});
+
+test('archiveErrorKey: a refused call means admins only', () => {
+  assert.equal(archiveErrorKey({ code: '42501', message: 'permission denied for function archive_set_status' }), 'errors.notAdmin');
+  assert.equal(archiveErrorKey({ message: 'not_admin' }), 'errors.notAdmin');
+  assert.equal(archiveErrorKey({ message: 'archive_bad_url' }), 'errors.archiveBadUrl');
+  assert.equal(archiveErrorKey({ message: 'boom' }), 'errors.generic');
 });
 
 test('requireRows: empty result means round closed', () => {

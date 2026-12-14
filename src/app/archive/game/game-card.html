@@ -16,8 +16,8 @@
     @for (t of game().tags; track $index) {
       <span class="tag">{{ t }}</span>
     }
-    @if (game().rating != null) {
-      <span class="stars" [title]="'archive.rating' | translate">★ {{ game().rating }}/10</span>
-    }
   </div>
+  @if (editor.visible()) {
+    <app-status-switch [game]="game()" />
+  }
 </div>

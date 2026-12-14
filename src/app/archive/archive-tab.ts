@@ -2,22 +2,25 @@ import { Component, computed, inject } from '@angular/core';
 import { filterGames, groupByYear, numberingByYear } from './filters/archive-filter.ts';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ArchiveStore } from './archive-store.ts';
+import { ArchiveEditor } from './admin/archive-editor.ts';
 import { Language } from '../shared/language.ts';
 import { ViewState } from '../layout/view-state.ts';
 import { FilterBar } from './filters/filter-bar.ts';
 import { GameCard } from './game/game-card.ts';
 import { GamesTable } from './game/games-table.ts';
 import { YearBar } from './filters/year-bar.ts';
+import { AddGame } from './admin/add-game.ts';
 
 @Component({
   selector: 'app-archive',
   // the host takes no box: its content is laid out by the <section> in app.html
   host: { style: 'display: contents' },
-  imports: [TranslatePipe, YearBar, FilterBar, GameCard, GamesTable],
+  imports: [TranslatePipe, YearBar, FilterBar, GameCard, GamesTable, AddGame],
   templateUrl: './archive-tab.html',
 })
 export class ArchiveTab {
   protected readonly vs = inject(ViewState);
+  protected readonly editor = inject(ArchiveEditor);
   private readonly archive = inject(ArchiveStore);
   private readonly language = inject(Language);
   protected readonly loaded = this.archive.loaded;

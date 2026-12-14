@@ -1,3 +1,5 @@
+import type { SearchGame } from '../../shared/igdb-search.ts';
+
 export interface Round {
   id: number;
   title: string | null;
@@ -7,15 +9,6 @@ export interface Round {
   winner_igdb_id: number | null;
   spun_at: string | null;
   created_by: string | null;
-}
-
-// A game as stored in public.games / returned by the igdb-search function
-export interface SearchGame {
-  igdb_id: number;
-  name: string;
-  cover_url: string | null;
-  release_year: number | null;
-  platforms: string[] | null;
 }
 
 // A row of the round_tally view

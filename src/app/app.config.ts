@@ -2,11 +2,14 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideTranslateCompiler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
 import { TranslateMessageFormatCompiler } from 'ngx-translate-messageformat-compiler';
+import { ArchiveApi } from './archive/archive-api.ts';
 import { ArchiveStore } from './archive/archive-store.ts';
+import { ArchiveEditor } from './archive/admin/archive-editor.ts';
 import { VotingStore } from './voting/voting-store.ts';
 import { Auth } from './auth/auth.ts';
 import { BundledTranslateLoader, Language } from './shared/language.ts';
 import { RoundsApi } from './voting/round/rounds-api.ts';
+import { IgdbSearch } from './shared/igdb-search.ts';
 import { Supabase } from './supabase/supabase.ts';
 import { ViewState } from './layout/view-state.ts';
 
@@ -28,7 +31,10 @@ export const appConfig: ApplicationConfig = {
     ViewState,
     Auth,
     RoundsApi,
+    IgdbSearch,
+    ArchiveApi,
     ArchiveStore,
+    ArchiveEditor,
     VotingStore,
   ],
 };

@@ -1,0 +1,31 @@
+<h4 class="admin-h">{{ 'archive.admin.details' | translate }}</h4>
+<form class="admin-form" (submit)="save($event)">
+  <label class="admin-field wide">
+    <span>{{ 'archive.admin.tags' | translate }}</span>
+    <input class="admin-input" type="text" [placeholder]="'archive.admin.tagsHint' | translate"
+      [value]="form().tags" (input)="set('tags', $event)" [disabled]="editor.locked()">
+  </label>
+  <label class="admin-field">
+    <span>{{ 'archive.admin.rating' | translate }}</span>
+    <input class="admin-input" type="text" inputmode="decimal" placeholder="1–10"
+      [value]="form().rating" (input)="set('rating', $event)" [disabled]="editor.locked()">
+  </label>
+  <label class="admin-field">
+    <span>{{ 'archive.admin.deaths' | translate }}</span>
+    <input class="admin-input" type="text" inputmode="numeric" placeholder="0"
+      [value]="form().deaths" (input)="set('deaths', $event)" [disabled]="editor.locked()">
+  </label>
+  <label class="admin-field">
+    <span>{{ 'archive.admin.reloads' | translate }}</span>
+    <input class="admin-input" type="text" inputmode="numeric" placeholder="0"
+      [value]="form().reloads" (input)="set('reloads', $event)" [disabled]="editor.locked()">
+  </label>
+  <label class="admin-field wide">
+    <span>{{ 'archive.admin.review' | translate }}</span>
+    <textarea class="admin-input" rows="4" maxlength="5000"
+      [value]="form().notes" (input)="set('notes', $event)" [disabled]="editor.locked()"></textarea>
+  </label>
+  <div class="admin-field wide">
+    <button class="voting-btn primary" type="submit" [disabled]="editor.locked()">{{ 'archive.admin.save' | translate }}</button>
+  </div>
+</form>

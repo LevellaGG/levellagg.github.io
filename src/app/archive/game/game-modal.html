@@ -20,6 +20,12 @@
       @if (game().rating != null) {
         <span class="stars">★ {{ game().rating }} / 10</span>
       }
+      @if (game().deaths != null) {
+        <span class="counter"><span class="ico" aria-hidden="true">☠</span>{{ 'archive.modal.deaths' | translate: { count: game().deaths } }}</span>
+      }
+      @if (game().reloads != null) {
+        <span class="counter"><span class="ico" aria-hidden="true">↻</span>{{ 'archive.modal.reloads' | translate: { count: game().reloads } }}</span>
+      }
     </div>
     @if (game().notes) {
       <p class="notes">{{ game().notes }}</p>
@@ -36,6 +42,9 @@
       </div>
     } @else {
       <div class="no-rec">{{ 'archive.modal.noRec' | translate }}</div>
+    }
+    @if (editor.visible()) {
+      <app-game-admin [game]="game()" />
     }
   </div>
 </div>

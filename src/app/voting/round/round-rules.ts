@@ -22,10 +22,17 @@ export function archiveMatch(name: string, archiveGames: Pick<Game, 'title' | 'a
     String(g.altTitles || '').split(',').some(a => normalizeTitle(a) === n));
 }
 
-// Round game list: more votes rank higher, ties go to whichever was proposed first
-export function sortTally<T extends Pick<TallyRow, 'vote_count' | 'first_at'>>(rows: T[] | null): T[] {
+// A round with stakes is weighed by points; rounds from before the stakes by votes
+export function usesPoints(rows: { points?: number | string }[] | null): boolean {
+  return (rows || []).some(r => Number(r.points) > 0);
+}
+
+// Round game list: more points (or votes, before the stakes) rank higher, ties go to whichever was proposed first
+export function sortTally<T extends Pick<TallyRow, 'vote_count' | 'first_at'> & { points?: number | string }>(rows: T[] | null): T[] {
+  const byPoints = usesPoints(rows);
+  const score = (r: T) => Number(byPoints ? r.points : r.vote_count) || 0;
   return (rows || []).slice().sort((a, b) =>
-    (Number(b.vote_count) - Number(a.vote_count)) ||
+    (score(b) - score(a)) ||
     (new Date(a.first_at).getTime() - new Date(b.first_at).getTime()));
 }
 

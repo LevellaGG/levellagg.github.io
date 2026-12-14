@@ -8,6 +8,7 @@ import {
 } from './wheel-math.ts';
 import { ViewState } from '../../layout/view-state.ts';
 import { VotingData, VotingStore } from '../voting-store.ts';
+import { usesPoints } from '../round/round-rules.ts';
 import { createWheel, WheelCanvas } from './wheel-canvas.ts';
 
 // The wheel block (the host is .voting-wheel); only for closed/done rounds with games.
@@ -29,7 +30,7 @@ export class Wheel {
   // the full name of the game under the pointer, updated live while the wheel spins
   protected readonly now = signal('');
   // all games of the round, in tally order (the wheel may show fewer after knockouts)
-  private readonly slices = computed(() => buildSlices(this.data().tally));
+  private readonly slices = computed(() => buildSlices(this.data().tally, usesPoints(this.data().tally)));
   private wheel: WheelCanvas | null = null;
 
   public constructor() {
@@ -92,7 +93,7 @@ export class Wheel {
       if (!this.store.elimActive()) this.store.elim.set({ roundId: round.id, out: [] });
       run$ = this.knockOutNext$(wheel, full, round.id);
     } else {
-      // normal: the slice (sized by votes) the wheel stops on wins
+      // normal: the slice (sized by points, or votes before the stakes) the wheel stops on wins
       this.store.elim.set(null);
       wheel.setSlices(full);
       const win = pickWeighted(full, secureRandom);

@@ -42,7 +42,7 @@ export class RoundsApi {
     return this.run(c =>
       query$(() =>
         c.from('round_tally').select('*').eq('round_id', roundId)
-          .order('vote_count', { ascending: false }).order('first_at', { ascending: true }),
+          .order('points', { ascending: false }).order('vote_count', { ascending: false }).order('first_at', { ascending: true }),
       ) as Observable<TallyRow[]>,
     );
   }

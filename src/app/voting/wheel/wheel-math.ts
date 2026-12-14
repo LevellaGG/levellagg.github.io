@@ -22,11 +22,14 @@ export function wheelMod(a: number, m: number): number {
   return ((a % m) + m) % m;
 }
 
-export function buildSlices(entries: { igdb_id: number; name: string; vote_count?: number }[]): Slice[] {
+// A slice's size is the game's points (byPoints: a round with stakes) or its votes; at least 1
+export function buildSlices(
+  entries: { igdb_id: number; name: string; vote_count?: number | string; points?: number | string }[], byPoints = false,
+): Slice[] {
   return layoutSlices(entries.map((e, i) => ({
     igdb_id: e.igdb_id,
     name: e.name,
-    weight: Math.max(1, e.vote_count || 0),
+    weight: Math.max(1, Number(byPoints ? e.points : e.vote_count) || 0),
     num: i + 1,
   })));
 }
@@ -49,7 +52,7 @@ export function remainingSlices(all: Slice[], outIds: number[]): Slice[] {
   return layoutSlices(all.filter(s => !out.has(Number(s.igdb_id))));
 }
 
-// The elimination wheel: each slice is sized by 1/votes, so a game with more votes is harder to hit
+// The elimination wheel: each slice is sized by 1/weight, so a game with more points (votes) is harder to hit
 // (the slice the wheel stops on is knocked out). Numbers and order stay as in the tally.
 export function inverseSlices(slices: Slice[]): Slice[] {
   return layoutSlices(slices.map(({ start, end, ...s }) => ({ ...s, weight: 1 / s.weight })));

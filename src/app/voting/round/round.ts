@@ -15,6 +15,8 @@ export interface Round {
 export interface TallyRow extends SearchGame {
   round_id: number;
   vote_count: number;
+  // credits staked on the game (0 in rounds from before the stakes)
+  points: number;
   first_name: string | null;
   first_avatar: string | null;
   first_at: string;

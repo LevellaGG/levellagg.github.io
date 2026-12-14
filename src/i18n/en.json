@@ -175,6 +175,8 @@
     "loading": "Loading…",
     "confirmReject": "Reject this game?",
     "votes": "{count, plural, one {# vote} other {# votes}}",
+    "points": "{count, plural, one {# point} other {# points}}",
+    "backers": "{count, plural, one {# viewer} other {# viewers}}",
     "chip": {
       "open": "Suggestions open",
       "closed": "Suggestions closed",
@@ -185,7 +187,8 @@
       "mine": "Your game",
       "other": "Your stake is on another game",
       "chosen": "Chosen",
-      "choose": "Choose"
+      "choose": "Choose",
+      "support": "Support"
     },
     "search": {
       "placeholder": "Find a game…",
@@ -198,7 +201,7 @@
       "title": "Games in this round",
       "out": "out",
       "winner": "winner",
-      "yours": "your pick",
+      "yours": "your stake",
       "reject": "Reject game"
     },
     "admin": {
@@ -219,7 +222,7 @@
       "balance": "You have {n, plural, one {# credit} other {# credits}}",
       "howTo": "Credits come from the «Кредиты для колеса» channel point rewards. One game per round: the first stake is 3000 or more, then add more. Stakes burn when the round ends.",
       "off": "Channel points are not connected right now: no new credits come in, but the ones you have can be staked",
-      "pickFirst": "To stake, find a game with the search or press «Choose» on a game in the list below",
+      "pickFirst": "To stake, find a game with the search or press «Support» on a game in the list below",
       "chosen": "Stake on",
       "yours": "Your stake",
       "current": "{n, number} of your credits are on it now",

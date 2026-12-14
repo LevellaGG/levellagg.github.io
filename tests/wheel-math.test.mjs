@@ -25,6 +25,27 @@ test('buildSlices weights by votes, min 1', () => {
   assert.equal(sl[2].end, TAU);
 });
 
+test('buildSlices weights by points when asked (min 1)', () => {
+  const sl = buildSlices([
+    { igdb_id: 1, name: 'A', vote_count: 3, points: 3000 },
+    { igdb_id: 2, name: 'B', vote_count: 1, points: '9000' },
+    { igdb_id: 3, name: 'C', vote_count: 2, points: 0 },
+  ], true);
+  assert.deepEqual(sl.map((s) => s.weight), [3000, 9000, 1]);
+  const w = sl.map((s) => s.end - s.start);
+  assert.ok(Math.abs(w[1] / w[0] - 3) < 1e-9);
+  // without the flag the votes count, as in rounds from before the stakes
+  assert.deepEqual(buildSlices([{ igdb_id: 1, name: 'A', vote_count: 3, points: 3000 }]).map((s) => s.weight), [3]);
+});
+
+test('pickWeighted follows the points: the 9000 slice wins three times as often as the 3000 one', () => {
+  const sl = buildSlices([{ igdb_id: 1, name: 'A', points: 3000 }, { igdb_id: 2, name: 'B', points: 9000 }], true);
+  const n = 4000;
+  let b = 0;
+  for (let i = 0; i < n; i++) if (pickWeighted(sl, () => (i + 0.5) / n) === 1) b++;
+  assert.equal(b, 3000);
+});
+
 test('pickWeighted respects boundaries', () => {
   const sl = mk([3, 1, 1]);
   assert.equal(pickWeighted(sl, () => 0), 0);

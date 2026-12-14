@@ -55,6 +55,7 @@ export class Tally {
           win: r.status === 'done' && Number(r.winner_igdb_id) === id,
           meta: gameMeta(t),
           votes: Number(t.vote_count) || 0,
+          points: Number(t.points) || 0,
           inArchive: archiveMatch(t.name, games),
         };
       }),

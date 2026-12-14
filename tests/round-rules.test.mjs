@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roundState, archiveMatch, sortTally, thumbUrl, adminAction } from '../src/app/voting/round/round-rules.ts';
+import { roundState, archiveMatch, sortTally, thumbUrl, adminAction, usesPoints } from '../src/app/voting/round/round-rules.ts';
 import { supabaseConfig } from '../src/app/supabase/env.ts';
 import { environment as prod } from '../src/environments/environment.ts';
 import { environment as dev } from '../src/environments/environment.development.ts';
@@ -92,6 +92,22 @@ test('sortTally: vote_count desc, then first_at asc, no mutation', () => {
   assert.deepEqual(sortTally(rows).map(r => r.igdb_id), [3, 2, 4, 1]);
   assert.deepEqual(rows, copy);
   assert.deepEqual(sortTally(null), []);
+});
+
+test('usesPoints: a round with stakes is weighed by points', () => {
+  assert.equal(usesPoints([{ points: 0, vote_count: 3 }, { points: '3000', vote_count: 1 }]), true);
+  assert.equal(usesPoints([{ points: 0, vote_count: 3 }, { vote_count: 1 }]), false);
+  assert.equal(usesPoints([]), false);
+  assert.equal(usesPoints(null), false);
+});
+
+test('sortTally: with stakes, more points rank higher (not more backers)', () => {
+  const rows = [
+    { igdb_id: 1, vote_count: 3, points: 9000, first_at: '2026-01-01T00:00:00Z' },
+    { igdb_id: 2, vote_count: 1, points: '12000', first_at: '2026-01-03T00:00:00Z' },
+    { igdb_id: 3, vote_count: 1, points: 9000, first_at: '2025-12-31T00:00:00Z' },
+  ];
+  assert.deepEqual(sortTally(rows).map(r => r.igdb_id), [2, 3, 1]);
 });
 
 test('thumbUrl: t_cover_big -> t_cover_small, other urls untouched', () => {

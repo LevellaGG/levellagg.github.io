@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;700&family=Tiny5&display=swap");
 
 :root {
   /* green theme (default) */
@@ -22,8 +22,9 @@
   --accent: var(--neon);
   --radius: 4px;
   --shadow: 0 0 30px rgba(var(--neon-rgb), .15);
-  /* covers Latin and Cyrillic, so RU and EN render alike */
-  --font: "JetBrains Mono", "Consolas", "Courier New", monospace;
+  /* two fonts, both with Cyrillic: Tektur for text and game titles, pixel Tiny5 for headings and numbers */
+  --font: "Tektur", "Segoe UI", sans-serif;
+  --pixel: "Tiny5", var(--font);
 }
 
 * { box-sizing: border-box; }
@@ -124,7 +125,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .hero-top { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .logo {
-  font-family: var(--font);
+  font-family: var(--pixel);
   font-size: clamp(28px, 4vw, 46px);
   font-weight: 700;
   line-height: 1.02;
@@ -141,7 +142,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--neon); color: #000; padding: 3px 12px; min-width: 0;
   box-shadow: 0 0 16px rgba(var(--neon-rgb), .5);
 }
-.hero-stat b { display: inline; margin-right: 6px; font-family: var(--font); font-size: 18px; line-height: 1.2; }
+.hero-stat b { display: inline; margin-right: 6px; font-family: var(--pixel); font-size: 18px; line-height: 1.2; }
 .hero-stat span { font-size: 11px; font-weight: 700; text-transform: uppercase; }
 
 /* ---------- navigation ---------- */
@@ -203,7 +204,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .year-section { padding-top: 30px; }
 .year-title {
   display: flex; align-items: baseline; gap: 14px; margin: 0 0 4px;
-  font-family: var(--font); font-size: 40px; font-weight: 700; color: var(--neon); text-shadow: var(--glow);
+  font-family: var(--pixel); font-size: 40px; font-weight: 700; color: var(--neon); text-shadow: var(--glow);
 }
 .year-title small { font-family: var(--font); font-size: 15px; font-weight: 400; color: var(--muted); text-shadow: none; }
 .month-title {
@@ -245,12 +246,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card:hover .cover::after { opacity: 0; }
 .card:hover .cover::before { opacity: .4; }
 .cover .ph {
-  font-family: var(--font); font-size: 38px; font-weight: 700; color: var(--neon);
+  font-family: var(--pixel); font-size: 38px; font-weight: 700; color: var(--neon);
   text-shadow: 0 0 6px rgba(var(--neon-rgb), .9), 0 0 20px rgba(var(--neon-rgb), .5); position: relative;
 }
 .cover .badges { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; z-index: 1; }
 .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.card-title { font-weight: 700; font-size: 17px; line-height: 1.3; margin: 0; color: #fff; transition: color .15s; }
+.card-title { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0; color: #fff; transition: color .15s; }
 .card-period { display: flex; align-items: center; gap: 7px; color: var(--neon); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .card-period svg { flex: none; }
 .card-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; }
@@ -284,7 +285,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- empty ---------- */
 .empty { text-align: center; color: var(--muted); padding: 80px 0; }
-.empty b { display: block; font-family: var(--font); font-size: 24px; color: var(--neon); text-shadow: var(--glow); margin-bottom: 6px; }
+.empty b { display: block; font-family: var(--pixel); font-size: 24px; color: var(--neon); text-shadow: var(--glow); margin-bottom: 6px; }
 
 /* ---------- modal ---------- */
 .modal-bg {
@@ -326,7 +327,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; padding-top: 30px; }
 .kpi { background: var(--panel); border: 1px solid var(--line-2); padding: 14px 18px; }
 .kpi span { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-.kpi b { display: block; font-family: var(--font); font-size: 36px; color: var(--neon); text-shadow: var(--glow); margin-top: 2px; }
+.kpi b { display: block; font-family: var(--pixel); font-size: 36px; color: var(--neon); text-shadow: var(--glow); margin-top: 2px; }
 .kpi small { color: var(--dim); font-size: 12px; }
 .panel { background: var(--panel); border: 1px solid var(--line-2); padding: 20px 22px; margin-top: 16px; }
 .panel h3 { margin: 0 0 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--neon); }
@@ -383,7 +384,7 @@ footer a { color: var(--muted); }
   .search { flex: 1 1 100%; order: 3; }
   .panels-2 { grid-template-columns: 1fr; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-  .card-title { font-size: 15.5px; }
+  .card-title { font-size: 16px; }
   .hbar { grid-template-columns: 90px 1fr 36px; }
   .hero .corner { width: 56px; height: 56px; top: 16px; }
   .hero .globe { width: 150px; height: 150px; }
@@ -416,7 +417,7 @@ footer a { color: var(--muted); }
 .auth-box { display: flex; align-items: center; gap: 10px; flex: none; }
 .auth-avatar { width: 28px; height: 28px; border: 1px solid var(--neon); box-shadow: var(--box-glow); object-fit: cover; }
 .auth-name { font-weight: 700; color: var(--text); font-size: 13px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.auth-badge { font-family: var(--font); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+.auth-badge { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
 .auth-btn {
   background: var(--panel); border: 1px solid var(--neon); color: var(--neon); cursor: pointer;
   padding: 7px 12px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
@@ -430,7 +431,7 @@ footer a { color: var(--muted); }
 /* ---------- game choice ---------- */
 .voting { padding-top: 30px; display: flex; flex-direction: column; gap: 18px; }
 .voting-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.voting-title { margin: 0; font-family: var(--font); font-size: 32px; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
+.voting-title { margin: 0; font-family: var(--pixel); font-size: 32px; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
 .voting-chip { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border: 1px solid currentColor; background: rgba(0, 0, 0, .88); }
 .voting-chip.st-open { color: #000; background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
 .voting-chip.st-closed { color: var(--yellow); }
@@ -460,7 +461,7 @@ footer a { color: var(--muted); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   border: 1px dashed var(--line-2); background: var(--panel); padding: 12px 14px;
 }
-.voting-admin-label { font-family: var(--font); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+.voting-admin-label { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
 .voting-cta { display: flex; }
 
 .voting-mine {
@@ -483,7 +484,7 @@ footer a { color: var(--muted); }
 .sr-row.rejected { opacity: .6; }
 .sr-cover, .tally-cover {
   aspect-ratio: 3 / 4; background: #000; overflow: hidden; display: grid; place-items: center;
-  font-family: var(--font); color: var(--neon); border: 1px solid var(--line);
+  font-family: var(--pixel); color: var(--neon); border: 1px solid var(--line);
 }
 .sr-cover img, .tally-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sr-cover { font-size: 12px; }
@@ -502,7 +503,7 @@ footer a { color: var(--muted); }
 .tally-num {
   position: absolute; top: 4px; left: 4px; min-width: 26px; height: 26px; padding: 0 5px;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--text);
+  font-family: var(--pixel); font-size: 13px; font-weight: 700; color: var(--text);
   background: #000; background-image: linear-gradient(rgba(var(--neon-rgb), var(--a)), rgba(var(--neon-rgb), var(--a)));
   border: 1px solid rgba(0, 0, 0, .85); box-shadow: 0 0 8px rgba(var(--neon-rgb), .5);
 }
@@ -523,7 +524,7 @@ footer a { color: var(--muted); }
 
 .voting-wheel { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .wheel-now {
-  max-width: 520px; text-align: center; font-family: var(--font);
+  max-width: 520px; text-align: center; font-family: var(--pixel);
   font-size: clamp(16px, 3.2vw, 24px); line-height: 1.3; color: #fff; text-shadow: var(--glow);
   overflow-wrap: anywhere;
   // always two lines tall (longer names are cut with an ellipsis), so a wrapping name doesn't shift the wheel
@@ -532,7 +533,7 @@ footer a { color: var(--muted); }
 }
 .wheel-box { width: 100%; max-width: 520px; }
 .wheel-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
-.voting-spin { font-size: 13px; padding: 7px 24px; font-family: var(--font); }
+.voting-spin { font-size: 13px; padding: 7px 24px; font-family: var(--pixel); }
 /* in the admin bar, pushed to its right end */
 .wheel-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: auto; }
 /* two-button switch: one segmented control with the active mode filled */

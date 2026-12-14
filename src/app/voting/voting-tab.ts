@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Auth } from '../auth/auth.ts';
+import { ViewState } from '../layout/view-state.ts';
 import { AdminPanel } from './round/admin-panel.ts';
 import { ROUND_CHIP } from './voting-text.ts';
 import { VotingStore } from './voting-store.ts';
@@ -19,10 +20,15 @@ import { Wheel } from './wheel/wheel.ts';
 })
 export class VotingTab {
   protected readonly store = inject(VotingStore);
+  private readonly viewState = inject(ViewState);
 
   protected readonly ROUND_CHIP = ROUND_CHIP;
   // the wheel and the tally sit side by side (shared with App's fit-screen class)
   protected readonly stage = this.store.stageShown;
+
+  protected openRules(): void {
+    this.viewState.modal.set({ kind: 'rules' });
+  }
 
   public constructor() {
     if (!this.store.available) return;

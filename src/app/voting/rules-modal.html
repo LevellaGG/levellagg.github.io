@@ -1,0 +1,15 @@
+<div class="modal rules-modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <button class="close-x" [attr.aria-label]="'common.close' | translate">✕</button>
+  <div class="modal-body">
+    <h2 id="rulesTitle">{{ 'voting.rules.title' | translate }}</h2>
+    <ol class="rules">
+      @for (r of rules; track r; let i = $index) {
+        <li class="rule">
+          <span class="rule-num">{{ i + 1 }}</span>
+          <b class="rule-title">{{ 'voting.rules.' + r + '.title' | translate }}</b>
+          <span class="rule-text">{{ 'voting.rules.' + r + '.text' | translate: { min: store.minStake() } }}</span>
+        </li>
+      }
+    </ol>
+  </div>
+</div>

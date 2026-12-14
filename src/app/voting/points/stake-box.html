@@ -1,7 +1,4 @@
 <div class="stake-head">
-  @if (data().credits != null) {
-    <span class="stake-balance">{{ 'voting.stake.balance' | translate: { n: data().credits } }}</span>
-  }
   <span class="stake-hint">{{ (data().pointsOn ? 'voting.stake.howTo' : 'voting.stake.off') | translate: { min: data().minStake } }}</span>
 </div>
 @if (store.target(); as g) {

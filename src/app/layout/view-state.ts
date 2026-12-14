@@ -5,7 +5,7 @@ import { Round, TallyRow } from '../voting/round/round.ts';
 
 export type Tab = 'archive' | 'vote' | 'stats' | 'about';
 export type ViewMode = 'cards' | 'list';
-export type Modal = null | { kind: 'game'; id: string } | { kind: 'winner'; round: Round; game: TallyRow };
+export type Modal = null | { kind: 'game'; id: string } | { kind: 'winner'; round: Round; game: TallyRow } | { kind: 'rules' };
 
 const TABS: readonly Tab[] = ['archive', 'vote', 'stats', 'about'];
 

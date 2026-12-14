@@ -54,6 +54,42 @@ create table if not exists public.votes (
 
 create index if not exists votes_round_game_idx on public.votes (round_id, igdb_id);
 
+-- The stake in credits (channel points wheel). Votes from before the stakes have none.
+alter table public.votes add column if not exists amount int;
+alter table public.votes drop constraint if exists votes_amount_positive;
+alter table public.votes add constraint votes_amount_positive check (amount is null or amount > 0);
+create index if not exists votes_user_idx on public.votes (user_id);
+
+-- The channel point rewards that give credits. Written by the points-connect Edge Function only.
+create table if not exists public.point_rewards (
+  reward_id  text primary key,
+  credits    int not null constraint point_rewards_credits_positive check (credits > 0),
+  created_at timestamptz not null default now()
+);
+
+-- One row per redemption of a reward: credits for a Twitch account (it may never have signed in).
+-- Written by the twitch-eventsub Edge Function only; the redemption id makes a redelivered event count once.
+create table if not exists public.point_credits (
+  redemption_id  text primary key,
+  twitch_user_id text not null,
+  twitch_login   text,
+  reward_id      text,
+  credits        int not null constraint point_credits_credits_positive check (credits > 0),
+  redeemed_at    timestamptz not null
+);
+
+create index if not exists point_credits_user_idx on public.point_credits (twitch_user_id);
+
+-- Channel points settings: one row. min_stake: the smallest first stake on a game (set by the admin).
+create table if not exists public.point_settings (
+  id         boolean primary key default true constraint point_settings_one_row check (id),
+  min_stake  int not null default 3000
+             constraint point_settings_min_stake_range check (min_stake between 1 and 1000000),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.point_settings (id) values (true) on conflict (id) do nothing;
+
 create table if not exists public.round_rejections (
   round_id    bigint not null references public.rounds (id) on delete cascade,
   igdb_id     bigint not null references public.games (igdb_id),
@@ -118,26 +154,19 @@ as $$
 $$;
 
 -- ===================================================================
--- Privileges: clients read; only votes are client-writable.
+-- Privileges: clients only read, and not the credits or rewards. Stakes are
+-- written by place_stake() (security definer), which checks the balance.
 -- (Supabase grants everything to anon/authenticated by default; revoke it.)
 -- ===================================================================
 
 revoke all on public.profiles, public.admins, public.games, public.rounds,
-              public.votes, public.round_rejections
+              public.votes, public.round_rejections,
+              public.point_rewards, public.point_credits, public.point_settings
   from anon, authenticated;
 
 grant select on public.profiles, public.games, public.rounds,
-                public.votes, public.round_rejections
+                public.votes, public.round_rejections, public.point_settings
   to anon, authenticated;
-
--- Votes: insert only (round_id, igdb_id) -- user_id defaults to auth.uid() and
--- created_at to now(), so nobody can backdate a vote to claim "first suggested".
--- Update only the pick (igdb_id), so a vote can never be moved to another
--- round or user. Delete whole rows.
-revoke insert, update on public.votes from authenticated;
-grant insert (round_id, igdb_id) on public.votes to authenticated;
-grant update (igdb_id) on public.votes to authenticated;
-grant delete on public.votes to authenticated;
 
 revoke all on sequence public.rounds_id_seq from anon, authenticated;
 
@@ -145,7 +174,8 @@ revoke all on sequence public.rounds_id_seq from anon, authenticated;
 -- upserts into games) bypasses RLS but still needs table privileges. Newer
 -- Supabase projects no longer grant them automatically, so grant explicitly.
 grant select, insert, update, delete on public.profiles, public.admins, public.games,
-      public.rounds, public.votes, public.round_rejections
+      public.rounds, public.votes, public.round_rejections,
+      public.point_rewards, public.point_credits, public.point_settings
   to service_role;
 grant usage, select on sequence public.rounds_id_seq to service_role;
 
@@ -179,62 +209,22 @@ create policy votes_read on public.votes for select to anon, authenticated using
 drop policy if exists round_rejections_read on public.round_rejections;
 create policy round_rejections_read on public.round_rejections for select to anon, authenticated using (true);
 
--- Votes: own row only, Twitch-backed account (has a profile), round must be
--- open, game not rejected in that round.
+-- Votes have no client write policies: stakes go through place_stake().
+-- Earlier versions let clients insert, move and delete their own vote; remove that.
 drop policy if exists votes_insert on public.votes;
-create policy votes_insert on public.votes for insert to authenticated
-  with check (
-    user_id = auth.uid()
-    and exists (select 1 from public.profiles p where p.id = auth.uid())
-    and exists (select 1 from public.rounds r where r.id = votes.round_id and r.status = 'open')
-    and not exists (select 1 from public.round_rejections rr
-                    where rr.round_id = votes.round_id and rr.igdb_id = votes.igdb_id)
-  );
-
 drop policy if exists votes_update on public.votes;
-create policy votes_update on public.votes for update to authenticated
-  using (
-    user_id = auth.uid()
-    and exists (select 1 from public.profiles p where p.id = auth.uid())
-    and exists (select 1 from public.rounds r where r.id = votes.round_id and r.status = 'open')
-  )
-  with check (
-    user_id = auth.uid()
-    and exists (select 1 from public.profiles p where p.id = auth.uid())
-    and exists (select 1 from public.rounds r where r.id = votes.round_id and r.status = 'open')
-    and not exists (select 1 from public.round_rejections rr
-                    where rr.round_id = votes.round_id and rr.igdb_id = votes.igdb_id)
-  );
-
 drop policy if exists votes_delete on public.votes;
-create policy votes_delete on public.votes for delete to authenticated
-  using (
-    user_id = auth.uid()
-    and exists (select 1 from public.rounds r where r.id = votes.round_id and r.status = 'open')
-  );
-
--- Changing the pick counts as a new suggestion for the new game: reset
--- created_at so round_tally's first voter is the earliest *current* backer.
-create or replace function public.votes_touch_created_at()
-returns trigger
-language plpgsql
-set search_path = public
-as $$
-begin
-  if new.igdb_id is distinct from old.igdb_id then
-    new.created_at := now();
-  end if;
-  return new;
-end;
-$$;
-
-revoke all on function public.votes_touch_created_at() from public, anon, authenticated;
-
 drop trigger if exists votes_touch_created_at on public.votes;
-create trigger votes_touch_created_at
-  before update of igdb_id on public.votes
-  for each row
-  execute function public.votes_touch_created_at();
+drop function if exists public.votes_touch_created_at();
+
+-- Credits and rewards: RLS on and no policies, so only the service role reaches them.
+alter table public.point_rewards enable row level security;
+alter table public.point_credits enable row level security;
+
+-- The settings are public; only set_min_stake() changes them.
+alter table public.point_settings enable row level security;
+drop policy if exists point_settings_read on public.point_settings;
+create policy point_settings_read on public.point_settings for select to anon, authenticated using (true);
 
 -- ===================================================================
 -- Admin RPCs (called via supabase.rpc). Clients have no write grants on
@@ -325,7 +315,7 @@ end;
 $$;
 
 -- Reject a game in an open or closed round: records the rejection and deletes
--- its votes, so those voters can pick something else.
+-- its votes, so those voters can pick something else and get their stakes back.
 create or replace function public.reject_game(p_round bigint, p_igdb bigint)
 returns void
 language plpgsql
@@ -397,7 +387,151 @@ grant execute on function public.reject_game(bigint, bigint)     to authenticate
 grant execute on function public.set_round_winner(bigint, bigint) to authenticated;
 
 -- ===================================================================
--- round_tally: votes per round + game, with game info and the first voter.
+-- Channel points wheel. A reward redemption on Twitch adds credits to the
+-- viewer's Twitch account (point_credits); on the site the viewer stakes
+-- credits on one game per round (votes.amount). Balance = credits - stakes:
+-- a rejected game deletes its votes, so its stakes come back; stakes of
+-- finished rounds stay subtracted (they burn). Errors are short codes, as above.
+-- ===================================================================
+
+-- The Twitch user id of the caller (null without a Twitch sign-in).
+create or replace function public.my_twitch_id()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.provider_id from auth.identities i
+   where i.user_id = auth.uid() and i.provider = 'twitch'
+   order by i.updated_at desc nulls last
+   limit 1;
+$$;
+
+-- The caller's credits that are not staked.
+create or replace function public.my_credits()
+returns bigint
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((select sum(c.credits) from public.point_credits c
+                    where c.twitch_user_id = public.my_twitch_id()), 0)
+       - coalesce((select sum(v.amount) from public.votes v
+                    where v.user_id = auth.uid()), 0);
+$$;
+
+-- The smallest first stake on a game
+create or replace function public.points_min_stake()
+returns int
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((select min_stake from public.point_settings where id), 3000);
+$$;
+
+-- Stake p_amount credits on a game, or add them to the caller's stake on it.
+-- One game per viewer per round; the first stake is at least points_min_stake().
+create or replace function public.place_stake(p_round bigint, p_igdb bigint, p_amount int)
+returns public.votes
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  tid  text := public.my_twitch_id();
+  mine public.votes;
+  v    public.votes;
+begin
+  if tid is null or not exists (select 1 from public.profiles where id = auth.uid()) then
+    raise exception 'unauthorized';
+  end if;
+  if p_amount is null or p_amount <= 0 then
+    raise exception 'bad_amount';
+  end if;
+  -- one stake at a time per Twitch account, so two at once cannot spend the same credits
+  perform pg_advisory_xact_lock(hashtext('place_stake:' || tid));
+  -- the round cannot be closed while a stake is being placed
+  perform 1 from public.rounds where id = p_round and status = 'open' for share;
+  if not found then
+    raise exception 'round_not_open';
+  end if;
+  if not exists (select 1 from public.games where igdb_id = p_igdb) then
+    raise exception 'game_not_found';
+  end if;
+  if exists (select 1 from public.round_rejections where round_id = p_round and igdb_id = p_igdb) then
+    raise exception 'game_rejected';
+  end if;
+  select * into mine from public.votes where round_id = p_round and user_id = auth.uid();
+  if found and mine.igdb_id <> p_igdb then
+    raise exception 'stake_other_game';
+  end if;
+  -- the minimum is for the first stake; a stake once placed can be raised by any amount
+  if coalesce(mine.amount, 0) = 0 and p_amount < public.points_min_stake() then
+    raise exception 'stake_too_small';
+  end if;
+  if public.my_credits() < p_amount then
+    raise exception 'not_enough_credits';
+  end if;
+  if mine.round_id is null then
+    insert into public.votes (round_id, user_id, igdb_id, amount)
+    values (p_round, auth.uid(), p_igdb, p_amount)
+    returning * into v;
+  else
+    update public.votes set amount = coalesce(amount, 0) + p_amount
+     where round_id = p_round and user_id = auth.uid()
+    returning * into v;
+  end if;
+  return v;
+end;
+$$;
+
+-- The admin sets the minimum stake; stakes already placed stay as they are.
+create or replace function public.set_min_stake(p_min int)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  if p_min is null or p_min < 1 or p_min > 1000000 then
+    raise exception 'bad_amount';
+  end if;
+  update public.point_settings set min_stake = p_min, updated_at = now() where id;
+end;
+$$;
+
+-- Whether the channel point rewards are set up (the site shows how to get credits).
+create or replace function public.points_connected()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.point_rewards);
+$$;
+
+revoke all on function public.my_twitch_id()                    from public, anon, authenticated;
+revoke all on function public.my_credits()                      from public, anon, authenticated;
+revoke all on function public.place_stake(bigint, bigint, int)  from public, anon, authenticated;
+revoke all on function public.points_connected()                from public, anon, authenticated;
+revoke all on function public.points_min_stake()                from public, anon, authenticated;
+revoke all on function public.set_min_stake(int)                from public, anon, authenticated;
+grant execute on function public.my_credits()                     to authenticated;
+grant execute on function public.place_stake(bigint, bigint, int) to authenticated;
+grant execute on function public.points_connected()               to anon, authenticated;
+grant execute on function public.set_min_stake(int)               to authenticated;
+
+-- ===================================================================
+-- round_tally: votes and staked points per round + game, with game info and
+-- the first voter.
 -- security_invoker: evaluated with the caller's rights (plain public reads).
 -- ===================================================================
 
@@ -407,6 +541,7 @@ as
 with ranked as (
   select v.round_id, v.igdb_id, v.user_id, v.created_at,
          count(*) over (partition by v.round_id, v.igdb_id) as vote_count,
+         sum(coalesce(v.amount, 0)) over (partition by v.round_id, v.igdb_id) as points,
          row_number() over (partition by v.round_id, v.igdb_id
                             order by v.created_at, v.user_id) as rn
     from public.votes v
@@ -420,7 +555,8 @@ select r.round_id,
        r.vote_count,
        p.twitch_name as first_name,
        p.avatar_url  as first_avatar,
-       r.created_at  as first_at
+       r.created_at  as first_at,
+       r.points
   from ranked r
   join public.games g on g.igdb_id = r.igdb_id
   left join public.profiles p on p.id = r.user_id

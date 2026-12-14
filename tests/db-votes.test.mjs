@@ -22,11 +22,7 @@ async function withSetup(fn) {
   try { await fn(ctx); } finally { await ctx.db.close(); }
 }
 
-async function voteCount(db, roundId) {
-  await asOwner(db);
-  const { rows } = await db.query('select user_id, igdb_id from votes where round_id = $1', [roundId]);
-  return rows;
-}
+// Stakes (the only way to write votes now) are tested in db-points.test.mjs.
 
 test('profile is created from twitch metadata', () => withSetup(async ({ db }) => {
   const { rows } = await db.query('select twitch_name, avatar_url from profiles where id = $1', [U1]);
@@ -52,8 +48,8 @@ test('non-twitch identities do not touch profiles', () => withSetup(async ({ db 
 }));
 
 test('anon can read rounds, votes, games, profiles', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
+  await asOwner(db);
+  await db.query('insert into votes (round_id, user_id, igdb_id, amount) values ($1, $2, 100, 3000)', [roundId, U1]);
   await asAnon(db);
   for (const t of ['rounds', 'votes', 'games', 'profiles', 'round_rejections']) {
     const { rows } = await db.query(`select count(*)::int as n from ${t}`);
@@ -68,111 +64,6 @@ test('anon cannot vote', () => withSetup(async ({ db, roundId }) => {
   await assert.rejects(
     db.query('insert into votes (round_id, user_id, igdb_id) values ($1, $2, 100)', [roundId, U1]),
     /permission denied|row-level security/
-  );
-}));
-
-test('user votes once per round', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
-  await assert.rejects(
-    db.query('insert into votes (round_id, igdb_id) values ($1, 200)', [roundId]),
-    /duplicate key value violates unique constraint "votes_pkey"/
-  );
-}));
-
-test('user cannot vote as someone else', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await assert.rejects(
-    db.query('insert into votes (round_id, user_id, igdb_id) values ($1, $2, 100)', [roundId, U2]),
-    /permission denied/ // user_id is not an insertable column (it defaults to auth.uid())
-  );
-}));
-
-test('changing pick moves the vote', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
-  await db.query('update votes set igdb_id = 200 where round_id = $1 and user_id = $2', [roundId, U1]);
-  const rows = await voteCount(db, roundId);
-  assert.equal(rows.length, 1);
-  assert.equal(Number(rows[0].igdb_id), 200);
-}));
-
-test('user can withdraw while open', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
-  const res = await db.query('delete from votes where round_id = $1', [roundId]);
-  assert.equal(res.affectedRows, 1);
-  assert.equal((await voteCount(db, roundId)).length, 0);
-}));
-
-test('vote insert after close_round fails', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
-  await asOwner(db);
-  await db.query("update rounds set status = 'closed', closed_at = now() where id = $1", [roundId]);
-
-  await asUser(db, U2);
-  await assert.rejects(
-    db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]),
-    /row-level security/
-  );
-  await asUser(db, U1);
-  const upd = await db.query('update votes set igdb_id = 200 where round_id = $1', [roundId]);
-  assert.equal(upd.affectedRows, 0);
-  const del = await db.query('delete from votes where round_id = $1', [roundId]);
-  assert.equal(del.affectedRows, 0);
-  const rows = await voteCount(db, roundId);
-  assert.equal(rows.length, 1);
-  assert.equal(Number(rows[0].igdb_id), 100);
-}));
-
-test('vote round_id and user_id cannot be updated', () => withSetup(async ({ db, roundId }) => {
-  await asOwner(db);
-  await db.query("update rounds set status = 'closed' where id = $1", [roundId]);
-  const r2 = (await db.query("insert into rounds (title, status) values ('R2', 'open') returning id")).rows[0].id;
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [r2]);
-  await assert.rejects(
-    db.query('update votes set round_id = $1 where round_id = $2', [roundId, r2]),
-    /permission denied/
-  );
-  await assert.rejects(
-    db.query('update votes set user_id = $1 where round_id = $2', [U2, r2]),
-    /permission denied/
-  );
-}));
-
-test('moving a vote out of a closed round fails', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
-  await asOwner(db);
-  await db.query("update rounds set status = 'done' where id = $1", [roundId]);
-  const r2 = (await db.query("insert into rounds (title, status) values ('R2', 'open') returning id")).rows[0].id;
-  await asUser(db, U1);
-  await assert.rejects(
-    db.query('update votes set round_id = $1 where round_id = $2', [r2, roundId]),
-    /permission denied/
-  );
-  const rows = await voteCount(db, roundId);
-  assert.equal(rows.length, 1);
-  assert.equal((await voteCount(db, r2)).length, 0);
-}));
-
-test('vote for rejected game fails', () => withSetup(async ({ db, roundId }) => {
-  await asOwner(db);
-  await db.query('insert into round_rejections (round_id, igdb_id) values ($1, 100)', [roundId]);
-  await asUser(db, U1);
-  await assert.rejects(
-    db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]),
-    /row-level security/
-  );
-}));
-
-test('vote for unknown game fails', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await assert.rejects(
-    db.query('insert into votes (round_id, igdb_id) values ($1, 999)', [roundId]),
-    /foreign key constraint/
   );
 }));
 
@@ -216,70 +107,6 @@ test('schema.sql is re-runnable', () => withSetup(async ({ db }) => {
   await db.exec(readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8'));
   const { rows } = await db.query('select count(*)::int as n from profiles');
   assert.equal(rows[0].n, 2);
-}));
-
-test('client cannot set created_at or user_id on insert', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await assert.rejects(
-    db.query("insert into votes (round_id, igdb_id, created_at) values ($1, 100, '2000-01-01')", [roundId]),
-    /permission denied/
-  );
-  await assert.rejects(
-    db.query('insert into votes (round_id, user_id, igdb_id) values ($1, $2, 100)', [roundId, U1]),
-    /permission denied/
-  );
-  assert.equal((await voteCount(db, roundId)).length, 0);
-}));
-
-test('changing pick resets created_at, so first backer reflects current votes', () => withSetup(async ({ db, roundId }) => {
-  // U1 votes A early, U2 votes B, then U1 moves to B: U2 is the earliest current backer of B.
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
-  await asOwner(db);
-  await db.query("update votes set created_at = now() - interval '1 hour' where user_id = $1", [U1]);
-  await asUser(db, U2);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 200)', [roundId]);
-  // pin U2's vote a minute back: on a coarse clock (Windows) U2's insert and U1's
-  // move below could otherwise get the same timestamp and tie
-  await asOwner(db);
-  await db.query("update votes set created_at = now() - interval '1 minute' where user_id = $1", [U2]);
-  await asUser(db, U1);
-  const before = (await db.query('select created_at from votes where user_id = $1', [U1])).rows[0].created_at;
-  await db.query('update votes set igdb_id = 200 where round_id = $1 and user_id = $2', [roundId, U1]);
-  const after = (await db.query('select created_at from votes where user_id = $1', [U1])).rows[0].created_at;
-  assert.ok(after > before, 'created_at moved forward');
-  const { rows } = await db.query('select igdb_id, vote_count, first_name from round_tally where round_id = $1', [roundId]);
-  assert.equal(rows.length, 1);
-  assert.equal(Number(rows[0].igdb_id), 200);
-  assert.equal(Number(rows[0].vote_count), 2);
-  assert.equal(rows[0].first_name, 'Viewer2');
-}));
-
-test('updating a vote to the same game keeps created_at', () => withSetup(async ({ db, roundId }) => {
-  await asUser(db, U1);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]);
-  const before = (await db.query('select created_at from votes where user_id = $1', [U1])).rows[0].created_at;
-  await db.query('update votes set igdb_id = 100 where round_id = $1', [roundId]);
-  const after = (await db.query('select created_at from votes where user_id = $1', [U1])).rows[0].created_at;
-  assert.equal(after.getTime(), before.getTime());
-}));
-
-test('user without a twitch identity (no profile) cannot vote', () => withSetup(async ({ db, roundId }) => {
-  const U3 = '33333333-3333-3333-3333-333333333333';
-  await asOwner(db);
-  await db.query("insert into auth.users (id, email, aud, role) values ($1, 'mail@example.test', 'authenticated', 'authenticated')", [U3]);
-  await db.query("insert into auth.identities (user_id, provider, provider_id, identity_data) values ($1, 'email', 'e3', '{}')", [U3]);
-  await asUser(db, U3);
-  await assert.rejects(
-    db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [roundId]),
-    /row-level security/
-  );
-  // and cannot update a vote that somehow exists
-  await asOwner(db);
-  await db.query('insert into votes (round_id, user_id, igdb_id) values ($1, $2, 100)', [roundId, U3]);
-  await asUser(db, U3);
-  const upd = await db.query('update votes set igdb_id = 200 where round_id = $1', [roundId]);
-  assert.equal(upd.affectedRows, 0);
 }));
 
 test('service_role (edge function) can upsert games', async () => {

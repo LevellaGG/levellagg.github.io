@@ -14,7 +14,11 @@
         <div class="tally-info">
           <b class="tally-name">{{ c.t.name }}</b>
           <span class="voting-meta">{{ c.meta }}</span>
-          <span class="tally-votes">{{ 'voting.votes' | translate: { count: c.votes } }}</span>
+          @if (c.points) {
+            <span class="tally-votes"><b>{{ 'voting.points' | translate: { count: c.points } }}</b> · {{ 'voting.backers' | translate: { count: c.votes } }}</span>
+          } @else {
+            <span class="tally-votes">{{ 'voting.votes' | translate: { count: c.votes } }}</span>
+          }
           <span class="tally-badges">@if (c.out) {
             <span class="voting-badge warn">{{ 'voting.tally.out' | translate }}</span>
           }@if (c.win) {
@@ -24,8 +28,9 @@
           }@if (c.inArchive) {
             <span class="voting-badge warn">{{ 'voting.search.inArchive' | translate }}</span>
           }</span>
-          @if (view().voter && !c.mine) {
-            <button class="voting-btn small" [disabled]="store.locked()" (click)="store.pick(c.id)">{{ 'voting.tally.support' | translate }}</button>
+          @if (view().voter && view().free) {
+            <button class="voting-btn small" [class.primary]="!c.chosen" [disabled]="store.locked() || c.chosen"
+              (click)="store.choose(c.t)">{{ (c.chosen ? 'voting.action.chosen' : 'voting.action.support') | translate }}</button>
           }
         </div>
         @if (view().canReject) {

@@ -32,6 +32,7 @@ export class WinnerModal {
   protected readonly ini = computed(() => initials(this.game().name));
   protected readonly meta = computed(() => gameMeta(this.game()));
   protected readonly votes = computed(() => Number(this.game().vote_count) || 0);
+  protected readonly points = computed(() => Number(this.game().points) || 0);
 
   // Nothing closes while the result is being saved
   protected onBackdrop(e: Event): void {

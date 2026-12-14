@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roundState, archiveMatch, sortTally, thumbUrl, searchAction, adminAction } from '../src/app/voting/round/round-rules.ts';
+import { roundState, archiveMatch, sortTally, thumbUrl, adminAction, usesPoints } from '../src/app/voting/round/round-rules.ts';
 import { supabaseConfig } from '../src/app/supabase/env.ts';
 import { environment as prod } from '../src/environments/environment.ts';
 import { environment as dev } from '../src/environments/environment.development.ts';
-import { archiveErrorKey, errorKey, requireRows } from '../src/app/supabase/errors.ts';
+import { archiveErrorKey, errorKey, pointsErrorKey } from '../src/app/supabase/errors.ts';
 
 const sess = { user: { id: 'u' } };
 
@@ -54,6 +54,16 @@ test('errorKey mapping', () => {
   assert.equal(errorKey(null), 'errors.generic');
 });
 
+test('pointsErrorKey: the points-connect codes', () => {
+  assert.equal(pointsErrorKey('twitch_app_mismatch'), 'points.errors.twitchAppMismatch');
+  assert.equal(pointsErrorKey('reward_title_taken'), 'points.errors.rewardTitleTaken');
+  assert.equal(pointsErrorKey('eventsub_secret_missing'), 'points.errors.eventsubSecretMissing');
+  assert.equal(pointsErrorKey('not_admin'), 'errors.notAdmin');
+  assert.equal(pointsErrorKey('unauthorized'), 'errors.unauthorized');
+  assert.equal(pointsErrorKey('twitch_failed'), 'errors.generic');
+  assert.equal(pointsErrorKey(undefined), 'errors.generic');
+});
+
 test('archiveErrorKey: a refused call means admins only', () => {
   assert.equal(archiveErrorKey({ code: '42501', message: 'permission denied for function archive_set_status' }), 'errors.notAdmin');
   assert.equal(archiveErrorKey({ message: 'not_admin' }), 'errors.notAdmin');
@@ -61,10 +71,14 @@ test('archiveErrorKey: a refused call means admins only', () => {
   assert.equal(archiveErrorKey({ message: 'boom' }), 'errors.generic');
 });
 
-test('requireRows: empty result means round closed', () => {
-  assert.throws(() => requireRows([]), (e) => errorKey(e) === 'errors.roundNotOpen');
-  assert.throws(() => requireRows(null), (e) => e.message === 'round_not_open');
-  assert.deepEqual(requireRows([{ igdb_id: 1 }]), [{ igdb_id: 1 }]);
+test('errorKey: stake codes', () => {
+  assert.equal(errorKey({ message: 'stake_too_small' }), 'errors.stakeTooSmall');
+  assert.equal(errorKey({ message: 'not_enough_credits' }), 'errors.notEnoughCredits');
+  assert.equal(errorKey({ message: 'stake_other_game' }), 'errors.stakeOtherGame');
+  assert.equal(errorKey({ message: 'game_rejected' }), 'errors.gameRejected');
+  assert.equal(errorKey({ message: 'game_not_found' }), 'errors.gameNotFound');
+  assert.equal(errorKey({ message: 'bad_amount' }), 'errors.badAmount');
+  assert.equal(errorKey({ message: 'archive_game_not_found' }), 'errors.archiveGameNotFound');
 });
 
 test('sortTally: vote_count desc, then first_at asc, no mutation', () => {
@@ -80,20 +94,27 @@ test('sortTally: vote_count desc, then first_at asc, no mutation', () => {
   assert.deepEqual(sortTally(null), []);
 });
 
+test('usesPoints: a round with stakes is weighed by points', () => {
+  assert.equal(usesPoints([{ points: 0, vote_count: 3 }, { points: '3000', vote_count: 1 }]), true);
+  assert.equal(usesPoints([{ points: 0, vote_count: 3 }, { vote_count: 1 }]), false);
+  assert.equal(usesPoints([]), false);
+  assert.equal(usesPoints(null), false);
+});
+
+test('sortTally: with stakes, more points rank higher (not more backers)', () => {
+  const rows = [
+    { igdb_id: 1, vote_count: 3, points: 9000, first_at: '2026-01-01T00:00:00Z' },
+    { igdb_id: 2, vote_count: 1, points: '12000', first_at: '2026-01-03T00:00:00Z' },
+    { igdb_id: 3, vote_count: 1, points: 9000, first_at: '2025-12-31T00:00:00Z' },
+  ];
+  assert.deepEqual(sortTally(rows).map(r => r.igdb_id), [2, 3, 1]);
+});
+
 test('thumbUrl: t_cover_big -> t_cover_small, other urls untouched', () => {
   assert.equal(thumbUrl('https://images.igdb.com/igdb/image/upload/t_cover_big/abc.jpg'),
     'https://images.igdb.com/igdb/image/upload/t_cover_small/abc.jpg');
   assert.equal(thumbUrl('https://x/y.jpg'), 'https://x/y.jpg');
   assert.equal(thumbUrl(null), '');
-});
-
-test('searchAction: rejected > mine > support > pick', () => {
-  const ctx = { tallyIds: [10, 11], rejectedIds: [12], myVote: 11 };
-  assert.deepEqual(searchAction(12, ctx), { kind: 'rejected', labelKey: 'voting.action.rejected', disabled: true });
-  assert.deepEqual(searchAction(11, ctx), { kind: 'mine', labelKey: 'voting.action.mine', disabled: true });
-  assert.deepEqual(searchAction(10, ctx), { kind: 'support', labelKey: 'voting.action.support', disabled: false });
-  assert.deepEqual(searchAction(99, ctx), { kind: 'pick', labelKey: 'voting.action.pick', disabled: false });
-  assert.equal(searchAction(5, {}).kind, 'pick');
 });
 
 test('adminAction by round status', () => {

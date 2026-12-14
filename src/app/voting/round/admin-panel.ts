@@ -1,5 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PointsConnect } from '../points/points-connect.ts';
+import { MinStake } from '../points/min-stake.ts';
 import { adminAction } from './round-rules.ts';
 import { Round } from './round.ts';
 import { VotingStore } from '../voting-store.ts';
@@ -8,7 +10,7 @@ import { VotingStore } from '../voting-store.ts';
 @Component({
   selector: 'app-admin-panel',
   host: { class: 'voting-admin' },
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, PointsConnect, MinStake],
   templateUrl: './admin-panel.html',
 })
 export class AdminPanel {

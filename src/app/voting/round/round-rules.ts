@@ -5,7 +5,6 @@ import type { Round, TallyRow } from './round.ts';
 
 export type RoundState = 'none' | 'open-guest' | 'open-voter' | 'closed' | 'done';
 export type AdminAction = 'open' | 'close' | 'reopen' | 'reopen-or-open';
-export type SearchActionKind = 'rejected' | 'mine' | 'support' | 'pick';
 
 export function roundState(round: Pick<Round, 'status'> | null, session: unknown, myVote?: number | null): RoundState {
   if (!round) return 'none';
@@ -23,31 +22,23 @@ export function archiveMatch(name: string, archiveGames: Pick<Game, 'title' | 'a
     String(g.altTitles || '').split(',').some(a => normalizeTitle(a) === n));
 }
 
-// Round game list: more votes rank higher, ties go to whichever was proposed first
-export function sortTally<T extends Pick<TallyRow, 'vote_count' | 'first_at'>>(rows: T[] | null): T[] {
+// A round with stakes is weighed by points; rounds from before the stakes by votes
+export function usesPoints(rows: { points?: number | string }[] | null): boolean {
+  return (rows || []).some(r => Number(r.points) > 0);
+}
+
+// Round game list: more points (or votes, before the stakes) rank higher, ties go to whichever was proposed first
+export function sortTally<T extends Pick<TallyRow, 'vote_count' | 'first_at'> & { points?: number | string }>(rows: T[] | null): T[] {
+  const byPoints = usesPoints(rows);
+  const score = (r: T) => Number(byPoints ? r.points : r.vote_count) || 0;
   return (rows || []).slice().sort((a, b) =>
-    (Number(b.vote_count) - Number(a.vote_count)) ||
+    (score(b) - score(a)) ||
     (new Date(a.first_at).getTime() - new Date(b.first_at).getTime()));
 }
 
 // Small IGDB cover for search rows
 export function thumbUrl(url: string | null | undefined): string {
   return String(url || '').replace('/t_cover_big/', '/t_cover_small/');
-}
-
-export interface SearchActionCtx {
-  tallyIds?: number[];
-  rejectedIds?: number[];
-  myVote?: number | null;
-}
-
-// Button for a search result; `labelKey` is the translation key of its text
-export function searchAction(igdbId: number, ctx?: SearchActionCtx): { kind: SearchActionKind; labelKey: string; disabled: boolean } {
-  const c = ctx || {};
-  if ((c.rejectedIds || []).includes(igdbId)) return { kind: 'rejected', labelKey: 'voting.action.rejected', disabled: true };
-  if (c.myVote === igdbId) return { kind: 'mine', labelKey: 'voting.action.mine', disabled: true };
-  if ((c.tallyIds || []).includes(igdbId)) return { kind: 'support', labelKey: 'voting.action.support', disabled: false };
-  return { kind: 'pick', labelKey: 'voting.action.pick', disabled: false };
 }
 
 // What the admin can do with the current round.

@@ -10,7 +10,14 @@
   <div class="modal-body">
     <h3>{{ 'voting.winner.title' | translate }}</h3>
     <h2>{{ game().name }}</h2>
-    <p class="alt">{{ meta() }}{{ meta() ? ' · ' : '' }}{{ 'voting.votes' | translate: { count: votes() } }}</p>
+    <p class="alt">
+      {{ meta() }}{{ meta() ? ' · ' : '' }}
+      @if (points()) {
+        {{ 'voting.points' | translate: { count: points() } }} · {{ 'voting.backers' | translate: { count: votes() } }}
+      } @else {
+        {{ 'voting.votes' | translate: { count: votes() } }}
+      }
+    </p>
     <p class="voting-error" [hidden]="!error()">{{ error() ? (error() | translate) : '' }}</p>
     <div class="voting-actions">
       <button class="voting-btn primary" [disabled]="store.winnerSaving()" (click)="save()">{{ 'voting.winner.save' | translate }}</button>

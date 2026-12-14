@@ -518,15 +518,60 @@ footer a { color: var(--muted); }
   border: 1px dashed var(--line-2); background: var(--panel); padding: 12px 14px;
 }
 .voting-admin-label { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+/* channel points setup: its own row at the bottom of the admin panel */
+.points-connect {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%;
+  border-top: 1px dashed var(--line); padding-top: 10px; font-size: 13px;
+}
+.points-connect .voting-btn.small { margin-top: 0; }
+.points-connect-title { color: var(--muted); }
+.points-connect-state { font-weight: 700; color: var(--dim); }
+.points-connect-state.on { color: var(--neon); }
+.points-connect-note { color: var(--muted); }
+.points-connect-note.error { color: var(--red); font-weight: 700; }
+.min-stake { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%; font-size: 13px; }
+.min-stake .voting-btn.small { margin-top: 0; }
+.min-stake-field { display: flex; align-items: center; gap: 8px; }
+.min-stake-field input {
+  width: 96px; padding: 5px 8px; background: transparent; color: #fff;
+  border: 1px solid var(--line-2); font: inherit;
+}
 .voting-cta { display: flex; }
 
-.voting-mine {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-  border: 1px solid var(--neon); box-shadow: var(--box-glow); background: var(--neon-soft); padding: 10px 14px;
+/* the viewer's credits and the stake card */
+.stake-box { display: flex; flex-direction: column; gap: 10px; }
+.stake-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.stake-balance { font-weight: 700; color: #fff; font-size: 15px; }
+.stake-hint, .stake-pick { margin: 0; color: var(--muted); font-size: 12.5px; }
+.stake-pick { border: 1px dashed var(--line-2); padding: 10px 14px; }
+.stake-card {
+  display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start;
+  border: 1px solid var(--neon); box-shadow: var(--box-glow); background: var(--neon-soft); padding: 12px 14px;
 }
-.voting-mine-label { color: var(--muted); font-size: 12.5px; text-transform: uppercase; }
-.voting-mine b { color: #fff; }
-.voting-mine-actions { display: flex; gap: 8px; margin-left: auto; }
+.stake-cover { width: 84px; aspect-ratio: 3 / 4; overflow: hidden; background: var(--panel-2); }
+.stake-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stake-cover.ph { display: grid; place-items: center; font-family: var(--pixel); }
+.stake-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.stake-label { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.stake-game { color: #fff; font-size: 17px; line-height: 1.2; }
+.stake-current { color: var(--text); font-size: 13px; }
+.stake-amounts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stake-amounts .voting-btn.small { margin-top: 0; }
+.stake-amount { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.stake-amount input {
+  width: 100px; background: var(--bg-2); border: 1px solid var(--line-2); color: var(--text);
+  font: inherit; font-size: 14px; padding: 4px 8px; text-transform: none;
+}
+.stake-amount input:focus { outline: none; border-color: var(--neon); }
+.stake-problem { margin: 0; color: var(--red); font-size: 13px; font-weight: 700; }
+.stake-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.stake-go { font-size: 14px; }
+@media (max-width: 560px) {
+  .stake-card { grid-template-columns: 56px 1fr; }
+  .stake-cover { width: 56px; }
+}
+.sr-row.other { opacity: .75; }
+
 
 .voting-search { display: flex; flex-direction: column; gap: 10px; }
 .voting-search-box { display: block; width: 100%; margin-left: 0; flex: none; order: 0; }
@@ -638,6 +683,5 @@ footer a { color: var(--muted); }
   .voting-title { font-size: 24px; }
   .sr-row { grid-template-columns: 40px 1fr; }
   .sr-row .voting-btn { grid-column: 1 / -1; }
-  .voting-mine-actions { margin-left: 0; }
   .tally { grid-template-columns: 1fr; }
 }

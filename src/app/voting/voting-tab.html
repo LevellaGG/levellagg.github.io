@@ -8,7 +8,7 @@
         <span class="voting-chip st-{{ r.status }}">{{ ROUND_CHIP[r.status] ? (ROUND_CHIP[r.status] | translate) : '' }}</span>
       }
     </div>
-    <p class="voting-error" [hidden]="!store.error()">{{ store.error() ? (store.error() | translate) : '' }}</p>
+    <p class="voting-error" [hidden]="!store.error()">{{ store.error() ? (store.error() | translate: { min: store.minStake() }) : '' }}</p>
     @if (d.admin) {
       <app-admin-panel [round]="d.round" [gameCount]="d.tally.length" />
     }
@@ -19,9 +19,7 @@
       <div class="voting-cta"><button class="voting-btn primary" [disabled]="store.locked()" (click)="store.signIn()">{{ 'voting.signInCta' | translate }}</button></div>
     }
     @if (d.st === 'open-voter') {
-      @if (d.myVote != null) {
-        <app-my-pick [data]="d" (edit)="focusSearch()" />
-      }
+      <app-stake-box [data]="d" />
       <app-game-search [data]="d" />
     }
     @if (stage()) {

@@ -1,0 +1,13 @@
+<label class="min-stake-field">
+  <span class="points-connect-title">{{ 'points.admin.minStake' | translate }}:</span>
+  <input type="text" inputmode="numeric" autocomplete="off" [value]="text()"
+    (input)="text.set($any($event.target).value)" (keydown.enter)="save()">
+</label>
+<button class="voting-btn small" [class.primary]="changed()" [disabled]="store.locked() || !changed()" (click)="save()">
+  {{ 'points.admin.save' | translate }}
+</button>
+@if (!valid()) {
+  <span class="points-connect-note error">{{ 'points.admin.minStakeBad' | translate }}</span>
+} @else {
+  <span class="points-connect-note">{{ 'points.admin.minStakeNote' | translate }}</span>
+}

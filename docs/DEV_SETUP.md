@@ -1,4 +1,4 @@
-# Dev and production setup (Twitch login, suggestion rounds, wheel, games archive)
+# Dev and production setup (Twitch login, suggestion rounds, channel points wheel, games archive)
 
 The Supabase project (URL + publishable key) comes from the Angular environment files: `src/environments/environment.ts` (prod) and `src/environments/environment.development.ts` (dev/test).
 
@@ -53,7 +53,7 @@ Dashboard -> **SQL Editor** -> **New query**. Paste the whole file, **Run**:
 1. `supabase/schema.sql` (idempotent, safe to re-run).
 2. `supabase/archive-import.sql` (copies the games of `public/data.json` into `archive_games`; safe to re-run, it
    skips games that are already there). Dev and prod.
-3. `supabase/seed.sql` (sample round and data, **dev only**).
+3. `supabase/seed.sql` (sample rounds with stakes, fake viewers with credits, **dev only**).
 
 > **WARNING: `supabase/seed.sql` and `supabase/reset.sql` are for the DEV project ONLY.**
 > `reset.sql` is destructive and deletes round data. **Never run either of them in production** (`ybsuxeviicgghipazycu`). Check the project name in the dashboard header before pressing Run.
@@ -135,6 +135,8 @@ Same steps as 3, 5 and 6, on project `ybsuxeviicgghipazycu`, **without seed or r
 - [ ] Authentication -> URL Configuration: Site URL `https://levellagg.github.io/`; Redirect URLs include `https://levellagg.github.io/**`.
 - [ ] SQL Editor: `supabase/schema.sql`, then `supabase/archive-import.sql` (no seed, no reset).
 - [ ] Edge Function secrets set and `igdb-search` deployed with **JWT verification OFF** (`--no-verify-jwt` or "Enforce JWT verification" unticked); the function checks the user token itself.
+- [ ] Channel points (section 11): `TWITCH_EVENTSUB_SECRET` set, `twitch-eventsub` and `points-connect` deployed with
+      **JWT verification OFF**, then «Подключить» on the live site.
 - [ ] Log in once on the live site, then make yourself admin (step 6 SQL).
 - [ ] Prod key in `src/environments/environment.ts` is the publishable key, not the secret key.
 - [ ] Open the first real round as admin.
@@ -157,23 +159,98 @@ functions in `schema.sql` (status, recordings, playthrough details, adding and d
 - **Try the export locally:** `node scripts/export-archive.mjs --dev` writes the dev games into `public/data.json`;
   undo with `git checkout public/data.json`.
 
+## 11. Channel points wheel
+
+Viewers stake **credits** on games; the wheel weighs each game by the credits on it. Credits come from four channel
+point rewards («Кредиты для колеса +1000 / +3000 / +5000 / +10000»): a redemption adds its cost as credits to the
+viewer's Twitch account. Twitch never lets an app take channel points, so this is the only way in. Design:
+`docs/superpowers/specs/2026-12-14-channel-points-wheel-design.md`.
+
+- **Rules** (`place_stake` in `schema.sql`): one game per viewer per round; the first stake is at least the minimum stake, then
+  any amount can be added; no withdrawing or moving. Rejecting a game gives its stakes back; when the round ends
+  (the result is recorded) all its stakes burn. Unstaked credits stay for later rounds.
+- **Minimum stake:** 3000 by default; the admin changes it in the admin panel («Минимальная ставка», `set_min_stake`).
+  It counts for first stakes from then on; stakes already placed stay and can still be raised by any amount.
+- **Data:** `point_rewards` (the four rewards) and `point_credits` (one row per redemption) are reachable by the
+  service role only; `point_settings` (the minimum stake) can be read by anyone. Rounds from before the stakes keep their votes and are still weighed by votes.
+
+**Secret.** Edge Functions -> Secrets -> add `TWITCH_EVENTSUB_SECRET`: a random string of 10–100 characters, a
+different one per project, e.g. from PowerShell:
+
+```powershell
+$b = New-Object byte[] 24; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ($b | % { $_.ToString('x2') }) -join ''
+```
+
+**Functions.** Deploy both like `igdb-search` (section 5), each with its own `index.ts` and `lib.ts`, with **JWT
+verification OFF**:
+
+- `twitch-eventsub`: Twitch calls it for every redemption. It checks Twitch's signature (made with the secret), drops
+  messages older than 10 minutes and writes one `point_credits` row per redemption of our rewards. A check:
+  `curl -X POST https://<ref>.supabase.co/functions/v1/twitch-eventsub -d '{}'` answers **403**.
+- `points-connect`: called by the admin's «Подключить» / «Отключить». It needs `TWITCH_CLIENT_ID` and
+  `TWITCH_CLIENT_SECRET` of the **same Twitch app as the Twitch login** (rewards belong to the app that made them).
+  An anonymous call answers **401 `{"error":"unauthorized"}`**.
+
+**Connect.** As admin, «Выбор игры» -> admin panel -> «Баллы канала» -> **«Подключить»**. The site signs in with Twitch
+again, asking for `channel:read:redemptions channel:manage:redemptions` (Authorize), then the function makes the four
+rewards (or reuses the ones it made before, also from the other project), stores them, subscribes the webhook and
+switches the rewards on. The Twitch token is used once and not stored. «Отключить» hides the rewards from the channel
+and removes this project's subscription; viewers keep their credits.
+
+**Dev testing.** Connecting the dev project to the real channel puts the rewards on the channel for everyone, so do it
+off stream and «Отключить» afterwards. Without the channel, send fake redemptions to the dev function (the script
+refuses the live project):
+
+```powershell
+$env:TWITCH_EVENTSUB_SECRET = '<the dev secret>'
+node scripts/fake-redemption.mjs --verify
+node scripts/fake-redemption.mjs --reward <reward id> --user <twitch user id> --login <twitch login>
+```
+
+The reward id must be in `point_rewards` of the dev project (`select * from public.point_rewards;`, or insert a test
+one); the Twitch user id of a site user is `select provider_id from auth.identities where provider = 'twitch';`.
+
+**Going live** (between rounds: from the moment `schema.sql` runs in prod, the old free voting stops working):
+
+1. Prod Edge Functions -> Secrets: `TWITCH_EVENTSUB_SECRET` (a new one, not the dev one).
+2. Deploy `twitch-eventsub` and `points-connect` to prod, JWT verification off; check the 403 / 401 answers above.
+3. Prod SQL Editor: `supabase/schema.sql`.
+4. Merge the pull request; wait for the deploy.
+5. On the live site as admin: «Подключить», then redeem «+1000» on the channel and check that 1000 credits show up in
+   «Выбор игры».
+
+**Troubleshooting.**
+
+- **Credits do not arrive:** Edge Functions -> `twitch-eventsub` -> Logs. 403s mean the secret differs from the one
+  the subscription was made with: «Отключить», then «Подключить» again. No calls at all: «Подключить» again (a failed
+  subscription is replaced).
+- **«разные приложения Twitch»:** `TWITCH_CLIENT_ID` of the functions is not the Twitch app of the login.
+- **«уже есть награда с таким названием»:** a reward named «Кредиты для колеса +…» was made by hand on the channel;
+  delete or rename it in the Twitch dashboard, then «Подключить».
+- **«Баллы канала: подключены» in dev while nothing is on the channel:** test rewards inserted by hand count too;
+  `delete from public.point_rewards where reward_id like 'dev-%';`
+
 ## End-to-end checklist (on localhost)
 
 Signed out:
 - [ ] List of the seeded round is visible, sign-in prompt shown, no admin controls.
 
-Viewer (non-admin second Twitch account, or temporarily remove yourself from `admins`):
-- [ ] Search "hollow" returns covers.
-- [ ] Picking a game makes it appear in the tally.
-- [ ] Changing the pick works.
-- [ ] Withdrawing the pick works.
+Viewer (non-admin second Twitch account, or temporarily remove yourself from `admins`; credits from
+`scripts/fake-redemption.mjs`):
+- [ ] The balance shows the credits.
+- [ ] Search "hollow" returns covers; «Выбрать» opens the stake card.
+- [ ] 1000 as a first stake shows «от 3 000» and the button is off; 3000 stakes, the game appears with its points.
+- [ ] «Добавить» raises the stake; other games show «Ставка на другой игре».
+- [ ] «Поддержать» on another viewer's game adds to its points.
 - [ ] "Atomic Heart" shows "уже в архиве".
 
 Admin:
-- [ ] Rejecting a game makes its votes disappear.
+- [ ] Rejecting a game removes it and gives its stakes back.
+- [ ] «Баллы канала»: «Подключить» / «Отключить» change the rewards on the channel (off stream).
+- [ ] «Минимальная ставка» 1000 -> «Сохранить»: the viewer's hint says «от 1 000», a quick «1 000» appears.
 - [ ] Closing the round removes search for viewers.
-- [ ] Spin lands on a slice matching the result modal.
-- [ ] "Записать результат" marks the round done and history shows it.
+- [ ] Slices follow the points; spin lands on a slice matching the result modal, which shows the points.
+- [ ] "Записать результат" marks the round done and history shows it; the stakes are spent.
 - [ ] Opening a new round makes the previously rejected game pickable again.
 
 Look and feel:

@@ -1,8 +1,8 @@
 -- DEV ONLY, DESTRUCTIVE: wipes ALL rounds, votes and rejections (including real ones). NEVER run in the production project.
 -- Keep the reset block in sync with reset.sql / seed.sql.
 
--- Dev seed: 8 fake Twitch viewers, one finished round and one open round with
--- uneven votes. Games: real IGDB games already cached by searches (with covers)
+-- Dev seed: 8 fake Twitch viewers with 20000 credits each, one finished round and
+-- one open round with uneven votes and stakes. Games: real IGDB games already cached by searches (with covers)
 -- are used first; fake cover-less games fill any remaining slots.
 -- Tip: search a few games on the site first, then run this to get real covers.
 -- Re-runnable (resets first). Run as owner in the Supabase SQL Editor (RLS does not apply).
@@ -11,6 +11,7 @@
 delete from public.round_rejections;
 delete from public.votes;
 delete from public.rounds;
+delete from public.point_credits where redemption_id like 'seed-%';
 delete from auth.users where email like '%@example.test';
 delete from public.games where igdb_id >= 9000000;
 
@@ -27,6 +28,11 @@ select ('00000000-0000-0000-0000-00000000000' || n)::uuid,
        'twitch', 'fake-' || n,
        jsonb_build_object('nickname', 'FakeViewer' || n, 'avatar_url', null)
   from generate_series(1, 8) n;
+
+-- ---- credits: two 10000-point redemptions per fake viewer ----
+insert into public.point_credits (redemption_id, twitch_user_id, twitch_login, credits, redeemed_at)
+select 'seed-' || n || '-' || k, 'fake-' || n, 'fakeviewer' || n, 10000, now() - interval '8 days'
+  from generate_series(1, 8) n, generate_series(1, 2) k;
 
 -- ---- fallback fake games (cover_url null: the UI shows its neon placeholder) ----
 insert into public.games (igdb_id, name, cover_url, release_year, platforms) values
@@ -57,12 +63,12 @@ r as (
           (select igdb_id from slots where slot = 1), now() - interval '6 days')
   returning id
 )
-insert into public.votes (round_id, user_id, igdb_id)
-select r.id, ('00000000-0000-0000-0000-00000000000' || v.u)::uuid, s.igdb_id
-  from r, (values (1, 1), (2, 1), (3, 2)) as v(u, slot)
+insert into public.votes (round_id, user_id, igdb_id, amount)
+select r.id, ('00000000-0000-0000-0000-00000000000' || v.u)::uuid, s.igdb_id, v.amount
+  from r, (values (1, 1, 5000), (2, 1, 3000), (3, 2, 3000)) as v(u, slot, amount)
   join slots s on s.slot = v.slot;
 
--- ---- open round: counts 3/2/1/1/1 over slots 1..5 ----
+-- ---- open round: counts 3/2/1/1/1 over slots 1..5, points 18000/11000/12000/3000/4000 ----
 with slots as (
   select row_number() over (order by pri, fetched_at desc nulls last, igdb_id) as slot, igdb_id
     from (select igdb_id, 0 as pri, fetched_at from public.games
@@ -74,11 +80,11 @@ r as (
   insert into public.rounds (title, status) values ('Тестовый раунд', 'open')
   returning id
 )
-insert into public.votes (round_id, user_id, igdb_id)
-select r.id, ('00000000-0000-0000-0000-00000000000' || v.u)::uuid, s.igdb_id
+insert into public.votes (round_id, user_id, igdb_id, amount)
+select r.id, ('00000000-0000-0000-0000-00000000000' || v.u)::uuid, s.igdb_id, v.amount
   from r, (values
-    (1, 1), (2, 1), (3, 1),
-    (4, 2), (5, 2),
-    (6, 3), (7, 4), (8, 5)
-  ) as v(u, slot)
+    (1, 1, 10000), (2, 1, 3000), (3, 1, 5000),
+    (4, 2, 8000), (5, 2, 3000),
+    (6, 3, 12000), (7, 4, 3000), (8, 5, 4000)
+  ) as v(u, slot, amount)
   join slots s on s.slot = v.slot;

@@ -35,9 +35,16 @@ async function openRound(db, title = 'R') {
   return Number(rows[0].id);
 }
 
+let redemption = 0;
+// A 3000-credit stake: gives the viewer the credits first (as a redemption would).
 async function vote(db, uuid, roundId, igdbId) {
+  await asOwner(db);
+  await db.query(
+    `insert into point_credits (redemption_id, twitch_user_id, credits, redeemed_at)
+     select $1, provider_id, 3000, now() from auth.identities where user_id = $2 and provider = 'twitch'`,
+    [`red-${++redemption}`, uuid]);
   await asUser(db, uuid);
-  await db.query('insert into votes (round_id, igdb_id) values ($1, $2)', [roundId, igdbId]);
+  await db.query('select place_stake($1, $2, 3000)', [roundId, igdbId]);
 }
 
 async function round(db, roundId) {
@@ -117,11 +124,7 @@ test('reject_game removes votes and frees the voter', () => withSetup(async ({ d
 test('rejected game cannot be voted in same round', () => withSetup(async ({ db }) => {
   const r = await openRound(db);
   await db.query('select reject_game($1, 100)', [r]);
-  await asUser(db, U1);
-  await assert.rejects(
-    db.query('insert into votes (round_id, igdb_id) values ($1, 100)', [r]),
-    /row-level security/
-  );
+  await assert.rejects(vote(db, U1, r, 100), (e) => e.message === 'game_rejected');
 }));
 
 test('rejected game allowed in next round', () => withSetup(async ({ db }) => {

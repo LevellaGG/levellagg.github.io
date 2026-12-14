@@ -54,13 +54,14 @@ export class Auth {
       });
   }
 
-  public signIn(): Observable<void> {
+  // scopes: extra Twitch permissions on top of the default ones (the admin's channel points setup)
+  public signIn(scopes?: string): Observable<void> {
     const client = this.client;
     if (!client) return throwError(() => UNAVAILABLE);
     return defer(() => client.auth.signInWithOAuth({
       provider: 'twitch',
       // keeps ?tab=… so the current tab survives the login round-trip
-      options: { redirectTo: location.origin + location.pathname + location.search },
+      options: { redirectTo: location.origin + location.pathname + location.search, scopes },
     })).pipe(
       map(({ error }) => {
         if (error) throw error;

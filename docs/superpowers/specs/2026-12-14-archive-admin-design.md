@@ -67,12 +67,11 @@ The archive must stay visible to everyone at all times, also while the free Supa
 - Before the build, a script exports `archive_games` with the publishable key (no new secret) and writes the games
   into `public/data.json`, keeping `settings`. If the database is unreachable, it keeps the snapshot that is live
   on the site, so a paused project never empties the archive or fails the deploy.
-- **After each admin edit** the site calls a new Edge Function `archive-publish`. It checks the caller is admin and
-  starts the deploy workflow (`workflow_dispatch`) with a fine-grained GitHub token that may only run Actions in this
-  repo (Supabase secret `GITHUB_DISPATCH_TOKEN`). Several edits in a row collapse into one deploy through the
-  workflow's existing `concurrency` group. The snapshot is fresh about 1–2 minutes after an edit.
-- **Daily schedule** (`cron`) on the same workflow as a safety net. It also keeps the free Supabase project from
-  pausing for inactivity.
+- **Daily schedule** (`cron`) on the same workflow, so edits made on the site reach the snapshot within a day. It
+  also keeps the free Supabase project from pausing for inactivity.
+- Dropped: an Edge Function `archive-publish` that would start the deploy after each admin edit. It needs a GitHub
+  token kept in Supabase and renewed, for a snapshot that is only read while the database is down. A day of delay is
+  fine; it can be added later without changing the rest.
 
 ### Tests
 - `tests/db-archive.test.mjs` (PGlite): anon and viewers can read but not write; non-admins get an error from every
@@ -81,9 +80,8 @@ The archive must stay visible to everyone at all times, also while the free Supa
 - Pure helpers (row mapping, snapshot merge) are tested with `node --test`.
 
 ## Rollout
-Prod steps go into `docs/DEV_SETUP.md`: run `schema.sql`, then `archive-import.sql`; deploy `archive-publish`
-(JWT verification off, it checks the caller itself); add the GitHub token secret. The streamer runs them in the
-prod project.
+Prod steps go into `docs/DEV_SETUP.md`: run `schema.sql`, then `archive-import.sql`. The streamer runs them in the
+prod project before the merge.
 
 ## Left to the builder
 Exact layout of the admin controls (styled like the existing filter and admin buttons), the export script's shape,

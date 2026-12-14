@@ -194,7 +194,7 @@ Functions (Deno), GitHub Actions, Node test runner.
 - [ ] Failing tests for `mergeSnapshot`, implement, `npm test` PASS, run the script locally against the dev project
   by hand (then `git checkout public/data.json`), commit: `Export the archive into data.json on every deploy`.
 
-### Task 7: `archive-publish` Edge Function
+### Task 7: `archive-publish` Edge Function (dropped: the daily deploy keeps the snapshot fresh enough)
 
 **Files:**
 - Create: `supabase/functions/archive-publish/index.ts`, `lib.ts`, `tests/archive-publish-lib.test.mjs`
@@ -213,7 +213,6 @@ Functions (Deno), GitHub Actions, Node test runner.
 ### Task 8: Docs and final check
 
 - `docs/DEV_SETUP.md`: new section «Archive admin» — run `schema.sql` then `archive-import.sql` (dev and prod),
-  deploy `archive-publish` with JWT verification off, create the GitHub token and the Supabase secret, what to do if
-  the snapshot looks stale (run the workflow by hand). Add archive items to the end-to-end checklist.
+  what to do if the snapshot looks stale (run the workflow by hand). Add archive items to the end-to-end checklist.
 - Full manual pass: viewer, admin, paused/unreachable DB, RU and EN, mobile width.
 - `npm test` and `npm run build` pass. Commit: `Document the archive admin setup`.

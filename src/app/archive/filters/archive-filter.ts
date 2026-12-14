@@ -2,9 +2,11 @@
 import { hasRec, type ArchiveFilter, type Game } from '../game/game.ts';
 import { normalize } from '../game/game-text.ts';
 
-// Within a year: by month (no month last), then by title
+// Within a year: by month (no month last), then in the order the games were added, then by title
 export const chrono = (a: Game, b: Game): number =>
-  ((a.month || 13) - (b.month || 13)) || a.title.localeCompare(b.title, 'ru');
+  ((a.month || 13) - (b.month || 13)) ||
+  String(a.createdAt || '').localeCompare(String(b.createdAt || '')) ||
+  a.title.localeCompare(b.title, 'ru');
 
 export function filterGames(games: Game[], f: ArchiveFilter, opts: { ignoreYear?: boolean } = {}): Game[] {
   const q = normalize(f.q.trim());

@@ -25,6 +25,11 @@ export class ArchiveEditor {
   public readonly locked = computed(() => this.busyState() || this.offline());
   public readonly error = this.errorState.asReadonly();
 
+  // Emits the new game (null when adding failed)
+  public addGame(title: string, igdbId: number | null, cover: string | null): Observable<Game | null> {
+    return this.run(this.api.addGame(title.trim(), igdbId, cover), game => this.store.add(game));
+  }
+
   public setStatus(id: string, status: GameStatus): Observable<boolean> {
     return this.apply(this.api.setStatus(id, status));
   }
@@ -45,6 +50,12 @@ export class ArchiveEditor {
     return this.apply(this.api.removeLink(id, index));
   }
 
+  public deleteGame(id: string): Observable<boolean> {
+    return this.run(this.api.deleteGame(id).pipe(map(() => id)), gone => this.store.remove(gone)).pipe(
+      map(gone => gone != null),
+    );
+  }
+
   // A form shows its own message for a field that does not parse
   public fail(key: string): void {
     this.errorState.set(key);
@@ -56,16 +67,20 @@ export class ArchiveEditor {
 
   // Emits true once the edit is saved and on screen, false when it failed (the error is kept)
   private apply(edit$: Observable<Game>): Observable<boolean> {
-    if (this.locked()) return of(false);
+    return this.run(edit$, game => this.store.replace(game)).pipe(map(game => game != null));
+  }
+
+  // Runs one RPC at a time and shows its result; emits null when it failed (the error is kept)
+  private run<T>(edit$: Observable<T>, show: (result: T) => void): Observable<T | null> {
+    if (this.locked()) return of(null);
     this.busyState.set(true);
     this.errorState.set('');
     return edit$.pipe(
-      tap(game => this.store.replace(game)),
-      map(() => true),
+      tap(show),
       catchError(e => {
         console.error(e);
         this.errorState.set(archiveErrorKey(e));
-        return of(false);
+        return of(null);
       }),
       finalize(() => this.busyState.set(false)),
     );

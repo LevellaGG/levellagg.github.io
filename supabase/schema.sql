@@ -696,15 +696,35 @@ begin
 end;
 $$;
 
+-- Deletes a game from the archive (a game added by mistake). Cannot be undone.
+create or replace function public.archive_delete_game(p_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  delete from public.archive_games where id = p_id;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+end;
+$$;
+
 revoke all on function public.archive_add_game(text, bigint, text)                    from public, anon, authenticated;
 revoke all on function public.archive_set_status(uuid, text)                          from public, anon, authenticated;
 revoke all on function public.archive_set_details(uuid, text[], numeric, int, int, text) from public, anon, authenticated;
 revoke all on function public.archive_add_link(uuid, text, text)                      from public, anon, authenticated;
 revoke all on function public.archive_remove_link(uuid, int)                          from public, anon, authenticated;
 revoke all on function public.archive_set_link(uuid, int, text, text)                  from public, anon, authenticated;
+revoke all on function public.archive_delete_game(uuid)                                from public, anon, authenticated;
 grant execute on function public.archive_add_game(text, bigint, text)                    to authenticated;
 grant execute on function public.archive_set_status(uuid, text)                          to authenticated;
 grant execute on function public.archive_set_details(uuid, text[], numeric, int, int, text) to authenticated;
 grant execute on function public.archive_add_link(uuid, text, text)                      to authenticated;
 grant execute on function public.archive_remove_link(uuid, int)                          to authenticated;
 grant execute on function public.archive_set_link(uuid, int, text, text)                  to authenticated;
+grant execute on function public.archive_delete_game(uuid)                                to authenticated;

@@ -29,6 +29,14 @@ export class ArchiveApi {
     );
   }
 
+  public addGame(title: string, igdbId: number | null, cover: string | null): Observable<Game> {
+    return this.rpc('archive_add_game', { p_title: title, p_igdb_id: igdbId, p_cover: cover });
+  }
+
+  public deleteGame(id: string): Observable<void> {
+    return this.run(c => query$(() => c.rpc('archive_delete_game', { p_id: id })).pipe(map(() => undefined)));
+  }
+
   public setStatus(id: string, status: GameStatus): Observable<Game> {
     return this.rpc('archive_set_status', { p_id: id, p_status: status });
   }

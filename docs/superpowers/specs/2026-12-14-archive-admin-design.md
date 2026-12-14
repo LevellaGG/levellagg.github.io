@@ -8,7 +8,8 @@ The archive must stay visible to everyone at all times, also while the free Supa
 
 ## Goals
 - **Game modal (admin only):** a status switch (in progress / completed / dropped / planned), «+ add recording»
-  (URL and an optional label; the platform badge is detected from the URL as today), and a delete button per recording.
+  (URL and an optional label; the platform badge is detected from the URL as today), and edit and delete buttons per
+  recording. A «Delete game» button, behind a confirmation, removes a game added by mistake.
 - **Playthrough details (game modal, admin only):** one form with a Save button. Every field is optional and can be
   cleared again:
   - **tags**: add and remove; existing tags are suggested;
@@ -28,7 +29,6 @@ The archive must stay visible to everyone at all times, also while the free Supa
 ## Non-goals / anti-goals
 - No editing of titles, dates or covers in this change (can follow later on the same table).
 - Deaths and reloads are not summed up in the stats tab yet (a later change can add that).
-- No deleting games from the site.
 - The theme (`settings.theme`) stays in `data.json`.
 - Anti-goal: two sources of truth. `data.json` is never written by hand or by the site once the archive lives in the
   database; it only holds a generated copy.
@@ -50,7 +50,7 @@ The archive must stay visible to everyone at all times, also while the free Supa
 - Readable by `anon` and `authenticated`; no direct writes. Admin actions are `security definer` RPCs that check
   `is_admin()` and raise short error codes, like the round RPCs: `archive_add_game`, `archive_set_status`,
   `archive_set_details` (tags, rating, deaths, reloads, review; tags trimmed and de-duplicated, length limits on tags
-  and review), `archive_add_link` (http(s) URLs only), `archive_remove_link`. Each one bumps `updated_at`.
+  and review), `archive_add_link` (http(s) URLs only), `archive_set_link`, `archive_remove_link`, `archive_delete_game`. Each edit bumps `updated_at`.
 - `supabase/archive-import.sql`: one-off, idempotent insert of the games from today's `data.json`
   (`on conflict do nothing`), run once per project. Covers stay as they are (`/uploads/...`).
 

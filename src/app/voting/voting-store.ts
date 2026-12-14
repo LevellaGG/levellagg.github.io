@@ -6,7 +6,8 @@ import {
 } from 'rxjs';
 import { errorKey } from '../supabase/errors.ts';
 import { roundState, RoundState, sortTally } from './round/round-rules.ts';
-import { Round, SearchGame, TallyRow } from './round/round.ts';
+import { Round, TallyRow } from './round/round.ts';
+import { IgdbSearch, SearchGame } from '../shared/igdb-search.ts';
 import { Auth } from '../auth/auth.ts';
 import { Language } from '../shared/language.ts';
 import { RoundsApi } from './round/rounds-api.ts';
@@ -29,6 +30,7 @@ type LoadResult = { ok: true; data: VotingData } | { ok: false; error: string };
 @Service({ autoProvided: false })
 export class VotingStore {
   private readonly rounds = inject(RoundsApi);
+  private readonly igdb = inject(IgdbSearch);
   private readonly auth = inject(Auth);
   private readonly language = inject(Language);
 
@@ -123,7 +125,7 @@ export class VotingStore {
         switchMap(q =>
           q.length < 2
             ? of(null)
-            : this.rounds.search(q).pipe(
+            : this.igdb.search(q).pipe(
                 map(res => ({ res, err: '' })),
                 catchError(e => of({ res: null, err: errorKey(e) })),
                 // any newer input drops this response, even before its debounce fires

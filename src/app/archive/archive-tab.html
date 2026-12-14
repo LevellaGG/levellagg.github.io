@@ -1,3 +1,6 @@
+@if (editor.visible()) {
+  <app-add-game />
+}
 <app-year-bar class="years" id="years" />
 <app-filter-bar class="filters" id="filters" />
 @if (editor.visible() && editor.error(); as e) {

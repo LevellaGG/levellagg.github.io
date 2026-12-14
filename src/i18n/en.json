@@ -106,7 +106,14 @@
         "rating": "Rating: a number from 1 to 10, halves allowed (7.5)",
         "deaths": "Deaths: a whole number from 0",
         "reloads": "Reloads: a whole number from 0"
-      }
+      },
+      "addGame": "+ Add game",
+      "close": "Collapse",
+      "searchPlaceholder": "Game title to search IGDB…",
+      "add": "Add",
+      "addByTitle": "Not listed? Add “{title}” without IGDB",
+      "delete": "Delete game",
+      "deleteConfirm": "Delete “{title}” from the archive? This cannot be undone."
     }
   },
   "stats": {

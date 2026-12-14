@@ -10,3 +10,6 @@
 }
 <app-recordings-editor [game]="game()" />
 <app-details-form [game]="game()" />
+<div class="game-admin-danger">
+  <button type="button" class="voting-btn danger" [disabled]="editor.locked()" (click)="remove()">{{ 'archive.admin.delete' | translate }}</button>
+</div>

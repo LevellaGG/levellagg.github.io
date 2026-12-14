@@ -45,6 +45,16 @@ export class ArchiveStore {
     );
   }
 
+  // Shows a game the database just created
+  public add(game: Game): void {
+    this.state.update(d => ({ ...d, games: [...d.games, game] }));
+  }
+
+  // Takes a deleted game off the screen
+  public remove(id: string): void {
+    this.state.update(d => ({ ...d, games: d.games.filter(g => g.id !== id) }));
+  }
+
   // Puts a game the database just returned in place of its old copy
   public replace(game: Game): void {
     this.state.update(d => ({ ...d, games: d.games.map(g => (g.id === game.id ? game : g)) }));

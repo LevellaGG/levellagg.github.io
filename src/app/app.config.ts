@@ -9,6 +9,7 @@ import { VotingStore } from './voting/voting-store.ts';
 import { Auth } from './auth/auth.ts';
 import { BundledTranslateLoader, Language } from './shared/language.ts';
 import { RoundsApi } from './voting/round/rounds-api.ts';
+import { IgdbSearch } from './shared/igdb-search.ts';
 import { Supabase } from './supabase/supabase.ts';
 import { ViewState } from './layout/view-state.ts';
 
@@ -30,6 +31,7 @@ export const appConfig: ApplicationConfig = {
     ViewState,
     Auth,
     RoundsApi,
+    IgdbSearch,
     ArchiveApi,
     ArchiveStore,
     ArchiveEditor,

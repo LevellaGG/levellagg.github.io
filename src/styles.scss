@@ -348,6 +348,15 @@ textarea.admin-input { resize: vertical; }
 }
 .status-switch select:disabled { opacity: .45; cursor: default; }
 .card-body .status-switch { margin-top: 10px; }
+.add-game {
+  display: flex; flex-direction: column; gap: 10px; margin-top: 24px;
+  border: 1px dashed var(--line-2); background: var(--panel); padding: 12px 14px;
+}
+.game-admin-danger { display: flex; justify-content: flex-end; border-top: 1px dashed var(--line-2); padding-top: 12px; }
+.voting-btn.danger { border-color: var(--red); color: var(--red); }
+.voting-btn.danger:hover:not(:disabled) { background: var(--red); color: #000; box-shadow: 0 0 14px rgba(255, 77, 94, .45); }
+.add-game-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.add-game .add-by-title { margin-top: 2px; }
 @media (max-width: 560px) {
   .admin-form { grid-template-columns: 1fr; }
 }

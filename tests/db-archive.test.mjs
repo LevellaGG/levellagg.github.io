@@ -72,6 +72,7 @@ test('every archive RPC refuses a viewer', () => withSetup(async ({ db }) => {
     ['select archive_add_link($1, $2, null)', [g.id, 'https://twitch.tv/x']],
     ['select archive_remove_link($1, 0)', [g.id]],
     ['select archive_set_link($1, 0, $2, null)', [g.id, 'https://twitch.tv/x']],
+    ['select archive_delete_game($1)', [g.id]],
   ];
   for (const [sql, args] of calls) await assert.rejects(db.query(sql, args), /not_admin/, sql);
 }));
@@ -216,6 +217,16 @@ test('a link is changed in place', () => withSetup(async ({ db }) => {
   await assert.rejects(set(0, 'javascript:alert(1)', null), /archive_bad_url/);
   await assert.rejects(set(0, 'https://x.test', 'x'.repeat(101)), /archive_bad_value/);
   await assert.rejects(db.query('select archive_set_link($1, 0, $2, null)', [MISSING, 'https://x.test']), /archive_game_not_found/);
+}));
+
+test('admin deletes a game', () => withSetup(async ({ db }) => {
+  const g = await addGame(db);
+  const other = await addGame(db, 'Other');
+  await db.query('select archive_delete_game($1)', [g.id]);
+  const ids = (await db.query('select id from archive_games')).rows.map(r => r.id);
+  assert.ok(!ids.includes(g.id));
+  assert.ok(ids.includes(other.id));
+  await assert.rejects(db.query('select archive_delete_game($1)', [g.id]), /archive_game_not_found/);
 }));
 
 test('only http(s) links are accepted', () => withSetup(async ({ db }) => {

@@ -22,7 +22,7 @@
   --accent: var(--neon);
   --radius: 4px;
   --shadow: 0 0 30px rgba(var(--neon-rgb), .15);
-  /* two fonts, both with Cyrillic: Tektur for text and game titles, pixel Tiny5 for headings and numbers */
+  /* two fonts, both with Cyrillic: Tektur for all text, pixel Tiny5 only for the site title and numbers */
   --font: "Tektur", "Segoe UI", sans-serif;
   --pixel: "Tiny5", var(--font);
 }
@@ -246,7 +246,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card:hover .cover::after { opacity: 0; }
 .card:hover .cover::before { opacity: .4; }
 .cover .ph {
-  font-family: var(--pixel); font-size: 38px; font-weight: 700; color: var(--neon);
+  font-size: 36px; font-weight: 700; color: var(--neon);
   text-shadow: 0 0 6px rgba(var(--neon-rgb), .9), 0 0 20px rgba(var(--neon-rgb), .5); position: relative;
 }
 .cover .badges { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; z-index: 1; }
@@ -285,7 +285,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- empty ---------- */
 .empty { text-align: center; color: var(--muted); padding: 80px 0; }
-.empty b { display: block; font-family: var(--pixel); font-size: 24px; color: var(--neon); text-shadow: var(--glow); margin-bottom: 6px; }
+.empty b { display: block; font-size: 22px; font-weight: 700; color: var(--neon); text-shadow: var(--glow); margin-bottom: 6px; }
 
 /* ---------- modal ---------- */
 .modal-bg {
@@ -478,7 +478,7 @@ footer a { color: var(--muted); }
   border: 1px solid var(--line-2); color: var(--muted); font-size: 12px;
 }
 .auth-balance b { font-family: var(--pixel); font-size: 15px; color: var(--neon); text-shadow: var(--glow); }
-.auth-badge { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+.auth-badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
 .auth-btn {
   background: var(--panel); border: 1px solid var(--neon); color: var(--neon); cursor: pointer;
   padding: 7px 12px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
@@ -492,7 +492,7 @@ footer a { color: var(--muted); }
 /* ---------- game choice ---------- */
 .voting { padding-top: 30px; display: flex; flex-direction: column; gap: 18px; }
 .voting-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.voting-title { margin: 0; font-family: var(--pixel); font-size: 32px; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
+.voting-title { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
 .voting-chip { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border: 1px solid currentColor; background: rgba(0, 0, 0, .88); }
 .voting-chip.st-open { color: #000; background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
 .voting-chip.st-closed { color: var(--yellow); }
@@ -522,7 +522,7 @@ footer a { color: var(--muted); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   border: 1px dashed var(--line-2); background: var(--panel); padding: 12px 14px;
 }
-.voting-admin-label { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+.voting-admin-label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
 /* channel points setup: its own row at the bottom of the admin panel */
 .points-connect {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%;
@@ -555,7 +555,7 @@ footer a { color: var(--muted); }
 }
 .stake-cover { width: 84px; aspect-ratio: 3 / 4; overflow: hidden; background: var(--panel-2); }
 .stake-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.stake-cover.ph { display: grid; place-items: center; font-family: var(--pixel); }
+.stake-cover.ph { display: grid; place-items: center; font-weight: 700; }
 .stake-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .stake-label { color: var(--muted); font-size: 12px; text-transform: uppercase; }
 .stake-game { color: #fff; font-size: 17px; line-height: 1.2; }
@@ -590,7 +590,7 @@ footer a { color: var(--muted); }
 .sr-row.rejected { opacity: .6; }
 .sr-cover, .tally-cover {
   aspect-ratio: 3 / 4; background: #000; overflow: hidden; display: grid; place-items: center;
-  font-family: var(--pixel); color: var(--neon); border: 1px solid var(--line);
+  font-weight: 700; color: var(--neon); border: 1px solid var(--line);
 }
 .sr-cover img, .tally-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sr-cover { font-size: 12px; }
@@ -630,7 +630,7 @@ footer a { color: var(--muted); }
 
 .voting-wheel { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .wheel-now {
-  max-width: 520px; text-align: center; font-family: var(--pixel);
+  max-width: 520px; text-align: center; font-weight: 700;
   font-size: clamp(16px, 3.2vw, 24px); line-height: 1.3; color: #fff; text-shadow: var(--glow);
   overflow-wrap: anywhere;
   // always two lines tall (longer names are cut with an ellipsis), so a wrapping name doesn't shift the wheel
@@ -639,7 +639,7 @@ footer a { color: var(--muted); }
 }
 .wheel-box { width: 100%; max-width: 520px; }
 .wheel-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
-.voting-spin { font-size: 13px; padding: 7px 24px; font-family: var(--pixel); }
+.voting-spin { font-size: 13px; padding: 7px 24px; font-weight: 700; }
 /* in the admin bar, pushed to its right end */
 .wheel-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: auto; }
 /* two-button switch: one segmented control with the active mode filled */

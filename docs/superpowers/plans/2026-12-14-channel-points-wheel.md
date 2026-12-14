@@ -103,6 +103,9 @@ Commit: `Credit channel point redemptions through an EventSub webhook`.
 
 Commit: `Let the admin connect channel point rewards from the site`.
 
+Done with a change: «Отключить» was added (rewards off, subscription removed), and rewards are created switched off
+and only switched on after the webhook is subscribed. Tested on the real channel from the dev project, off stream.
+
 ### Task 4: Stakes on the site
 
 **Files:** `src/app/voting/points/*`, `voting-store.ts`, `voting-tab.*`, `round/rounds-api.ts`, `round/round-rules.ts`,
@@ -117,6 +120,9 @@ Commit: `Let the admin connect channel point rewards from the site`.
 
 Commit: `Stake credits on a game instead of voting`.
 
+Done with a change: instead of one amount field and «Поставить» buttons on every game, a game is chosen first and
+staked on in a stake card (quick amounts, own amount, one button naming the sum and the game).
+
 ### Task 5: Wheel and tally by points
 
 **Files:** `wheel/wheel-math.ts`, `wheel/winner-modal.*`, `ballot/tally.*`, `round/round-rules.ts`,
@@ -127,6 +133,11 @@ Commit: `Stake credits on a game instead of voting`.
 - Tests: slice angles and `pickWeighted` follow points; old rounds still use votes.
 
 Commit: `Weigh the wheel by staked points`.
+
+Done; the round list button became «Поддержать» (staking on a game someone else proposed).
+
+Added after task 5: the admin sets the minimum stake (`point_settings`, `set_min_stake`, «Минимальная ставка» in the
+admin panel). Commit: `Let the admin set the minimum stake`.
 
 ### Task 6: Docs and rollout
 

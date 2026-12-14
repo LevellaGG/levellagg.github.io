@@ -3,7 +3,7 @@
 ## Intent
 Today any viewer signed in with Twitch proposes one game per round for free, and the wheel weighs games by the number
 of votes. The streamer wants viewers to pay for their game with Twitch channel points: the more points on a game, the
-bigger its slice. The minimum stake is 3000 points. The channel is a Twitch Affiliate, so channel point rewards exist.
+bigger its slice. The minimum stake is 3000 points by default; the admin can change it. The channel is a Twitch Affiliate, so channel point rewards exist.
 
 ## Constraint that shapes everything
 Twitch never lets an app or a chat bot take channel points from a viewer. Points are spent only when the viewer
@@ -37,6 +37,9 @@ Chosen: **EventSub webhook into Supabase.**
   token it got from that sign-in to a new Edge Function `points-connect`, which creates the four rewards (if missing),
   stores their ids, and subscribes the webhook. The token is used once and never stored. Rewards created by our own
   Twitch app can later be changed or paused from the site too.
+- «Отключить» (added while testing on the real channel): hides the rewards from the channel, forgets them and removes
+  this project's subscription, so a test from the dev project leaves nothing for viewers to spend points on.
+  Connecting reuses rewards our app made before, also from the other project.
 - Uses the same Twitch app as the login and `igdb-search` (`TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`).
 
 Rejected:
@@ -63,10 +66,16 @@ Rejected:
 - The Twitch user id of a site user comes from `auth.identities` (provider `twitch`), read inside the RPCs.
 
 ## Site
-- Voting tab for viewers: the balance («У тебя 7000 кредитов»), a short how-to with the reward names, the IGDB search,
-  then an amount field (3000 by default) and «Поставить». With a stake: «Твоя ставка: 5000 на Hades» and «Добавить».
-- The tally shows points per game instead of votes; the winner modal shows the points.
-- Admin: «Подключить баллы канала» in the admin bar while not connected; afterwards its state («подключено»).
+- Voting tab for viewers: the balance («У тебя 7 000 кредитов») and a short how-to with the reward names. A game is
+  chosen first («Выбрать» in the search, «Поддержать» in the round list), then the stake card shows its cover, quick
+  amounts (3 000 · 5 000 · 10 000 · Всё), an own amount and one button «Поставить 5 000 на Hades». With a stake the
+  card stays on the viewer's game with «Добавить 1 000 на Hades». (The first version had one amount field apart from
+  the games; it was unclear what the buttons staked on.)
+- The tally shows points and viewers per game instead of votes; the winner modal shows the points.
+- Admin: «Баллы канала: подключены / не подключены» with «Подключить», «Подключить заново» and «Отключить».
+- Admin: «Минимальная ставка» (added after the stakes were tested): one setting in `point_settings`, changed through
+  `set_min_stake`. It counts for first stakes from then on; a stake once placed can be raised by any amount, so a
+  higher minimum never locks a viewer out of their own game.
 - New UI texts in `src/i18n/ru.json` and `en.json`.
 
 ## Edge Functions

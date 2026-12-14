@@ -5,7 +5,6 @@ import type { Round, TallyRow } from './round.ts';
 
 export type RoundState = 'none' | 'open-guest' | 'open-voter' | 'closed' | 'done';
 export type AdminAction = 'open' | 'close' | 'reopen' | 'reopen-or-open';
-export type SearchActionKind = 'rejected' | 'mine' | 'support' | 'pick';
 
 export function roundState(round: Pick<Round, 'status'> | null, session: unknown, myVote?: number | null): RoundState {
   if (!round) return 'none';
@@ -33,21 +32,6 @@ export function sortTally<T extends Pick<TallyRow, 'vote_count' | 'first_at'>>(r
 // Small IGDB cover for search rows
 export function thumbUrl(url: string | null | undefined): string {
   return String(url || '').replace('/t_cover_big/', '/t_cover_small/');
-}
-
-export interface SearchActionCtx {
-  tallyIds?: number[];
-  rejectedIds?: number[];
-  myVote?: number | null;
-}
-
-// Button for a search result; `labelKey` is the translation key of its text
-export function searchAction(igdbId: number, ctx?: SearchActionCtx): { kind: SearchActionKind; labelKey: string; disabled: boolean } {
-  const c = ctx || {};
-  if ((c.rejectedIds || []).includes(igdbId)) return { kind: 'rejected', labelKey: 'voting.action.rejected', disabled: true };
-  if (c.myVote === igdbId) return { kind: 'mine', labelKey: 'voting.action.mine', disabled: true };
-  if ((c.tallyIds || []).includes(igdbId)) return { kind: 'support', labelKey: 'voting.action.support', disabled: false };
-  return { kind: 'pick', labelKey: 'voting.action.pick', disabled: false };
 }
 
 // What the admin can do with the current round.

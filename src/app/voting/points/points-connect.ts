@@ -69,8 +69,9 @@ export class PointsConnect {
     this.api.setConnection(action, token).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: c => {
         this.busy.set(false);
-        this.connected.set(c);
         this.message.set(c ? 'points.admin.connectedOk' : 'points.admin.disconnectedOk');
+        // the state shown is the database's, not the function's answer
+        this.api.connected().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: on => this.connected.set(on) });
       },
       error: e => {
         this.busy.set(false);

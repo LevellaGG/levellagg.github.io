@@ -15,6 +15,20 @@ export class PointsApi {
     return query$(() => client.rpc('points_connected')).pipe(map(Boolean));
   }
 
+  // The signed-in viewer's credits that are not staked
+  public credits(): Observable<number> {
+    const client = this.sb;
+    if (!client) return throwError(() => UNAVAILABLE);
+    return query$(() => client.rpc('my_credits')).pipe(map(n => Number(n) || 0));
+  }
+
+  // Stakes `amount` credits on a game, or adds them to the viewer's stake on it
+  public stake(roundId: number, igdbId: number, amount: number): Observable<unknown> {
+    const client = this.sb;
+    if (!client) return throwError(() => UNAVAILABLE);
+    return query$(() => client.rpc('place_stake', { p_round: roundId, p_igdb: igdbId, p_amount: amount }));
+  }
+
   // twitchToken: the admin's Twitch token from a sign-in with the redemption scopes. Errors carry the short code.
   public setConnection(action: PointsAction, twitchToken: string): Observable<boolean> {
     const client = this.sb;

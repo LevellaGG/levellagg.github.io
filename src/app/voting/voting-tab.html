@@ -19,9 +19,7 @@
       <div class="voting-cta"><button class="voting-btn primary" [disabled]="store.locked()" (click)="store.signIn()">{{ 'voting.signInCta' | translate }}</button></div>
     }
     @if (d.st === 'open-voter') {
-      @if (d.myVote != null) {
-        <app-my-pick [data]="d" (edit)="focusSearch()" />
-      }
+      <app-stake-box [data]="d" />
       <app-game-search [data]="d" />
     }
     @if (stage()) {

@@ -148,7 +148,13 @@
     "noVotesForGame": "Nobody voted for this game",
     "archiveBadUrl": "The link must start with http:// or https://",
     "archiveBadValue": "Check the values: something is out of range",
-    "archiveGameNotFound": "Game not found"
+    "archiveGameNotFound": "Game not found",
+    "stakeTooSmall": "The first stake on a game is 3000 credits or more",
+    "notEnoughCredits": "Not enough credits",
+    "stakeOtherGame": "Your stake is already on another game of this round",
+    "gameRejected": "This game is rejected in this round",
+    "gameNotFound": "Game not found, find it with the search again",
+    "badAmount": "A stake is a whole number of credits"
   },
   "auth": {
     "signIn": "Sign in with Twitch",
@@ -163,7 +169,7 @@
     "unavailableHint": "Try reloading the page later",
     "closedTitle": "Game suggestions are closed right now",
     "closedHint": "Check back later",
-    "signInCta": "Sign in with Twitch to suggest a game",
+    "signInCta": "Sign in with Twitch to stake on a game",
     "noGames": "No games in this round",
     "reload": "Reload",
     "loading": "Loading…",
@@ -176,9 +182,10 @@
     },
     "action": {
       "rejected": "Rejected",
-      "mine": "Your pick",
-      "support": "Support",
-      "pick": "Pick"
+      "mine": "Your game",
+      "other": "Your stake is on another game",
+      "chosen": "Chosen",
+      "choose": "Choose"
     },
     "search": {
       "placeholder": "Find a game…",
@@ -186,18 +193,12 @@
       "nothing": "Nothing found",
       "inArchive": "already in archive"
     },
-    "mine": {
-      "label": "Your pick:",
-      "edit": "Change",
-      "withdraw": "Withdraw"
-    },
     "tally": {
       "empty": "Nobody has suggested anything yet",
       "title": "Games in this round",
       "out": "out",
       "winner": "winner",
       "yours": "your pick",
-      "support": "Support",
       "reject": "Reject game"
     },
     "admin": {
@@ -213,6 +214,21 @@
       "title": "The wheel picked",
       "save": "Save result",
       "again": "Spin again"
+    },
+    "stake": {
+      "balance": "You have {n, plural, one {# credit} other {# credits}}",
+      "howTo": "Credits come from the «Кредиты для колеса» channel point rewards. One game per round: the first stake is 3000 or more, then add more. Stakes burn when the round ends.",
+      "off": "Channel points are not connected right now: no new credits come in, but the ones you have can be staked",
+      "pickFirst": "To stake, find a game with the search or press «Choose» on a game in the list below",
+      "chosen": "Stake on",
+      "yours": "Your stake",
+      "current": "{n, number} of your credits are on it now",
+      "sum": "{n, number}",
+      "all": "All ({n, number})",
+      "amount": "Other amount",
+      "place": "Stake {n, number} on {game}",
+      "raise": "Add {n, number} to {game}",
+      "cancel": "Cancel"
     }
   },
   "points": {

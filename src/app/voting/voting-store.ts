@@ -11,6 +11,8 @@ import { IgdbSearch, SearchGame } from '../shared/igdb-search.ts';
 import { Auth } from '../auth/auth.ts';
 import { Language } from '../shared/language.ts';
 import { RoundsApi } from './round/rounds-api.ts';
+import { PointsApi } from './points/points-api.ts';
+import { amountProblem, defaultAmount, parseAmount } from './points/stake-rules.ts';
 import { Supabase } from '../supabase/supabase.ts';
 
 export interface VotingData {
@@ -20,7 +22,13 @@ export interface VotingData {
   st: RoundState;
   tally: TallyRow[];
   rejected: number[];
+  // the game of the viewer's stake in this round, and its amount
   myVote: number | null;
+  myStake: number;
+  // the viewer's credits that are not staked (null: signed out or unknown)
+  credits: number | null;
+  // the channel point rewards are set up
+  pointsOn: boolean;
 }
 
 type LoadResult = { ok: true; data: VotingData } | { ok: false; error: string };
@@ -30,6 +38,7 @@ type LoadResult = { ok: true; data: VotingData } | { ok: false; error: string };
 @Service({ autoProvided: false })
 export class VotingStore {
   private readonly rounds = inject(RoundsApi);
+  private readonly points = inject(PointsApi);
   private readonly igdb = inject(IgdbSearch);
   private readonly auth = inject(Auth);
   private readonly language = inject(Language);
@@ -50,6 +59,28 @@ export class VotingStore {
   public readonly locked = computed(() => this.busy() || this.spinning());
   // the winner modal is saving the result: Escape / backdrop must not close it
   public readonly winnerSaving = signal(false);
+  // the game chosen in the search or the round list, before the first stake
+  public readonly chosen = signal<SearchGame | null>(null);
+  // the game of the stake card: the viewer's game once they have a stake, else the chosen one
+  public readonly target = computed((): SearchGame | null => {
+    const d = this.data();
+    if (d?.myVote != null) return d.tally.find(t => Number(t.igdb_id) === Number(d.myVote)) ?? null;
+    return this.chosen();
+  });
+  // the stake amount as typed; empty means the default for the viewer's situation
+  public readonly amountText = signal('');
+  public readonly amount = computed(() => {
+    const d = this.data();
+    const text = this.amountText().trim();
+    return text ? parseAmount(text) : defaultAmount(d?.credits ?? 0, d?.myStake ?? 0);
+  });
+  // the reason the amount cannot be staked now (translation key), or ''
+  public readonly amountError = computed(() => {
+    const d = this.data();
+    if (!d || d.credits == null) return '';
+    const code = amountProblem(this.amount(), { credits: d.credits, current: d.myStake });
+    return code ? errorKey({ message: code }) : '';
+  });
   public readonly q = signal('');
   public readonly results = signal<SearchGame[] | null>(null);
   public readonly searching = signal(false);
@@ -101,6 +132,8 @@ export class VotingStore {
         }
         if (r.ok) {
           this.clearShownError();
+          // a chosen game is only for a viewer of an open round without a stake
+          if (r.data.st !== 'open-voter' || r.data.myVote != null) this.chosen.set(null);
           this.data.set(r.data);
         } else {
           this.data.set(null);
@@ -183,14 +216,27 @@ export class VotingStore {
       });
   }
 
-  public pick(id: number): void {
-    const r = this.data()?.round;
-    if (r) this.act(this.rounds.vote(r.id, id), () => this.searchInput(''));
+  // Opens the stake card for a game
+  public choose(game: SearchGame): void {
+    this.chosen.set(game);
+    this.amountText.set('');
   }
 
-  public withdraw(): void {
+  public cancelChoice(): void {
+    this.chosen.set(null);
+    this.amountText.set('');
+  }
+
+  // Stakes the amount on the card's game: a first stake, or a raise of the viewer's stake
+  public stake(): void {
     const r = this.data()?.round;
-    if (r) this.act(this.rounds.withdraw(r.id));
+    const g = this.target();
+    if (!r || !g || this.amountError()) return;
+    this.act(this.points.stake(r.id, Number(g.igdb_id), this.amount()), () => {
+      this.chosen.set(null);
+      this.amountText.set('');
+      this.searchInput('');
+    });
   }
 
   public reject(id: number): void {
@@ -251,12 +297,17 @@ export class VotingStore {
                   rejected: session && round.status === 'open'
                     ? this.rounds.rejectedIds(round.id).pipe(catchError(() => of<number[]>([])))
                     : of<number[]>([]),
-                  myVote: session ? this.rounds.myVote(round.id) : of(null),
+                  mine: session ? this.rounds.myStake(round.id) : of(null),
                 })
-              : of({ tally: [] as TallyRow[], rejected: [] as number[], myVote: null });
-            return rest$.pipe(
-              map(({ tally, rejected, myVote }): VotingData => ({
-                session, admin, round, st: roundState(round, session, myVote), tally: sortTally(tally), rejected, myVote,
+              : of({ tally: [] as TallyRow[], rejected: [] as number[], mine: null });
+            const extra$ = forkJoin({
+              credits: session ? this.points.credits().pipe(catchError(() => of(null))) : of(null),
+              pointsOn: this.points.connected().pipe(catchError(() => of(false))),
+            });
+            return forkJoin({ rest: rest$, extra: extra$ }).pipe(
+              map(({ rest: { tally, rejected, mine }, extra: { credits, pointsOn } }): VotingData => ({
+                session, admin, round, st: roundState(round, session, mine?.igdbId), tally: sortTally(tally), rejected,
+                myVote: mine?.igdbId ?? null, myStake: mine?.amount ?? 0, credits, pointsOn,
               })),
             );
           }),

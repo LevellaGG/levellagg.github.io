@@ -1,0 +1,44 @@
+<div class="stake-head">
+  @if (data().credits != null) {
+    <span class="stake-balance">{{ 'voting.stake.balance' | translate: { n: data().credits } }}</span>
+  }
+  <span class="stake-hint">{{ (data().pointsOn ? 'voting.stake.howTo' : 'voting.stake.off') | translate }}</span>
+</div>
+@if (store.target(); as g) {
+  <div class="stake-card">
+    <app-cover [url]="g.cover_url" [title]="g.name" cls="stake-cover" />
+    <div class="stake-body">
+      <span class="stake-label">{{ (mine() ? 'voting.stake.yours' : 'voting.stake.chosen') | translate }}</span>
+      <b class="stake-game">{{ g.name }}</b>
+      @if (mine()) {
+        <span class="stake-current">{{ 'voting.stake.current' | translate: { n: data().myStake } }}</span>
+      }
+      <div class="stake-amounts">
+        @for (q of quick(); track q.amount) {
+          <button class="voting-btn small" [class.primary]="store.amount() === q.amount"
+            (click)="store.amountText.set('' + q.amount)">
+            {{ (q.all ? 'voting.stake.all' : 'voting.stake.sum') | translate: { n: q.amount } }}
+          </button>
+        }
+        <label class="stake-amount">
+          <span>{{ 'voting.stake.amount' | translate }}</span>
+          <input type="text" inputmode="numeric" autocomplete="off" [placeholder]="store.amount()"
+            [value]="store.amountText()" (input)="store.amountText.set($any($event.target).value)">
+        </label>
+      </div>
+      @if (store.amountError()) {
+        <p class="stake-problem">{{ store.amountError() | translate }}</p>
+      }
+      <div class="stake-actions">
+        <button class="voting-btn primary stake-go" [disabled]="store.locked() || !!store.amountError()" (click)="store.stake()">
+          {{ (mine() ? 'voting.stake.raise' : 'voting.stake.place') | translate: { n: store.amount(), game: g.name } }}
+        </button>
+        @if (!mine()) {
+          <button class="voting-btn" [disabled]="store.locked()" (click)="store.cancelChoice()">{{ 'voting.stake.cancel' | translate }}</button>
+        }
+      </div>
+    </div>
+  </div>
+} @else {
+  <p class="stake-pick">{{ 'voting.stake.pickFirst' | translate }}</p>
+}

@@ -35,6 +35,8 @@ export class Tally {
     return {
       canReject: d.admin && r.status !== 'done',
       voter: d.st === 'open-voter',
+      // no stake yet: any game of the round can take the first one (one game per viewer per round)
+      free: d.myVote == null,
       // with the wheel on screen, each card carries its slice number in the slice's color
       numbered: this.wheelShown(),
       cards: d.tally.map((t, i) => {
@@ -49,6 +51,7 @@ export class Tally {
           alpha,
           out,
           mine: d.myVote != null && Number(d.myVote) === id,
+          chosen: Number(this.store.chosen()?.igdb_id) === id,
           win: r.status === 'done' && Number(r.winner_igdb_id) === id,
           meta: gameMeta(t),
           votes: Number(t.vote_count) || 0,

@@ -24,8 +24,9 @@
           }@if (c.inArchive) {
             <span class="voting-badge warn">{{ 'voting.search.inArchive' | translate }}</span>
           }</span>
-          @if (view().voter && !c.mine) {
-            <button class="voting-btn small" [disabled]="store.locked()" (click)="store.pick(c.id)">{{ 'voting.tally.support' | translate }}</button>
+          @if (view().voter && view().free) {
+            <button class="voting-btn small" [class.primary]="!c.chosen" [disabled]="store.locked() || c.chosen"
+              (click)="store.choose(c.t)">{{ (c.chosen ? 'voting.action.chosen' : 'voting.action.choose') | translate }}</button>
           }
         </div>
         @if (view().canReject) {

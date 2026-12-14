@@ -1,7 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { Session, SupabaseClient } from '@supabase/supabase-js';
 import { defer, map, Observable, of, switchMap, throwError } from 'rxjs';
-import { requireRows } from '../../supabase/errors.ts';
 import { HistoryEntry, Round, TallyRow } from './round.ts';
 import type { SearchGame } from '../../shared/igdb-search.ts';
 import { query$, Supabase, UNAVAILABLE } from '../../supabase/supabase.ts';
@@ -56,44 +55,13 @@ export class RoundsApi {
     );
   }
 
-  public myVote(roundId: number): Observable<number | null> {
+  // The signed-in viewer's stake in the round (votes from before the stakes have no amount)
+  public myStake(roundId: number): Observable<{ igdbId: number; amount: number } | null> {
     return this.run(c =>
       this.session$(c).pipe(
         switchMap(s =>
-          !s ? of(null) : query$(() => c.from('votes').select('igdb_id').eq('round_id', roundId).eq('user_id', s.user.id).maybeSingle()).pipe(
-            map(row => (row ? (row.igdb_id as number) : null)),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // clients may only UPDATE igdb_id, so no upsert: update if a vote exists, else insert
-  public vote(roundId: number, igdbId: number): Observable<void> {
-    return this.run(c =>
-      this.session$(c).pipe(
-        switchMap(s => {
-          if (!s) return throwError(() => new Error('not_signed_in'));
-          const uid = s.user.id;
-          return query$(() => c.from('votes').select('igdb_id').eq('round_id', roundId).eq('user_id', uid).maybeSingle()).pipe(
-            switchMap(existing =>
-              existing
-                ? query$(() => c.from('votes').update({ igdb_id: igdbId }).eq('round_id', roundId).eq('user_id', uid).select()).pipe(map(requireRows))
-                : query$(() => c.from('votes').insert({ round_id: roundId, igdb_id: igdbId })),
-            ),
-          );
-        }),
-        map(() => undefined),
-      ),
-    );
-  }
-
-  public withdraw(roundId: number): Observable<void> {
-    return this.run(c =>
-      this.session$(c).pipe(
-        switchMap(s =>
-          !s ? of(undefined) : query$(() => c.from('votes').delete().eq('round_id', roundId).eq('user_id', s.user.id).select()).pipe(
-            map(rows => { requireRows(rows); }),
+          !s ? of(null) : query$(() => c.from('votes').select('igdb_id, amount').eq('round_id', roundId).eq('user_id', s.user.id).maybeSingle()).pipe(
+            map(row => (row ? { igdbId: Number(row.igdb_id), amount: Number(row.amount) || 0 } : null)),
           ),
         ),
       ),

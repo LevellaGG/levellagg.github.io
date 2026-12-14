@@ -342,6 +342,49 @@ begin
 end;
 $$;
 
+-- Remove a game from a round: every stake on it comes back (credits are counted from the stakes), and unlike
+-- reject_game it can be proposed again. The admin removes any game until the round is done; the author (whoever
+-- staked on it first) removes their own while the round is open.
+create or replace function public.remove_game(p_round bigint, p_igdb bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  st text;
+  author uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'unauthorized';
+  end if;
+  select status into st from public.rounds where id = p_round for update;
+  if not found then
+    raise exception 'round_not_found';
+  end if;
+  if st = 'done' then
+    raise exception 'round_done';
+  end if;
+  select v.user_id into author
+    from public.votes v
+   where v.round_id = p_round and v.igdb_id = p_igdb
+   order by v.created_at, v.user_id
+   limit 1;
+  if not found then
+    raise exception 'game_not_found';
+  end if;
+  if not public.is_admin() then
+    if author is distinct from auth.uid() then
+      raise exception 'not_allowed';
+    end if;
+    if st <> 'open' then
+      raise exception 'round_not_open';
+    end if;
+  end if;
+  delete from public.votes where round_id = p_round and igdb_id = p_igdb;
+end;
+$$;
+
 -- Record the wheel result: round must be closed and the game must have votes in it.
 create or replace function public.set_round_winner(p_round bigint, p_igdb bigint)
 returns void
@@ -379,11 +422,13 @@ revoke all on function public.open_round(text)                from public, anon,
 revoke all on function public.close_round(bigint)             from public, anon, authenticated;
 revoke all on function public.reopen_round(bigint)            from public, anon, authenticated;
 revoke all on function public.reject_game(bigint, bigint)     from public, anon, authenticated;
+revoke all on function public.remove_game(bigint, bigint)     from public, anon, authenticated;
 revoke all on function public.set_round_winner(bigint, bigint) from public, anon, authenticated;
 grant execute on function public.open_round(text)                to authenticated;
 grant execute on function public.close_round(bigint)             to authenticated;
 grant execute on function public.reopen_round(bigint)            to authenticated;
 grant execute on function public.reject_game(bigint, bigint)     to authenticated;
+grant execute on function public.remove_game(bigint, bigint)     to authenticated;
 grant execute on function public.set_round_winner(bigint, bigint) to authenticated;
 
 -- ===================================================================
@@ -556,7 +601,8 @@ select r.round_id,
        p.twitch_name as first_name,
        p.avatar_url  as first_avatar,
        r.created_at  as first_at,
-       r.points
+       r.points,
+       r.user_id     as first_user_id
   from ranked r
   join public.games g on g.igdb_id = r.igdb_id
   left join public.profiles p on p.id = r.user_id

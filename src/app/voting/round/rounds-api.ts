@@ -101,8 +101,9 @@ export class RoundsApi {
     return this.run(c => query$(() => c.rpc('reopen_round', { p_round: id })) as Observable<Round>);
   }
 
-  public rejectGame(roundId: number, igdbId: number): Observable<unknown> {
-    return this.run(c => query$(() => c.rpc('reject_game', { p_round: roundId, p_igdb: igdbId })));
+  // Admin or the game's author: removes the game, every stake on it comes back
+  public removeGame(roundId: number, igdbId: number): Observable<unknown> {
+    return this.run(c => query$(() => c.rpc('remove_game', { p_round: roundId, p_igdb: igdbId })));
   }
 
   public setWinner(roundId: number, igdbId: number): Observable<unknown> {

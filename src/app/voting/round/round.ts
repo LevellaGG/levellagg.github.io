@@ -20,6 +20,8 @@ export interface TallyRow extends SearchGame {
   first_name: string | null;
   first_avatar: string | null;
   first_at: string;
+  // the author: whoever staked on the game first
+  first_user_id: string | null;
 }
 
 export interface HistoryEntry {

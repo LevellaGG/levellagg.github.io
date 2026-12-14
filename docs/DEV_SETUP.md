@@ -161,13 +161,14 @@ functions in `schema.sql` (status, recordings, playthrough details, adding and d
 
 ## 11. Channel points wheel
 
-Viewers stake **credits** on games; the wheel weighs each game by the credits on it. Credits come from four channel
-point rewards («Кредиты для колеса +1000 / +3000 / +5000 / +10000»): a redemption adds its cost as credits to the
-viewer's Twitch account. Twitch never lets an app take channel points, so this is the only way in. Design:
+Viewers stake **credits** (called «бибки» on the site) on games; the wheel weighs each game by the credits on it.
+Credits come from four channel point rewards («Бибки для колеса +1000 / +3000 / +5000 / +10000»): a redemption adds
+its cost as credits to the viewer's Twitch account. «Подключить» renames rewards made under an older title. Twitch never lets an app take channel points, so this is the only way in. Design:
 `docs/superpowers/specs/2026-12-14-channel-points-wheel-design.md`.
 
 - **Rules** (`place_stake` in `schema.sql`): one game per viewer per round; the first stake is at least the minimum stake, then
-  any amount can be added; no withdrawing or moving. Rejecting a game gives its stakes back; when the round ends
+  any amount can be added; no withdrawing or moving. Removing a game (`remove_game`: the admin until the round is done, its author — whoever
+  staked on it first — while it is open) gives every stake on it back, and the game can be proposed again; when the round ends
   (the result is recorded) all its stakes burn. Unstaked credits stay for later rounds.
 - **Minimum stake:** 3000 by default; the admin changes it in the admin panel («Минимальная ставка», `set_min_stake`).
   It counts for first stakes from then on; stakes already placed stay and can still be raised by any amount.
@@ -225,7 +226,7 @@ one); the Twitch user id of a site user is `select provider_id from auth.identit
   the subscription was made with: «Отключить», then «Подключить» again. No calls at all: «Подключить» again (a failed
   subscription is replaced).
 - **«разные приложения Twitch»:** `TWITCH_CLIENT_ID` of the functions is not the Twitch app of the login.
-- **«уже есть награда с таким названием»:** a reward named «Кредиты для колеса +…» was made by hand on the channel;
+- **«уже есть награда с таким названием»:** a reward named «Бибки для колеса +…» was made by hand on the channel;
   delete or rename it in the Twitch dashboard, then «Подключить».
 - **«Баллы канала: подключены» in dev while nothing is on the channel:** test rewards inserted by hand count too;
   `delete from public.point_rewards where reward_id like 'dev-%';`
@@ -237,21 +238,21 @@ Signed out:
 
 Viewer (non-admin second Twitch account, or temporarily remove yourself from `admins`; credits from
 `scripts/fake-redemption.mjs`):
-- [ ] The balance shows the credits.
+- [ ] The balance shows the bibki, in the header next to the name too.
 - [ ] Search "hollow" returns covers; «Выбрать» opens the stake card.
 - [ ] 1000 as a first stake shows «от 3 000» and the button is off; 3000 stakes, the game appears with its points.
 - [ ] «Добавить» raises the stake; other games show «Ставка на другой игре».
 - [ ] «Поддержать» on another viewer's game adds to its points.
+- [ ] «Удалить мою игру» on the viewer's own game asks first, removes it and gives every stake on it back.
 - [ ] "Atomic Heart" shows "уже в архиве".
 
 Admin:
-- [ ] Rejecting a game removes it and gives its stakes back.
+- [ ] ✕ on a game removes it and gives its stakes back; the game can be proposed again.
 - [ ] «Баллы канала»: «Подключить» / «Отключить» change the rewards on the channel (off stream).
 - [ ] «Минимальная ставка» 1000 -> «Сохранить»: the viewer's hint says «от 1 000», a quick «1 000» appears.
 - [ ] Closing the round removes search for viewers.
 - [ ] Slices follow the points; spin lands on a slice matching the result modal, which shows the points.
 - [ ] "Записать результат" marks the round done and history shows it; the stakes are spent.
-- [ ] Opening a new round makes the previously rejected game pickable again.
 
 Look and feel:
 - [ ] Both themes (pink / green) look right.

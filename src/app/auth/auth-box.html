@@ -8,6 +8,11 @@
     <img class="auth-avatar" [src]="a" alt="">
   }
   <span class="auth-name">{{ p.name || ('auth.viewer' | translate) }}</span>
+  @if (credits() != null) {
+    <span class="auth-balance" [title]="'auth.balanceHint' | translate">
+      <b>{{ 'auth.balanceN' | translate: { n: credits() } }}</b> {{ 'auth.balanceUnit' | translate: { n: credits() } }}
+    </span>
+  }
   @if (auth.isAdmin()) {
     <span class="auth-badge">{{ 'auth.admin' | translate }}</span>
   }

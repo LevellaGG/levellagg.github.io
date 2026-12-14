@@ -205,7 +205,7 @@ export class VotingStore {
     if (this.busy() || this.spinning()) return;
     this.busy.set(true);
     this.error.set('');
-    // any round change (close, reopen, reject...) makes an earlier elimination result stale
+    // any round change (close, reopen, remove...) makes an earlier elimination result stale
     this.elim.set(null);
     op$
       .pipe(
@@ -248,10 +248,10 @@ export class VotingStore {
     this.act(this.points.setMinStake(min));
   }
 
-  public reject(id: number): void {
+  public remove(id: number, name: string): void {
     const r = this.data()?.round;
-    if (!r || this.busy() || this.spinning() || !confirm(this.language.t('voting.confirmReject'))) return;
-    this.act(this.rounds.rejectGame(r.id, id));
+    if (!r || this.busy() || this.spinning() || !confirm(this.language.t('voting.confirmRemove', { game: name }))) return;
+    this.act(this.rounds.removeGame(r.id, id));
   }
 
   public open(): void {

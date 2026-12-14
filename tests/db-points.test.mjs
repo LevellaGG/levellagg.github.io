@@ -254,3 +254,60 @@ test('re-running schema.sql keeps the minimum stake', () => withSetup(async ({ d
   assert.equal(Number((await db.query('select min_stake from point_settings')).rows[0].min_stake), 2500);
   assert.equal(Number((await db.query('select count(*) n from point_settings')).rows[0].n), 1);
 }));
+
+const U3 = '33333333-3333-3333-3333-333333333333';
+async function removeGame(db, uuid, r, igdb) {
+  await asUser(db, uuid);
+  await db.query('select remove_game($1, $2)', [r, igdb]);
+}
+
+test('the author removes their game: every stake on it comes back, and it can be proposed again', () => withSetup(async ({ db, r }) => {
+  await addUser(db, U3, 'Viewer3');
+  await credit(db, 'twitch-Viewer1', 5000);
+  await credit(db, 'twitch-Viewer2', 4000);
+  await credit(db, 'twitch-Viewer3', 3000);
+  await stake(db, U1, r, 100, 3000);
+  await stake(db, U2, r, 100, 4000);
+  await stake(db, U3, r, 200, 3000);
+  await asAnon(db);
+  assert.equal(Number((await db.query('select first_user_id = $1 as a from round_tally where igdb_id = 100', [U1])).rows[0].a), 1);
+  await removeGame(db, U1, r, 100);
+  assert.equal(await balance(db, U1), 5000);
+  assert.equal(await balance(db, U2), 4000);
+  assert.equal(await balance(db, U3), 0);
+  await asAnon(db);
+  assert.deepEqual((await db.query('select igdb_id from round_tally where round_id = $1', [r])).rows.map(x => Number(x.igdb_id)), [200]);
+  // no ban: the game can be staked on again, by anyone
+  await stake(db, U2, r, 100, 3000);
+}));
+
+test('only the author or the admin removes a game', () => withSetup(async ({ db, r }) => {
+  await credit(db, 'twitch-Viewer1', 3000);
+  await credit(db, 'twitch-Viewer2', 3000);
+  await stake(db, U1, r, 100, 3000);
+  await stake(db, U2, r, 100, 3000);
+  // a supporter is not the author
+  await rejectsWith(removeGame(db, U2, r, 100), 'not_allowed');
+  await asAnon(db);
+  await assert.rejects(db.query('select remove_game($1, 100)', [r]), /permission denied/);
+  await asUser(db, U1);
+  await rejectsWith(removeGame(db, U1, r, 300), 'game_not_found');
+  await removeGame(db, ADMIN, r, 100);
+  assert.equal(await balance(db, U1), 3000);
+  assert.equal(await balance(db, U2), 3000);
+}));
+
+test('the author removes only while the round is open; the admin until it is done', () => withSetup(async ({ db, r }) => {
+  await credit(db, 'twitch-Viewer1', 6000);
+  await stake(db, U1, r, 100, 3000);
+  await stake(db, U1, r, 100, 3000);
+  await asOwner(db);
+  await db.query("update rounds set status = 'closed' where id = $1", [r]);
+  await rejectsWith(removeGame(db, U1, r, 100), 'round_not_open');
+  await removeGame(db, ADMIN, r, 100);
+  assert.equal(await balance(db, U1), 6000);
+  await asOwner(db);
+  await db.query("update rounds set status = 'done' where id = $1", [r]);
+  await rejectsWith(removeGame(db, ADMIN, r, 100), 'round_done');
+  await rejectsWith(removeGame(db, ADMIN, 999999, 100), 'round_not_found');
+}));

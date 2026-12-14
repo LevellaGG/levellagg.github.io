@@ -70,10 +70,11 @@
     "viewCards": "Cards",
     "viewList": "Table",
     "noRecShort": "no recording",
-    "rating": "Rating",
     "modal": {
       "recordings": "Playthrough recordings",
-      "noRec": "There is no recording of this playthrough."
+      "noRec": "There is no recording of this playthrough.",
+      "deaths": "{count, plural, one {# death} other {# deaths}}",
+      "reloads": "{count, plural, one {# reload} other {# reloads}}"
     },
     "table": {
       "num": "#",

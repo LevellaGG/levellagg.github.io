@@ -62,6 +62,17 @@ test('plurals: game counts', () => {
   assert.equal(fmt(en, 'en', 'archive.yearCount', { total: 5, shown: 2, filtered: 'yes' }), '2 of 5 games');
 });
 
+test('plurals: deaths and reloads', () => {
+  const ruDeaths = { 0: '0 смертей', 1: '1 смерть', 2: '2 смерти', 5: '5 смертей', 11: '11 смертей', 21: '21 смерть' };
+  for (const [n, want] of Object.entries(ruDeaths)) assert.equal(fmt(ru, 'ru', 'archive.modal.deaths', { count: Number(n) }), want);
+  const ruReloads = { 1: '1 релоуд', 3: '3 релоуда', 5: '5 релоудов', 22: '22 релоуда' };
+  for (const [n, want] of Object.entries(ruReloads)) assert.equal(fmt(ru, 'ru', 'archive.modal.reloads', { count: Number(n) }), want);
+  assert.equal(fmt(en, 'en', 'archive.modal.deaths', { count: 1 }), '1 death');
+  assert.equal(fmt(en, 'en', 'archive.modal.deaths', { count: 0 }), '0 deaths');
+  assert.equal(fmt(en, 'en', 'archive.modal.reloads', { count: 1 }), '1 reload');
+  assert.equal(fmt(en, 'en', 'archive.modal.reloads', { count: 4 }), '4 reloads');
+});
+
 test('plurals: votes', () => {
   const ruVotes = { 1: '1 голос', 2: '2 голоса', 5: '5 голосов', 11: '11 голосов', 21: '21 голос' };
   for (const [n, want] of Object.entries(ruVotes)) assert.equal(fmt(ru, 'ru', 'voting.votes', { count: Number(n) }), want);

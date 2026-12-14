@@ -70,10 +70,11 @@
     "viewCards": "Карточки",
     "viewList": "Таблица",
     "noRecShort": "нет записи",
-    "rating": "Оценка",
     "modal": {
       "recordings": "Записи прохождения",
-      "noRec": "Записи этого прохождения нет."
+      "noRec": "Записи этого прохождения нет.",
+      "deaths": "{count, plural, one {# смерть} few {# смерти} many {# смертей} other {# смерти}}",
+      "reloads": "{count, plural, one {# релоуд} few {# релоуда} many {# релоудов} other {# релоуда}}"
     },
     "table": {
       "num": "№",

@@ -12,7 +12,7 @@ import { Auth } from '../auth/auth.ts';
 import { Language } from '../shared/language.ts';
 import { RoundsApi } from './round/rounds-api.ts';
 import { PointsApi } from './points/points-api.ts';
-import { amountProblem, defaultAmount, parseAmount } from './points/stake-rules.ts';
+import { amountProblem, DEFAULT_MIN_STAKE, defaultAmount, parseAmount } from './points/stake-rules.ts';
 import { Supabase } from '../supabase/supabase.ts';
 
 export interface VotingData {
@@ -29,6 +29,8 @@ export interface VotingData {
   credits: number | null;
   // the channel point rewards are set up
   pointsOn: boolean;
+  // the smallest first stake on a game (set by the admin)
+  minStake: number;
 }
 
 type LoadResult = { ok: true; data: VotingData } | { ok: false; error: string };
@@ -67,18 +69,20 @@ export class VotingStore {
     if (d?.myVote != null) return d.tally.find(t => Number(t.igdb_id) === Number(d.myVote)) ?? null;
     return this.chosen();
   });
+  // the smallest first stake on a game; also a parameter of the texts that name it
+  public readonly minStake = computed(() => this.data()?.minStake ?? DEFAULT_MIN_STAKE);
   // the stake amount as typed; empty means the default for the viewer's situation
   public readonly amountText = signal('');
   public readonly amount = computed(() => {
     const d = this.data();
     const text = this.amountText().trim();
-    return text ? parseAmount(text) : defaultAmount(d?.credits ?? 0, d?.myStake ?? 0);
+    return text ? parseAmount(text) : defaultAmount(d?.credits ?? 0, d?.myStake ?? 0, this.minStake());
   });
   // the reason the amount cannot be staked now (translation key), or ''
   public readonly amountError = computed(() => {
     const d = this.data();
     if (!d || d.credits == null) return '';
-    const code = amountProblem(this.amount(), { credits: d.credits, current: d.myStake });
+    const code = amountProblem(this.amount(), { credits: d.credits, current: d.myStake, min: d.minStake });
     return code ? errorKey({ message: code }) : '';
   });
   public readonly q = signal('');
@@ -239,6 +243,11 @@ export class VotingStore {
     });
   }
 
+  // Admin: the smallest first stake from now on
+  public setMinStake(min: number): void {
+    this.act(this.points.setMinStake(min));
+  }
+
   public reject(id: number): void {
     const r = this.data()?.round;
     if (!r || this.busy() || this.spinning() || !confirm(this.language.t('voting.confirmReject'))) return;
@@ -303,11 +312,12 @@ export class VotingStore {
             const extra$ = forkJoin({
               credits: session ? this.points.credits().pipe(catchError(() => of(null))) : of(null),
               pointsOn: this.points.connected().pipe(catchError(() => of(false))),
+              minStake: this.points.minStake().pipe(catchError(() => of(DEFAULT_MIN_STAKE))),
             });
             return forkJoin({ rest: rest$, extra: extra$ }).pipe(
-              map(({ rest: { tally, rejected, mine }, extra: { credits, pointsOn } }): VotingData => ({
+              map(({ rest: { tally, rejected, mine }, extra: { credits, pointsOn, minStake } }): VotingData => ({
                 session, admin, round, st: roundState(round, session, mine?.igdbId), tally: sortTally(tally), rejected,
-                myVote: mine?.igdbId ?? null, myStake: mine?.amount ?? 0, credits, pointsOn,
+                myVote: mine?.igdbId ?? null, myStake: mine?.amount ?? 0, credits, pointsOn, minStake,
               })),
             );
           }),

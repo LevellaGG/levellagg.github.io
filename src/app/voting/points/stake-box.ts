@@ -20,7 +20,7 @@ export class StakeBox {
 
   // the card is for the viewer's own stake (a raise), not a newly chosen game
   protected readonly mine = computed(() => this.data().myVote != null);
-  protected readonly quick = computed(() => quickAmounts(this.data().credits ?? 0, this.data().myStake));
+  protected readonly quick = computed(() => quickAmounts(this.data().credits ?? 0, this.data().myStake, this.data().minStake));
 
   public constructor() {
     // choosing a game further down the page brings the card into view

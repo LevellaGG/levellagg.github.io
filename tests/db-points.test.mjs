@@ -209,3 +209,48 @@ test('two stakes at once cannot spend the same credits twice', () => withSetup(a
   await stake(db, U1, r, 100, 4000);
   await rejectsWith(stake(db, U1, r, 100, 4000), 'not_enough_credits');
 }));
+
+test('the minimum stake is 3000 by default and public', () => withSetup(async ({ db }) => {
+  await asAnon(db);
+  assert.equal(Number((await db.query('select min_stake from point_settings')).rows[0].min_stake), 3000);
+}));
+
+test('the admin changes the minimum stake; it applies to first stakes from then on', () => withSetup(async ({ db, r }) => {
+  await credit(db, 'twitch-Viewer1', 5000);
+  await credit(db, 'twitch-Viewer2', 5000);
+  await stake(db, U1, r, 100, 3000);
+  await asUser(db, ADMIN);
+  await db.query('select set_min_stake(5000)');
+  await asAnon(db);
+  assert.equal(Number((await db.query('select min_stake from point_settings')).rows[0].min_stake), 5000);
+  await rejectsWith(stake(db, U2, r, 200, 4000), 'stake_too_small');
+  // an existing stake keeps raising by any amount
+  await stake(db, U1, r, 100, 1);
+  await asUser(db, ADMIN);
+  await db.query('select set_min_stake(1000)');
+  await stake(db, U2, r, 200, 1000);
+}));
+
+test('only the admin sets the minimum stake, to a sane value', () => withSetup(async ({ db }) => {
+  await asUser(db, U1);
+  await rejectsWith(db.query('select set_min_stake(1)'), 'not_admin');
+  await assert.rejects(db.query('update point_settings set min_stake = 1'), /permission denied|row-level security/);
+  await asAnon(db);
+  await assert.rejects(db.query('select set_min_stake(1)'), /permission denied/);
+  await asUser(db, ADMIN);
+  await rejectsWith(db.query('select set_min_stake(0)'), 'bad_amount');
+  await rejectsWith(db.query('select set_min_stake(null)'), 'bad_amount');
+  await rejectsWith(db.query('select set_min_stake(1000001)'), 'bad_amount');
+  await db.query('select set_min_stake(1)');
+  await db.query('select set_min_stake(1000000)');
+}));
+
+test('re-running schema.sql keeps the minimum stake', () => withSetup(async ({ db }) => {
+  const { readFileSync } = await import('node:fs');
+  await asUser(db, ADMIN);
+  await db.query('select set_min_stake(2500)');
+  await asOwner(db);
+  await db.exec(readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8'));
+  assert.equal(Number((await db.query('select min_stake from point_settings')).rows[0].min_stake), 2500);
+  assert.equal(Number((await db.query('select count(*) n from point_settings')).rows[0].n), 1);
+}));

@@ -149,7 +149,7 @@
     "archiveBadUrl": "The link must start with http:// or https://",
     "archiveBadValue": "Check the values: something is out of range",
     "archiveGameNotFound": "Game not found",
-    "stakeTooSmall": "The first stake on a game is 3000 credits or more",
+    "stakeTooSmall": "The first stake on a game is {min, number} credits or more",
     "notEnoughCredits": "Not enough credits",
     "stakeOtherGame": "Your stake is already on another game of this round",
     "gameRejected": "This game is rejected in this round",
@@ -220,7 +220,7 @@
     },
     "stake": {
       "balance": "You have {n, plural, one {# credit} other {# credits}}",
-      "howTo": "Credits come from the «Кредиты для колеса» channel point rewards. One game per round: the first stake is 3000 or more, then add more. Stakes burn when the round ends.",
+      "howTo": "Credits come from the «Кредиты для колеса» channel point rewards. One game per round: the first stake is {min, number} or more, then add more. Stakes burn when the round ends.",
       "off": "Channel points are not connected right now: no new credits come in, but the ones you have can be staked",
       "pickFirst": "To stake, find a game with the search or press «Support» on a game in the list below",
       "chosen": "Stake on",
@@ -246,7 +246,11 @@
       "working": "Talking to Twitch…",
       "cancelled": "The Twitch sign-in was not finished, nothing changed",
       "connectedOk": "Done: the rewards are on the channel, redemptions reach the site",
-      "disconnectedOk": "Done: the rewards are hidden from the channel"
+      "disconnectedOk": "Done: the rewards are hidden from the channel",
+      "minStake": "Minimum stake",
+      "save": "Save",
+      "minStakeNote": "for first stakes from now on; stakes already placed stay",
+      "minStakeBad": "A whole number from 1 to 1,000,000"
     },
     "errors": {
       "twitchTokenInvalid": "Twitch did not accept the sign-in, try again",

@@ -529,6 +529,13 @@ footer a { color: var(--muted); }
 .points-connect-state.on { color: var(--neon); }
 .points-connect-note { color: var(--muted); }
 .points-connect-note.error { color: var(--red); font-weight: 700; }
+.min-stake { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%; font-size: 13px; }
+.min-stake .voting-btn.small { margin-top: 0; }
+.min-stake-field { display: flex; align-items: center; gap: 8px; }
+.min-stake-field input {
+  width: 96px; padding: 5px 8px; background: transparent; color: #fff;
+  border: 1px solid var(--line-2); font: inherit;
+}
 .voting-cta { display: flex; }
 
 /* the viewer's credits and the stake card */

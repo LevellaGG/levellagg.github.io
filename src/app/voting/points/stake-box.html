@@ -2,7 +2,7 @@
   @if (data().credits != null) {
     <span class="stake-balance">{{ 'voting.stake.balance' | translate: { n: data().credits } }}</span>
   }
-  <span class="stake-hint">{{ (data().pointsOn ? 'voting.stake.howTo' : 'voting.stake.off') | translate }}</span>
+  <span class="stake-hint">{{ (data().pointsOn ? 'voting.stake.howTo' : 'voting.stake.off') | translate: { min: data().minStake } }}</span>
 </div>
 @if (store.target(); as g) {
   <div class="stake-card">
@@ -27,7 +27,7 @@
         </label>
       </div>
       @if (store.amountError()) {
-        <p class="stake-problem">{{ store.amountError() | translate }}</p>
+        <p class="stake-problem">{{ store.amountError() | translate: { min: data().minStake } }}</p>
       }
       <div class="stake-actions">
         <button class="voting-btn primary stake-go" [disabled]="store.locked() || !!store.amountError()" (click)="store.stake()">

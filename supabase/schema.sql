@@ -80,6 +80,16 @@ create table if not exists public.point_credits (
 
 create index if not exists point_credits_user_idx on public.point_credits (twitch_user_id);
 
+-- Channel points settings: one row. min_stake: the smallest first stake on a game (set by the admin).
+create table if not exists public.point_settings (
+  id         boolean primary key default true constraint point_settings_one_row check (id),
+  min_stake  int not null default 3000
+             constraint point_settings_min_stake_range check (min_stake between 1 and 1000000),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.point_settings (id) values (true) on conflict (id) do nothing;
+
 create table if not exists public.round_rejections (
   round_id    bigint not null references public.rounds (id) on delete cascade,
   igdb_id     bigint not null references public.games (igdb_id),
@@ -151,11 +161,11 @@ $$;
 
 revoke all on public.profiles, public.admins, public.games, public.rounds,
               public.votes, public.round_rejections,
-              public.point_rewards, public.point_credits
+              public.point_rewards, public.point_credits, public.point_settings
   from anon, authenticated;
 
 grant select on public.profiles, public.games, public.rounds,
-                public.votes, public.round_rejections
+                public.votes, public.round_rejections, public.point_settings
   to anon, authenticated;
 
 revoke all on sequence public.rounds_id_seq from anon, authenticated;
@@ -165,7 +175,7 @@ revoke all on sequence public.rounds_id_seq from anon, authenticated;
 -- Supabase projects no longer grant them automatically, so grant explicitly.
 grant select, insert, update, delete on public.profiles, public.admins, public.games,
       public.rounds, public.votes, public.round_rejections,
-      public.point_rewards, public.point_credits
+      public.point_rewards, public.point_credits, public.point_settings
   to service_role;
 grant usage, select on sequence public.rounds_id_seq to service_role;
 
@@ -210,6 +220,11 @@ drop function if exists public.votes_touch_created_at();
 -- Credits and rewards: RLS on and no policies, so only the service role reaches them.
 alter table public.point_rewards enable row level security;
 alter table public.point_credits enable row level security;
+
+-- The settings are public; only set_min_stake() changes them.
+alter table public.point_settings enable row level security;
+drop policy if exists point_settings_read on public.point_settings;
+create policy point_settings_read on public.point_settings for select to anon, authenticated using (true);
 
 -- ===================================================================
 -- Admin RPCs (called via supabase.rpc). Clients have no write grants on
@@ -407,8 +422,19 @@ as $$
                     where v.user_id = auth.uid()), 0);
 $$;
 
+-- The smallest first stake on a game
+create or replace function public.points_min_stake()
+returns int
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((select min_stake from public.point_settings where id), 3000);
+$$;
+
 -- Stake p_amount credits on a game, or add them to the caller's stake on it.
--- One game per viewer per round; the stake in total is at least 3000.
+-- One game per viewer per round; the first stake is at least points_min_stake().
 create or replace function public.place_stake(p_round bigint, p_igdb bigint, p_amount int)
 returns public.votes
 language plpgsql
@@ -443,7 +469,8 @@ begin
   if found and mine.igdb_id <> p_igdb then
     raise exception 'stake_other_game';
   end if;
-  if coalesce(mine.amount, 0) + p_amount < 3000 then
+  -- the minimum is for the first stake; a stake once placed can be raised by any amount
+  if coalesce(mine.amount, 0) = 0 and p_amount < public.points_min_stake() then
     raise exception 'stake_too_small';
   end if;
   if public.my_credits() < p_amount then
@@ -462,6 +489,24 @@ begin
 end;
 $$;
 
+-- The admin sets the minimum stake; stakes already placed stay as they are.
+create or replace function public.set_min_stake(p_min int)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  if p_min is null or p_min < 1 or p_min > 1000000 then
+    raise exception 'bad_amount';
+  end if;
+  update public.point_settings set min_stake = p_min, updated_at = now() where id;
+end;
+$$;
+
 -- Whether the channel point rewards are set up (the site shows how to get credits).
 create or replace function public.points_connected()
 returns boolean
@@ -477,9 +522,12 @@ revoke all on function public.my_twitch_id()                    from public, ano
 revoke all on function public.my_credits()                      from public, anon, authenticated;
 revoke all on function public.place_stake(bigint, bigint, int)  from public, anon, authenticated;
 revoke all on function public.points_connected()                from public, anon, authenticated;
+revoke all on function public.points_min_stake()                from public, anon, authenticated;
+revoke all on function public.set_min_stake(int)                from public, anon, authenticated;
 grant execute on function public.my_credits()                     to authenticated;
 grant execute on function public.place_stake(bigint, bigint, int) to authenticated;
 grant execute on function public.points_connected()               to anon, authenticated;
+grant execute on function public.set_min_stake(int)               to authenticated;
 
 -- ===================================================================
 -- round_tally: votes and staked points per round + game, with game info and

@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { defer, from, map, Observable, switchMap, throwError } from 'rxjs';
 import { query$, Supabase, UNAVAILABLE } from '../../supabase/supabase.ts';
+import { DEFAULT_MIN_STAKE } from './stake-rules.ts';
 
 export type PointsAction = 'connect' | 'disconnect';
 
@@ -13,6 +14,22 @@ export class PointsApi {
     const client = this.sb;
     if (!client) return throwError(() => UNAVAILABLE);
     return query$(() => client.rpc('points_connected')).pipe(map(Boolean));
+  }
+
+  // The smallest first stake on a game, as the admin set it
+  public minStake(): Observable<number> {
+    const client = this.sb;
+    if (!client) return throwError(() => UNAVAILABLE);
+    return query$(() => client.from('point_settings').select('min_stake').maybeSingle()).pipe(
+      map(row => Number((row as { min_stake?: number } | null)?.min_stake) || DEFAULT_MIN_STAKE),
+    );
+  }
+
+  // Admin: sets the smallest first stake; stakes already placed stay
+  public setMinStake(min: number): Observable<unknown> {
+    const client = this.sb;
+    if (!client) return throwError(() => UNAVAILABLE);
+    return query$(() => client.rpc('set_min_stake', { p_min: min }));
   }
 
   // The signed-in viewer's credits that are not staked

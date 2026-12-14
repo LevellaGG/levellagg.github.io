@@ -8,11 +8,12 @@ export const SCOPES = ['channel:read:redemptions', 'channel:manage:redemptions']
 
 export interface Reward { credits: number; title: string; prompt: string }
 
-// One reward per stake size; a redemption gives as many credits as it costs. Titles must be unique on the channel.
+// One reward per stake size; a redemption gives as many credits (shown on the site as «бибки») as it costs.
+// Titles must be unique on the channel.
 export const REWARDS: Reward[] = [1000, 3000, 5000, 10000].map((credits) => ({
   credits,
-  title: `Кредиты для колеса +${credits}`,
-  prompt: 'Кредиты на levellagg.github.io (вкладка «Выбор игры»): поставь их на игру для колеса',
+  title: `Бибки для колеса +${credits}`,
+  prompt: 'Бибки на levellagg.github.io (вкладка «Выбор игры»): поставь их на игру для колеса',
 }));
 
 export function rewardBody(r: Reward) {
@@ -28,17 +29,22 @@ export function rewardBody(r: Reward) {
   };
 }
 
-export interface TwitchReward { id: string; cost: number; is_enabled: boolean }
+export interface TwitchReward { id: string; cost: number; is_enabled: boolean; title?: string; prompt?: string }
 
-// Rewards our app already made on the channel (Twitch lists only those as manageable) are reused by cost;
-// the missing sizes are created.
-export function planRewards(existing: TwitchReward[]): { use: { id: string; credits: number; enabled: boolean }[]; create: Reward[] } {
-  const use: { id: string; credits: number; enabled: boolean }[] = [];
+export interface UsedReward { id: string; credits: number; enabled: boolean; outdated: boolean }
+
+// Rewards our app already made on the channel (Twitch lists only those as manageable) are reused by cost, and
+// renamed if their title or prompt is an old one; the missing sizes are created.
+export function planRewards(existing: TwitchReward[]): { use: UsedReward[]; create: Reward[] } {
+  const use: UsedReward[] = [];
   const create: Reward[] = [];
   for (const r of REWARDS) {
     const found = existing.find((e) => e.cost === r.credits);
-    if (found) use.push({ id: found.id, credits: r.credits, enabled: found.is_enabled });
-    else create.push(r);
+    if (found) {
+      use.push({ id: found.id, credits: r.credits, enabled: found.is_enabled, outdated: found.title !== r.title || found.prompt !== r.prompt });
+    } else {
+      create.push(r);
+    }
   }
   return { use, create };
 }

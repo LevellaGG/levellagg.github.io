@@ -33,7 +33,8 @@ export class Tally {
     // the games still on the wheel, in tally order: their badge colour matches the slice
     const remaining = d.tally.filter(t => !knocked.includes(Number(t.igdb_id)));
     return {
-      canReject: d.admin && r.status !== 'done',
+      // the admin removes any game until the round is done
+      admin: d.admin && r.status !== 'done',
       voter: d.st === 'open-voter',
       // no stake yet: any game of the round can take the first one (one game per viewer per round)
       free: d.myVote == null,
@@ -51,6 +52,8 @@ export class Tally {
           alpha,
           out,
           mine: d.myVote != null && Number(d.myVote) === id,
+          // the viewer proposed it: they may remove it while the round is open
+          author: d.st === 'open-voter' && !!t.first_user_id && t.first_user_id === d.session?.user.id,
           chosen: Number(this.store.chosen()?.igdb_id) === id,
           win: r.status === 'done' && Number(r.winner_igdb_id) === id,
           meta: gameMeta(t),

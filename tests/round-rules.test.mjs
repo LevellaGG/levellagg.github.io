@@ -42,6 +42,7 @@ test('supabaseConfig: dev only on localhost, prod everywhere', () => {
 
 test('errorKey mapping', () => {
   assert.equal(errorKey({ message: 'not_admin' }), 'errors.notAdmin');
+  assert.equal(errorKey({ message: 'not_allowed' }), 'errors.notAllowed');
   assert.equal(errorKey({ message: 'round_not_open' }), 'errors.roundNotOpen');
   assert.equal(errorKey({ code: '42501', message: 'x' }), 'errors.roundNotOpen');
   assert.equal(errorKey({ message: 'new row violates row-level security policy' }), 'errors.roundNotOpen');

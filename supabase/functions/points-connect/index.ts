@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
-  bearerToken, callbackUrl, corsHeaders, ourSubscriptions, planRewards, REDEMPTION_TYPE, rewardBody, subscriptionBody,
+  bearerToken, callbackUrl, corsHeaders, ourSubscriptions, planRewards, REDEMPTION_TYPE, REWARDS, rewardBody, subscriptionBody,
   type TokenInfo, tokenProblem, twitchErrorCode, twitchUserId,
 } from './lib.ts';
 
@@ -80,9 +80,15 @@ async function connect(token: string, broadcaster: string): Promise<void> {
   if (!EVENTSUB_SECRET) throw new Failure('eventsub_secret_missing');
   const plan = planRewards(await manageableRewards(token, broadcaster));
   const rewards = [...plan.use];
+  for (const r of plan.use) {
+    if (!r.outdated) continue;
+    const reward = REWARDS.find((x) => x.credits === r.credits)!;
+    await helix(token, 'PATCH', `/channel_points/custom_rewards?broadcaster_id=${broadcaster}&id=${encodeURIComponent(r.id)}`,
+      { title: reward.title, prompt: reward.prompt });
+  }
   for (const r of plan.create) {
     const json = await helix(token, 'POST', `/channel_points/custom_rewards?broadcaster_id=${broadcaster}`, rewardBody(r));
-    rewards.push({ id: json.data[0].id, credits: r.credits, enabled: false });
+    rewards.push({ id: json.data[0].id, credits: r.credits, enabled: false, outdated: false });
   }
   const { error } = await admin.from('point_rewards')
     .upsert(rewards.map((r) => ({ reward_id: r.id, credits: r.credits })), { onConflict: 'reward_id' });

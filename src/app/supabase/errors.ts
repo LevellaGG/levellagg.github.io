@@ -6,6 +6,7 @@ export function errorKey(err: unknown): string {
   const msg = String((e && e.message) || '');
   const code = e && e.code;
   if (msg.includes('not_admin')) return 'errors.notAdmin';
+  if (msg.includes('not_allowed')) return 'errors.notAllowed';
   if (msg.includes('archive_bad_url')) return 'errors.archiveBadUrl';
   if (msg.includes('archive_bad_value')) return 'errors.archiveBadValue';
   if (msg.includes('archive_game_not_found')) return 'errors.archiveGameNotFound';

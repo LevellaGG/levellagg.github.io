@@ -11,6 +11,7 @@ test('four rewards: 1000, 3000, 5000 and 10000 credits, titles fit Twitch\'s 45 
     assert.ok(r.title.length <= 45, r.title);
     assert.ok(r.prompt.length <= 200);
     assert.match(r.title, new RegExp(`\\+${r.credits}$`));
+    assert.match(r.title, /^Бибки для колеса/);
   }
   assert.equal(new Set(REWARDS.map((r) => r.title)).size, 4);
 });
@@ -27,13 +28,18 @@ test('a new reward costs its credits, starts off (switched on once the webhook i
 });
 
 test('existing rewards of our app are reused by cost; only the missing ones are created', () => {
+  const now = (credits) => REWARDS.find((r) => r.credits === credits);
   const plan = planRewards([
-    { id: 'a', cost: 3000, is_enabled: false },
-    { id: 'b', cost: 1000, is_enabled: true },
+    { id: 'a', cost: 3000, is_enabled: false, title: now(3000).title, prompt: now(3000).prompt },
+    { id: 'b', cost: 1000, is_enabled: true, title: 'Кредиты для колеса +1000', prompt: 'old' },
     { id: 'c', cost: 1000, is_enabled: true }, // a second one of the same cost: ignored
     { id: 'd', cost: 777, is_enabled: true },  // not one of ours
   ]);
-  assert.deepEqual(plan.use, [{ id: 'b', credits: 1000, enabled: true }, { id: 'a', credits: 3000, enabled: false }]);
+  // a reward with an old title or prompt is renamed
+  assert.deepEqual(plan.use, [
+    { id: 'b', credits: 1000, enabled: true, outdated: true },
+    { id: 'a', credits: 3000, enabled: false, outdated: false },
+  ]);
   assert.deepEqual(plan.create.map((r) => r.credits), [5000, 10000]);
   assert.deepEqual(planRewards([]).create.map((r) => r.credits), [1000, 3000, 5000, 10000]);
 });

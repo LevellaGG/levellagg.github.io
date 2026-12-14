@@ -32,9 +32,12 @@
             <button class="voting-btn small" [class.primary]="!c.chosen" [disabled]="store.locked() || c.chosen"
               (click)="store.choose(c.t)">{{ (c.chosen ? 'voting.action.chosen' : 'voting.action.support') | translate }}</button>
           }
+          @if (c.author && !view().admin) {
+            <button class="voting-btn small danger" [disabled]="store.locked()" (click)="store.remove(c.id, c.t.name)">{{ 'voting.action.removeMine' | translate }}</button>
+          }
         </div>
-        @if (view().canReject) {
-          <button class="tally-x" [disabled]="store.locked()" (click)="store.reject(c.id)" [title]="'voting.tally.reject' | translate" [attr.aria-label]="'voting.tally.reject' | translate">✕</button>
+        @if (view().admin) {
+          <button class="tally-x" [disabled]="store.locked()" (click)="store.remove(c.id, c.t.name)" [title]="'voting.tally.remove' | translate" [attr.aria-label]="'voting.tally.remove' | translate">✕</button>
         }
       </div>
     }

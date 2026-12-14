@@ -1,18 +1,25 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { catchError, concat, EMPTY, map, Observable, of, switchMap, tap } from 'rxjs';
+import { ArchiveApi } from './archive-api.ts';
 import { ArchiveData } from './game/game.ts';
+
+// Where the games on screen came from: the database, or the data.json snapshot when it is unreachable
+export type ArchiveSource = 'db' | 'snapshot';
 
 @Service({ autoProvided: false })
 export class ArchiveStore {
   private readonly http = inject(HttpClient);
+  private readonly api = inject(ArchiveApi);
   private readonly state = signal<ArchiveData>({ settings: {}, games: [] });
 
   private readonly loadedState = signal(false);
+  private readonly sourceState = signal<ArchiveSource>('snapshot');
 
   public readonly data = this.state.asReadonly();
-  // true once data.json has been loaded successfully; data-driven UI renders only after that
+  // true once games have arrived from either source; data-driven UI renders only after that
   public readonly loaded = this.loadedState.asReadonly();
+  public readonly source = this.sourceState.asReadonly();
 
   // max of games[].updatedAt and settings.updatedAt ('' when none)
   public readonly lastUpdated = computed(() => {
@@ -23,13 +30,35 @@ export class ArchiveStore {
     );
   });
 
-  // On error `data` keeps its previous value and the error propagates
+  // Emits the data.json snapshot (settings + fallback games) as soon as it loads, then the same
+  // data with the games from the database. A failing database keeps the snapshot on screen.
   public load(): Observable<ArchiveData> {
-    return this.http
-      .get<ArchiveData>('data.json', { cache: 'no-cache' })
-      .pipe(tap(d => {
-        this.state.set(d);
-        this.loadedState.set(true);
-      }));
+    const snapshot$ = this.http.get<ArchiveData>('data.json', { cache: 'no-cache' }).pipe(
+      tap(d => this.show(d, 'snapshot')),
+      catchError(e => {
+        console.error(e);
+        return of(this.state());
+      }),
+    );
+    return snapshot$.pipe(
+      switchMap(d => concat(of(d), this.fromDb())),
+    );
+  }
+
+  private fromDb(): Observable<ArchiveData> {
+    return this.api.games().pipe(
+      map(games => ({ ...this.state(), games })),
+      tap(d => this.show(d, 'db')),
+      catchError(e => {
+        console.warn('archive: database unreachable, showing the data.json snapshot', e);
+        return EMPTY;
+      }),
+    );
+  }
+
+  private show(d: ArchiveData, source: ArchiveSource): void {
+    this.state.set(d);
+    this.sourceState.set(source);
+    this.loadedState.set(true);
   }
 }

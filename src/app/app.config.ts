@@ -2,6 +2,7 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideTranslateCompiler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
 import { TranslateMessageFormatCompiler } from 'ngx-translate-messageformat-compiler';
+import { ArchiveApi } from './archive/archive-api.ts';
 import { ArchiveStore } from './archive/archive-store.ts';
 import { VotingStore } from './voting/voting-store.ts';
 import { Auth } from './auth/auth.ts';
@@ -28,6 +29,7 @@ export const appConfig: ApplicationConfig = {
     ViewState,
     Auth,
     RoundsApi,
+    ArchiveApi,
     ArchiveStore,
     VotingStore,
   ],

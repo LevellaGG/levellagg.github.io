@@ -5,7 +5,7 @@ export interface GameLink {
   label?: string;
 }
 
-// One archive entry (public/data.json)
+// One archive entry (public.archive_games, or its snapshot in public/data.json)
 export interface Game {
   id: string;
   title: string;
@@ -18,8 +18,13 @@ export interface Game {
   tags: string[];
   links: GameLink[];
   cover?: string;
+  // the review
   notes?: string;
+  // 1-10 in steps of 0.5
   rating?: number | null;
+  deaths?: number | null;
+  reloads?: number | null;
+  igdbId?: number | null;
   createdAt?: string;
   updatedAt?: string;
 }

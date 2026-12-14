@@ -41,6 +41,18 @@ test('seed tally has 5 games with 3/2/1/1/1', async () => {
   });
 });
 
+test('seed stakes and credits: points per game and what each viewer has left', async () => {
+  await withDb(async (db) => {
+    await db.exec(SEED);
+    const { rows } = await db.query(
+      `select points::int p from round_tally
+        where round_id = (select id from rounds where status = 'open') order by points desc`);
+    assert.deepEqual(rows.map((r) => r.p), [18000, 12000, 11000, 4000, 3000]);
+    await db.query("select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', false)");
+    assert.equal(Number((await db.query('select my_credits() c')).rows[0].c), 5000);
+  });
+});
+
 test('reset leaves real user and admin', async () => {
   await withDb(async (db) => {
     const REAL = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -54,7 +66,7 @@ test('reset leaves real user and admin', async () => {
     assert.equal((await db.query('select count(*)::int n from admins')).rows[0].n, 1);
     assert.equal((await db.query('select count(*)::int n from profiles')).rows[0].n, 1);
     assert.equal((await db.query('select count(*)::int n from auth.identities')).rows[0].n, 1);
-    for (const t of ['rounds', 'votes', 'round_rejections']) {
+    for (const t of ['rounds', 'votes', 'round_rejections', 'point_credits']) {
       assert.equal((await db.query(`select count(*)::int n from ${t}`)).rows[0].n, 0, t);
     }
     const g = await db.query('select igdb_id from games');

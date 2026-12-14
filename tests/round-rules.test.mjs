@@ -4,7 +4,7 @@ import { roundState, archiveMatch, sortTally, thumbUrl, searchAction, adminActio
 import { supabaseConfig } from '../src/app/supabase/env.ts';
 import { environment as prod } from '../src/environments/environment.ts';
 import { environment as dev } from '../src/environments/environment.development.ts';
-import { archiveErrorKey, errorKey, requireRows } from '../src/app/supabase/errors.ts';
+import { archiveErrorKey, errorKey, pointsErrorKey, requireRows } from '../src/app/supabase/errors.ts';
 
 const sess = { user: { id: 'u' } };
 
@@ -52,6 +52,16 @@ test('errorKey mapping', () => {
   assert.equal(errorKey({ message: 'archive_game_not_found' }), 'errors.archiveGameNotFound');
   assert.equal(errorKey({ message: 'boom' }), 'errors.generic');
   assert.equal(errorKey(null), 'errors.generic');
+});
+
+test('pointsErrorKey: the points-connect codes', () => {
+  assert.equal(pointsErrorKey('twitch_app_mismatch'), 'points.errors.twitchAppMismatch');
+  assert.equal(pointsErrorKey('reward_title_taken'), 'points.errors.rewardTitleTaken');
+  assert.equal(pointsErrorKey('eventsub_secret_missing'), 'points.errors.eventsubSecretMissing');
+  assert.equal(pointsErrorKey('not_admin'), 'errors.notAdmin');
+  assert.equal(pointsErrorKey('unauthorized'), 'errors.unauthorized');
+  assert.equal(pointsErrorKey('twitch_failed'), 'errors.generic');
+  assert.equal(pointsErrorKey(undefined), 'errors.generic');
 });
 
 test('archiveErrorKey: a refused call means admins only', () => {

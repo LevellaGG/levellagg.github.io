@@ -25,6 +25,21 @@ export function archiveErrorKey(err: unknown): string {
   return key === 'errors.roundNotOpen' || key === 'errors.unauthorized' ? 'errors.notAdmin' : key;
 }
 
+// Short codes the points-connect function answers with -> their message
+const POINTS_ERRORS = [
+  'twitch_token_invalid', 'twitch_app_mismatch', 'twitch_account_mismatch', 'twitch_scope_missing', 'twitch_forbidden',
+  'reward_title_taken', 'eventsub_secret_missing',
+];
+
+export function pointsErrorKey(code: unknown): string {
+  if (code === 'not_admin') return 'errors.notAdmin';
+  if (code === 'unauthorized') return 'errors.unauthorized';
+  if (typeof code === 'string' && POINTS_ERRORS.includes(code)) {
+    return 'points.errors.' + code.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
+  }
+  return GENERIC_ERROR_KEY;
+}
+
 // RLS on update/delete votes (status='open' in USING) silently returns 0 rows on a closed round
 export function requireRows<T>(rows: T[] | null): T[] {
   if (!rows || !rows.length) throw { message: 'round_not_open' };

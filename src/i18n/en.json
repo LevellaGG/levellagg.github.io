@@ -214,5 +214,29 @@
       "save": "Save result",
       "again": "Spin again"
     }
+  },
+  "points": {
+    "admin": {
+      "title": "Channel points",
+      "on": "connected",
+      "off": "not connected",
+      "connect": "Connect",
+      "reconnect": "Connect again",
+      "disconnect": "Disconnect",
+      "confirmDisconnect": "Disconnect channel points? The credit rewards disappear from the channel until connected again. Viewers keep their credits.",
+      "working": "Talking to Twitch…",
+      "cancelled": "The Twitch sign-in was not finished, nothing changed",
+      "connectedOk": "Done: the rewards are on the channel, redemptions reach the site",
+      "disconnectedOk": "Done: the rewards are hidden from the channel"
+    },
+    "errors": {
+      "twitchTokenInvalid": "Twitch did not accept the sign-in, try again",
+      "twitchAppMismatch": "The site sign-in and the Supabase functions use different Twitch apps (TWITCH_CLIENT_ID)",
+      "twitchAccountMismatch": "Sign in with the same Twitch account as on the site",
+      "twitchScopeMissing": "Twitch did not grant the rewards permission, connect again and allow it",
+      "twitchForbidden": "Twitch refused: channel point rewards need an Affiliate or Partner channel",
+      "rewardTitleTaken": "The channel already has a reward with this title («Кредиты для колеса +…»), delete or rename it",
+      "eventsubSecretMissing": "The TWITCH_EVENTSUB_SECRET secret is not set in Supabase"
+    }
   }
 }

@@ -518,6 +518,17 @@ footer a { color: var(--muted); }
   border: 1px dashed var(--line-2); background: var(--panel); padding: 12px 14px;
 }
 .voting-admin-label { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
+/* channel points setup: its own row at the bottom of the admin panel */
+.points-connect {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%;
+  border-top: 1px dashed var(--line); padding-top: 10px; font-size: 13px;
+}
+.points-connect .voting-btn.small { margin-top: 0; }
+.points-connect-title { color: var(--muted); }
+.points-connect-state { font-weight: 700; color: var(--dim); }
+.points-connect-state.on { color: var(--neon); }
+.points-connect-note { color: var(--muted); }
+.points-connect-note.error { color: var(--red); font-weight: 700; }
 .voting-cta { display: flex; }
 
 .voting-mine {

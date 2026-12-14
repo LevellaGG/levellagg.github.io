@@ -1,0 +1,21 @@
+<span class="points-connect-title">{{ 'points.admin.title' | translate }}:</span>
+@if (connected() !== null) {
+  <span class="points-connect-state" [class.on]="connected()">
+    {{ (connected() ? 'points.admin.on' : 'points.admin.off') | translate }}
+  </span>
+}
+<button class="voting-btn small" [class.primary]="!connected()" [disabled]="busy()" (click)="start('connect')">
+  {{ (connected() ? 'points.admin.reconnect' : 'points.admin.connect') | translate }}
+</button>
+@if (connected()) {
+  <button class="voting-btn small danger" [disabled]="busy()" (click)="start('disconnect')">{{ 'points.admin.disconnect' | translate }}</button>
+}
+@if (busy()) {
+  <span class="points-connect-note">{{ 'points.admin.working' | translate }}</span>
+}
+@if (message()) {
+  <span class="points-connect-note">{{ message() | translate }}</span>
+}
+@if (error()) {
+  <span class="points-connect-note error">{{ error() | translate }}</span>
+}

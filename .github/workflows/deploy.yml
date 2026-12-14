@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # daily, so the archive copy in data.json catches up with edits made on the site
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read
@@ -25,6 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # the archive from Supabase into public/data.json, the copy the site falls back on
+      - run: node scripts/export-archive.mjs
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

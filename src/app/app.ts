@@ -7,6 +7,7 @@ import { ArchiveTab } from './archive/archive-tab.ts';
 import { GameModal } from './archive/game/game-modal.ts';
 import { VotingStore } from './voting/voting-store.ts';
 import { WinnerModal } from './voting/wheel/winner-modal.ts';
+import { RulesModal } from './voting/rules-modal.ts';
 import { VotingTab } from './voting/voting-tab.ts';
 import { StatsTab } from './archive/stats/stats-tab.ts';
 import { AuthBox } from './auth/auth-box.ts';
@@ -21,7 +22,7 @@ import { applyTheme } from './layout/theme.ts';
 @Component({
   selector: 'app-root',
   host: { '[class.fit-screen]': 'fitScreen()' },
-  imports: [TranslatePipe, AboutTab, AuthBox, LangSwitch, ArchiveTab, VotingTab, StatsTab, GameModal, WinnerModal],
+  imports: [TranslatePipe, AboutTab, AuthBox, LangSwitch, ArchiveTab, VotingTab, StatsTab, GameModal, WinnerModal, RulesModal],
   templateUrl: './app.html',
 })
 export class App {
@@ -50,6 +51,8 @@ export class App {
     const m = this.viewState.modal();
     return m?.kind === 'game' ? this.archive.data().games.find(g => g.id === m.id) : undefined;
   });
+
+  protected readonly rulesShown = computed(() => this.viewState.modal()?.kind === 'rules');
 
   protected readonly modalWinner = computed(() => {
     const m = this.viewState.modal();

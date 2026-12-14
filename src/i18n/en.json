@@ -224,7 +224,6 @@
       "again": "Spin again"
     },
     "stake": {
-      "balance": "You have {n, plural, one {# bibka} other {# bibki}}",
       "howTo": "Bibki come from the «Бибки для колеса» channel point rewards. One game per round: the first stake is {min, number} or more, then add more. Stakes burn when the round ends.",
       "off": "Channel points are not connected right now: no new bibki come in, but the ones you have can be staked",
       "pickFirst": "To stake, find a game with the search or press «Support» on a game in the list below",
@@ -237,6 +236,38 @@
       "place": "Stake {n, number} on {game}",
       "raise": "Add {n, number} to {game}",
       "cancel": "Cancel"
+    },
+    "rules": {
+      "open": "How does it work?",
+      "title": "How the wheel works",
+      "bibki": {
+        "title": "Collect bibki",
+        "text": "Bibki are channel points. Redeem the «Бибки для колеса» reward on Twitch and they show up here, next to your name."
+      },
+      "propose": {
+        "title": "Propose a game",
+        "text": "Find a game with the search and stake {min, number} bibki or more on it: it goes on the wheel."
+      },
+      "support": {
+        "title": "Or back another one",
+        "text": "Press «Support» on a game in the list: your bibki add to its stake."
+      },
+      "weight": {
+        "title": "More bibki, better odds",
+        "text": "A game's slice of the wheel depends on all the bibki on it. The wheel spins once a month."
+      },
+      "remove": {
+        "title": "One game per round",
+        "text": "You can raise your stake but not take it back or move it. The author can remove their game: everyone who staked on it gets their bibki back."
+      },
+      "burn": {
+        "title": "After the round",
+        "text": "Once the wheel has picked a game, all stakes of the round burn. Bibki you did not stake stay for next time."
+      },
+      "play": {
+        "title": "What happens to the game",
+        "text": "Every game the wheel picks gets at least 3 tries. It is only dropped with the reason explained on stream."
+      }
     }
   },
   "points": {

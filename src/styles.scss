@@ -155,15 +155,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
   box-shadow: 0 0 18px rgba(var(--neon-rgb), .12);
 }
 .nav-inner { display: flex; align-items: center; gap: 16px; padding: 10px 24px; }
-.tabs { display: flex; gap: 6px; }
+.tabs { display: flex; gap: 6px; flex: none; }
 .tab {
-  background: none; border: 1px solid transparent; padding: 7px 14px; cursor: pointer;
+  background: none; border: 1px solid transparent; padding: 7px 14px; cursor: pointer; white-space: nowrap;
   color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: .04em;
 }
 .tab:hover { color: var(--neon); text-shadow: var(--glow); }
 .tab.active { color: #000; background: var(--neon); box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
 .tab.active::after { content: " >"; }
-.search { margin-left: auto; position: relative; flex: 0 1 340px; }
+.search { margin-left: auto; position: relative; flex: 0 1 340px; min-width: 150px; }
 .search input {
   width: 100%; background: #000; border: 1px solid var(--line-2);
   padding: 8px 14px 8px 36px; outline: none; color: var(--neon); border-radius: 0;
@@ -477,21 +477,45 @@ footer a { color: var(--muted); }
   display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px; white-space: nowrap;
   border: 1px solid var(--line-2); color: var(--muted); font-size: 12px;
 }
-.auth-balance b { font-family: var(--pixel); font-size: 15px; color: var(--neon); text-shadow: var(--glow); }
+.auth-balance b { font-size: 14px; font-weight: 700; color: var(--neon); text-shadow: var(--glow); font-variant-numeric: tabular-nums; }
 .auth-badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; background: var(--neon); color: #000; }
 .auth-btn {
   background: var(--panel); border: 1px solid var(--neon); color: var(--neon); cursor: pointer;
   padding: 7px 12px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
 }
 .auth-btn:hover { background: var(--neon); color: #000; box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
+/* tabs, language and the signed-in user need the whole row: the search moves to a row of its own */
+@media (max-width: 1180px) {
+  .nav-inner { flex-wrap: wrap; row-gap: 10px; }
+  .search { flex: 1 1 100%; order: 3; margin-left: 0; }
+  .lang-switch { margin-left: auto; }
+}
 @media (max-width: 760px) {
   .nav-inner { flex-wrap: wrap; }
   .auth-box { margin-left: auto; }
+  .auth-name { max-width: 90px; }
 }
 
 /* ---------- game choice ---------- */
 .voting { padding-top: 30px; display: flex; flex-direction: column; gap: 18px; }
 .voting-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+/* the help button stands out from the neon buttons: yellow, like the "in the archive" badge */
+.rules-btn.voting-btn {
+  margin: 0 0 0 auto; color: #000; background: var(--yellow); border-color: var(--yellow);
+  box-shadow: 0 0 12px rgba(255, 224, 102, .4);
+}
+.rules-btn.voting-btn:hover { background: #fff; border-color: #fff; color: #000; }
+.rules-modal { position: relative; width: min(900px, 100%); }
+.rules-modal h2 { padding: 0 44px; margin-bottom: 16px; text-align: center; }
+/* short cards in a grid, so the rules fit the window without scrolling */
+.rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.rule {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-content: start;
+  border: 1px solid var(--line-2); background: var(--neon-soft); padding: 10px 12px;
+}
+.rule-num { grid-row: span 2; font-family: var(--pixel); font-size: 22px; color: var(--neon); text-shadow: var(--glow); line-height: 1; }
+.rule-title { color: #fff; font-size: 14px; }
+.rule-text { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 .voting-title { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.15; color: var(--neon); text-shadow: var(--glow); }
 .voting-chip { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border: 1px solid currentColor; background: rgba(0, 0, 0, .88); }
 .voting-chip.st-open { color: #000; background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
@@ -546,7 +570,6 @@ footer a { color: var(--muted); }
 /* the viewer's credits and the stake card */
 .stake-box { display: flex; flex-direction: column; gap: 10px; }
 .stake-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-.stake-balance { font-weight: 700; color: #fff; font-size: 15px; }
 .stake-hint, .stake-pick { margin: 0; color: var(--muted); font-size: 12.5px; }
 .stake-pick { border: 1px dashed var(--line-2); padding: 10px 14px; }
 .stake-card {

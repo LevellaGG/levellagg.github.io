@@ -80,4 +80,7 @@
   @if (modalWinner(); as w) {
     <app-winner-modal [round]="w.round" [game]="w.game" />
   }
+  @if (rulesShown()) {
+    <app-rules-modal />
+  }
 </div>

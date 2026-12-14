@@ -7,6 +7,7 @@
       @if (d.round; as r) {
         <span class="voting-chip st-{{ r.status }}">{{ ROUND_CHIP[r.status] ? (ROUND_CHIP[r.status] | translate) : '' }}</span>
       }
+      <button class="voting-btn small rules-btn" (click)="openRules()">{{ 'voting.rules.open' | translate }}</button>
     </div>
     <p class="voting-error" [hidden]="!store.error()">{{ store.error() ? (store.error() | translate: { min: store.minStake() }) : '' }}</p>
     @if (d.admin) {

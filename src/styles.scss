@@ -494,6 +494,10 @@ footer a { color: var(--muted); }
   .nav-inner { flex-wrap: wrap; }
   .auth-box { margin-left: auto; }
   .auth-name { max-width: 90px; }
+  /* the four tabs share the phone's width; if a language makes them wider, the row scrolls instead of the page */
+  .tabs { flex: 1 1 100%; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+  .tab { padding: 7px 6px; font-size: 11.5px; letter-spacing: 0; }
+  .tab.active::after { content: none; }
 }
 
 /* ---------- game choice ---------- */
@@ -531,6 +535,10 @@ footer a { color: var(--muted); }
 .voting-btn {
   background: var(--panel); border: 1px solid var(--neon); color: var(--neon); cursor: pointer;
   padding: 8px 14px; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+}
+/* long labels (sign in to stake...) wrap on a phone instead of running off the screen */
+@media (max-width: 760px) {
+  .voting-btn { white-space: normal; }
 }
 .voting-btn:hover:not(:disabled) { background: var(--neon); color: #000; box-shadow: 0 0 14px rgba(var(--neon-rgb), .45); }
 .voting-btn.primary { background: var(--neon); color: #000; }

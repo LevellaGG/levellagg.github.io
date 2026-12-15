@@ -1,0 +1,35 @@
+<h4 class="admin-h">{{ 'archive.admin.period' | translate }}</h4>
+<form class="admin-period" (submit)="save($event)">
+  <div class="admin-period-row">
+    <span class="admin-period-label">{{ 'archive.admin.started' | translate }}</span>
+    <select class="admin-input" [attr.aria-label]="'archive.admin.month' | translate" [disabled]="editor.locked()" (change)="set('month', $event)">
+      <option value="" [selected]="form().month === ''">{{ 'archive.admin.noMonth' | translate }}</option>
+      @for (m of months; track m) {
+        <option [value]="m" [selected]="form().month === '' + m">{{ 'months.' + m | translate }}</option>
+      }
+    </select>
+    <select class="admin-input" [attr.aria-label]="'archive.admin.year' | translate" [disabled]="editor.locked()" (change)="set('year', $event)">
+      @for (y of years(); track y) {
+        <option [value]="y" [selected]="form().year === '' + y">{{ y }}</option>
+      }
+    </select>
+  </div>
+  @if (ended()) {
+    <div class="admin-period-row">
+      <span class="admin-period-label">{{ 'archive.admin.ended' | translate }}</span>
+      <select class="admin-input" [attr.aria-label]="'archive.admin.month' | translate" [disabled]="editor.locked()" (change)="set('endMonth', $event)">
+        <option value="" [selected]="form().endMonth === ''">{{ 'archive.admin.noMonth' | translate }}</option>
+        @for (m of months; track m) {
+          <option [value]="m" [selected]="form().endMonth === '' + m">{{ 'months.' + m | translate }}</option>
+        }
+      </select>
+      <select class="admin-input" [attr.aria-label]="'archive.admin.year' | translate" [disabled]="editor.locked()" (change)="set('endYear', $event)">
+        <option value="" [selected]="form().endYear === ''">—</option>
+        @for (y of years(); track y) {
+          <option [value]="y" [selected]="form().endYear === '' + y">{{ y }}</option>
+        }
+      </select>
+    </div>
+  }
+  <button type="submit" class="voting-btn small" [disabled]="editor.locked()">{{ 'archive.admin.save' | translate }}</button>
+</form>

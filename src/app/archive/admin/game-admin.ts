@@ -2,6 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ArchiveEditor } from './archive-editor.ts';
 import { DetailsForm } from './details-form.ts';
+import { PeriodForm } from './period-form.ts';
 import { Game } from '../game/game.ts';
 import { RecordingsEditor } from './recordings-editor.ts';
 import { Language } from '../../shared/language.ts';
@@ -12,7 +13,7 @@ import { ViewState } from '../../layout/view-state.ts';
 @Component({
   selector: 'app-game-admin',
   host: { class: 'game-admin' },
-  imports: [TranslatePipe, StatusSwitch, RecordingsEditor, DetailsForm],
+  imports: [TranslatePipe, StatusSwitch, PeriodForm, RecordingsEditor, DetailsForm],
   templateUrl: './game-admin.html',
 })
 export class GameAdmin {

@@ -90,7 +90,7 @@ Use `--project-ref ybsuxeviicgghipazycu` for production.
 
 ## 6. Become admin
 
-1. `npm start`, open http://localhost:8000, open the «Выбор игры» tab and **sign in with Twitch** once. A profile is created from your Twitch identity on login.
+1. `npm start`, open http://localhost:8000, open the «Заказ игры» tab and **sign in with Twitch** once. A profile is created from your Twitch identity on login.
 2. In the SQL Editor, find your profile name if unsure:
 
 ```sql
@@ -119,7 +119,7 @@ delete from public.admins where user_id = (select id from public.profiles where 
 npm start
 ```
 
-Open http://localhost:8000 and the «Выбор игры» tab (use `http://localhost:8000`, matching the Redirect URLs configured above).
+Open http://localhost:8000 and the «Заказ игры» tab (use `http://localhost:8000`, matching the Redirect URLs configured above).
 
 ## 8. Reset test data (dev only)
 
@@ -192,7 +192,7 @@ verification OFF**:
   `TWITCH_CLIENT_SECRET` of the **same Twitch app as the Twitch login** (rewards belong to the app that made them).
   An anonymous call answers **401 `{"error":"unauthorized"}`**.
 
-**Connect.** As admin, «Выбор игры» -> admin panel -> «Баллы канала» -> **«Подключить»**. The site signs in with Twitch
+**Connect.** As admin, «Заказ игры» -> admin panel -> «Баллы канала» -> **«Подключить»**. The site signs in with Twitch
 again, asking for `channel:read:redemptions channel:manage:redemptions` (Authorize), then the function makes the four
 rewards (or reuses the ones it made before, also from the other project), stores them, subscribes the webhook and
 switches the rewards on. The Twitch token is used once and not stored. «Отключить» hides the rewards from the channel
@@ -218,7 +218,7 @@ one); the Twitch user id of a site user is `select provider_id from auth.identit
 3. Prod SQL Editor: `supabase/schema.sql`.
 4. Merge the pull request; wait for the deploy.
 5. On the live site as admin: «Подключить», then redeem «+1000» on the channel and check that 1000 credits show up in
-   «Выбор игры».
+   «Заказ игры».
 
 **Troubleshooting.**
 

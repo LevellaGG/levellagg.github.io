@@ -8,6 +8,7 @@
 @if (editor.error(); as e) {
   <p class="voting-error" role="alert">{{ e | translate }}</p>
 }
+<app-period-form [game]="game()" />
 <app-recordings-editor [game]="game()" />
 <app-details-form [game]="game()" />
 <div class="game-admin-danger">

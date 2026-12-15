@@ -12,7 +12,6 @@ import { VotingTab } from './voting/voting-tab.ts';
 import { StatsTab } from './archive/stats/stats-tab.ts';
 import { AuthBox } from './auth/auth-box.ts';
 import { LangSwitch } from './shared/lang-switch.ts';
-import { hasRec } from './archive/game/game.ts';
 import { ArchiveStore } from './archive/archive-store.ts';
 import { Auth } from './auth/auth.ts';
 import { Language } from './shared/language.ts';
@@ -39,8 +38,9 @@ export class App {
   protected readonly tabs: { id: Tab; key: string }[] = [
     { id: 'archive', key: 'nav.archive' },
     { id: 'vote', key: 'nav.vote' },
-    { id: 'stats', key: 'nav.stats' },
-    { id: 'about', key: 'nav.about' },
+    // hidden for now; to bring them back, add them here and to TABS in view-state.ts
+    // { id: 'stats', key: 'nav.stats' },
+    // { id: 'about', key: 'nav.about' },
   ];
   protected readonly tab = this.viewState.tab;
   // On the wheel tab, the page fits the window height (see the fit-screen rules in styles.scss)
@@ -57,15 +57,6 @@ export class App {
   protected readonly modalWinner = computed(() => {
     const m = this.viewState.modal();
     return m?.kind === 'winner' ? m : undefined;
-  });
-
-  protected readonly heroStats = computed(() => {
-    const games = this.archive.data().games;
-    return {
-      games: games.length,
-      years: new Set(games.map(g => g.year)).size,
-      rec: games.filter(hasRec).length,
-    };
   });
 
   protected readonly updatedText = computed(() => {

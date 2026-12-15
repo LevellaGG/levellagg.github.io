@@ -12,7 +12,7 @@
       <p class="alt">{{ game().altTitles }}</p>
     }
     <div class="row">
-      <span class="tag" style="background:rgba(79,216,232,.12);color:var(--cyan)">{{ when() }}</span>
+      <span class="tag when" style="background:rgba(79,216,232,.12);color:var(--cyan)">{{ when() }}</span>
       <span class="status {{ game().status }}" style="background:var(--bg-2)">{{ 'status.' + game().status | translate }}</span>
       @for (t of game().tags; track $index) {
         <span class="tag">{{ t }}</span>

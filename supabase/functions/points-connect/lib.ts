@@ -13,7 +13,7 @@ export interface Reward { credits: number; title: string; prompt: string }
 export const REWARDS: Reward[] = [1000, 3000, 5000, 10000].map((credits) => ({
   credits,
   title: `Бибки для колеса +${credits}`,
-  prompt: 'Бибки на levellagg.github.io (вкладка «Выбор игры»): поставь их на игру для колеса',
+  prompt: 'Бибки на levellagg.github.io (вкладка «Заказ игры»): поставь их на игру для колеса',
 }));
 
 export function rewardBody(r: Reward) {

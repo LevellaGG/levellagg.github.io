@@ -51,6 +51,7 @@ body::before {
     radial-gradient(1.5px 1.5px at 190px 300px, rgba(200,255,200,.9), transparent);
   background-size: 420px 340px;
   opacity: .55;
+  animation: stars-far 16s linear infinite, stars-twinkle 7s ease-in-out infinite alternate;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -59,9 +60,27 @@ body::after {
     radial-gradient(1px 1px at 230px 20px, rgba(255,255,255,.45), transparent),
     radial-gradient(1px 1px at 300px 200px, rgba(255,255,255,.4), transparent);
   background-size: 360px 260px;
+  animation: stars-near 7s linear infinite;
   /* faint scanlines, like on a monitor */
   box-shadow: inset 0 0 200px rgba(0, 0, 0, .9);
 }
+/* the stars fall: the nearer layer faster, both swaying a little sideways. Each loop moves exactly one tile down
+   and ends where it started sideways, so the loop has no seam */
+@keyframes stars-far {
+  0%   { background-position: 0 0; }
+  30%  { background-position: 14px 102px; }
+  65%  { background-position: -10px 221px; }
+  100% { background-position: 0 340px; }
+}
+@keyframes stars-near {
+  0%   { background-position: 0 0; }
+  25%  { background-position: -12px 65px; }
+  55%  { background-position: 10px 143px; }
+  80%  { background-position: -6px 208px; }
+  100% { background-position: 0 260px; }
+}
+@keyframes stars-twinkle { from { opacity: .4; } to { opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
 ::selection { background: var(--neon); color: #000; }
 a { color: var(--neon); text-decoration: none; }
 a:hover { text-decoration: underline; text-shadow: var(--glow); }
@@ -123,27 +142,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .globe .meridian { animation: none; } }
 
+/* the streamer's nick under the title: the same pixel font, smaller, white with the neon glow */
+.logo-nick {
+  margin: 10px 0 0;
+  font-family: var(--pixel); font-size: clamp(16px, 1.9vw, 30px); font-weight: 700;
+  letter-spacing: .3em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 0 6px rgba(var(--neon-rgb), .9), 0 0 18px rgba(var(--neon-rgb), .6);
+}
 .hero-top { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .logo {
   font-family: var(--pixel);
-  font-size: clamp(28px, 4vw, 46px);
+  font-size: clamp(30px, 4.6vw, 72px);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: .02em;
   text-transform: uppercase;
-  margin: 18px 0 0;
+  margin: clamp(18px, 3.4vw, 64px) 0 0;
   color: var(--neon);
   text-shadow: 0 0 4px rgba(var(--neon-rgb), .9), 0 0 14px rgba(var(--neon-rgb), .6), 0 0 36px rgba(var(--neon-rgb), .35);
-  max-width: 900px;
+  max-width: 1000px;
 }
-.subtitle { color: var(--neon); margin: 8px auto 0; font-size: 13px; font-weight: 700; max-width: 640px; text-shadow: 0 0 8px rgba(var(--neon-rgb), .5); }
-.hero-stats { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-.hero-stat {
-  background: var(--neon); color: #000; padding: 3px 12px; min-width: 0;
-  box-shadow: 0 0 16px rgba(var(--neon-rgb), .5);
-}
-.hero-stat b { display: inline; margin-right: 6px; font-family: var(--pixel); font-size: 18px; line-height: 1.2; }
-.hero-stat span { font-size: 11px; font-weight: 700; text-transform: uppercase; }
 
 /* ---------- navigation ---------- */
 .nav {
@@ -173,7 +191,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--neon); }
 
 /* ---------- years ---------- */
-.years { display: flex; gap: 8px; overflow-x: auto; padding: 20px 0 10px; }
+.years { display: flex; gap: 8px; overflow-x: auto; padding: clamp(20px, 3.5vw, 66px) 0 10px; }
 .year-btn {
   flex: none; cursor: pointer; padding: 6px 14px;
   background: #000; border: 1px solid var(--line-2); color: var(--muted);
@@ -188,7 +206,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0 4px; }
 .filters .label { color: var(--dim); font-size: 12px; text-transform: uppercase; }
 .chip {
-  cursor: pointer; padding: 3px 10px; font-size: 12px; font-weight: 700;
+  cursor: pointer; padding: 4px 11px; font-size: 14px; font-weight: 700;
   background: transparent; border: 1px dashed var(--line-2); color: var(--muted);
 }
 .chip:hover { color: var(--neon); border-color: var(--neon); }
@@ -266,7 +284,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .status.planned { color: var(--muted); border-style: dashed; }
 .rec.yes { color: #000; background: var(--neon); border-color: var(--neon); }
 .rec.no { color: var(--dim); border-style: dashed; }
-.tag { font-size: 13.5px; font-weight: 700; padding: 3px 9px; background: rgba(var(--neon-rgb), .2); color: #fff; border: 1px solid var(--neon); }
+.tag { font-size: 15px; font-weight: 700; padding: 3px 10px; background: rgba(var(--neon-rgb), .2); color: #fff; border: 1px solid var(--neon); }
 .tag::before { content: "#"; color: var(--neon); }
 .stars { color: #000; background: var(--yellow); font-size: 14px; font-weight: 700; padding: 3px 9px; box-shadow: 0 0 10px rgba(255, 224, 102, .35); }
 
@@ -341,6 +359,9 @@ textarea.admin-input { resize: vertical; }
 .admin-field.wide { grid-column: 1 / -1; }
 .admin-field .admin-input { width: 100%; box-sizing: border-box; }
 .admin-field .voting-btn { align-self: flex-start; }
+.admin-period { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.admin-period-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.admin-period-label { min-width: 72px; }
 .status-switch { display: block; }
 .status-switch select {
   background: #000; border: 1px solid var(--line-2); color: var(--text); padding: 5px 8px;
@@ -495,7 +516,7 @@ footer a { color: var(--muted); }
   .auth-box { margin-left: auto; }
   .auth-name { max-width: 90px; }
   /* the four tabs share the phone's width; if a language makes them wider, the row scrolls instead of the page */
-  .tabs { flex: 1 1 100%; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+  .tabs { flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
   .tab { padding: 7px 6px; font-size: 11.5px; letter-spacing: 0; }
   .tab.active::after { content: none; }
 }

@@ -43,13 +43,11 @@ test('resolveLang', () => {
   assert.equal(resolveLang('de', []), 'en');
 });
 
-test('plurals: hero years', () => {
-  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 1 }), 'год');
-  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 3 }), 'года');
-  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 5 }), 'лет');
-  assert.equal(fmt(ru, 'ru', 'hero.years', { count: 21 }), 'год');
-  assert.equal(fmt(en, 'en', 'hero.years', { count: 1 }), 'year');
-  assert.equal(fmt(en, 'en', 'hero.years', { count: 2 }), 'years');
+test('plurals: years', () => {
+  assert.equal(fmt(ru, 'ru', 'stats.overYears', { count: 1 }), 'за 1 год');
+  assert.equal(fmt(ru, 'ru', 'stats.overYears', { count: 3 }), 'за 3 года');
+  assert.equal(fmt(ru, 'ru', 'stats.overYears', { count: 5 }), 'за 5 лет');
+  assert.equal(fmt(ru, 'ru', 'stats.overYears', { count: 21 }), 'за 21 год');
 });
 
 test('plurals: game counts', () => {

@@ -4,6 +4,7 @@ import { ArchiveApi } from '../archive-api.ts';
 import { ArchiveStore } from '../archive-store.ts';
 import { Auth } from '../../auth/auth.ts';
 import { Details } from './details-input.ts';
+import { Period } from './period-input.ts';
 import { Game, GameStatus } from '../game/game.ts';
 import { archiveErrorKey } from '../../supabase/errors.ts';
 
@@ -32,6 +33,10 @@ export class ArchiveEditor {
 
   public setStatus(id: string, status: GameStatus): Observable<boolean> {
     return this.apply(this.api.setStatus(id, status));
+  }
+
+  public setPeriod(id: string, period: Period): Observable<boolean> {
+    return this.apply(this.api.setPeriod(id, period));
   }
 
   public setDetails(id: string, details: Details): Observable<boolean> {

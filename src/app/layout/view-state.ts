@@ -7,7 +7,8 @@ export type Tab = 'archive' | 'vote' | 'stats' | 'about';
 export type ViewMode = 'cards' | 'list';
 export type Modal = null | { kind: 'game'; id: string } | { kind: 'winner'; round: Round; game: TallyRow } | { kind: 'rules' };
 
-const TABS: readonly Tab[] = ['archive', 'vote', 'stats', 'about'];
+// The tabs a URL can open. Stats and About are hidden for now (their components stay): a link to them opens the archive.
+const TABS: readonly Tab[] = ['archive', 'vote'];
 
 @Service({ autoProvided: false })
 export class ViewState {

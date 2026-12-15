@@ -3,6 +3,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { defer, map, Observable, throwError } from 'rxjs';
 import { ArchiveRow, rowToGame } from './archive-rows.ts';
 import { Details } from './admin/details-input.ts';
+import { Period } from './admin/period-input.ts';
 import { Game, GameStatus } from './game/game.ts';
 import { query$, Supabase, UNAVAILABLE } from '../supabase/supabase.ts';
 
@@ -39,6 +40,12 @@ export class ArchiveApi {
 
   public setStatus(id: string, status: GameStatus): Observable<Game> {
     return this.rpc('archive_set_status', { p_id: id, p_status: status });
+  }
+
+  public setPeriod(id: string, p: Period): Observable<Game> {
+    return this.rpc('archive_set_period', {
+      p_id: id, p_year: p.year, p_month: p.month, p_end_year: p.endYear, p_end_month: p.endMonth,
+    });
   }
 
   public setDetails(id: string, d: Details): Observable<Game> {

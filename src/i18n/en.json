@@ -6,20 +6,14 @@
   },
   "nav": {
     "archive": "Games",
-    "vote": "Game pick",
+    "vote": "Game request",
     "stats": "Stats",
     "about": "About",
     "search": "Search by title…"
   },
   "site": {
     "title": "Playthrough Archive",
-    "subtitle": "Every game I’ve played through on stream since 2026 — by year, with links to the recordings.",
     "about": "This site lists every game I’ve played on stream since 2026. Games, not streams!\n\nGames are grouped by year and month. Each game is marked with whether a recording of the playthrough survived, plus links to it.\n\nSearch understands both English and Russian titles."
-  },
-  "hero": {
-    "games": "games total",
-    "years": "{count, plural, one {year} other {years}}",
-    "rec": "with recordings"
   },
   "footer": {
     "updated": "Updated {date}"
@@ -105,7 +99,8 @@
       "bad": {
         "rating": "Rating: a number from 1 to 10, halves allowed (7.5)",
         "deaths": "Deaths: a whole number from 0",
-        "reloads": "Reloads: a whole number from 0"
+        "reloads": "Reloads: a whole number from 0",
+        "period": "Dates: pick the start year and, for a completed or dropped game, an end year not before the start"
       },
       "addGame": "+ Add game",
       "close": "Collapse",
@@ -113,7 +108,13 @@
       "add": "Add",
       "addByTitle": "Not listed? Add “{title}” without IGDB",
       "delete": "Delete game",
-      "deleteConfirm": "Delete “{title}” from the archive? This cannot be undone."
+      "deleteConfirm": "Delete “{title}” from the archive? This cannot be undone.",
+      "period": "When",
+      "started": "Started",
+      "ended": "Ended",
+      "month": "Month",
+      "year": "Year",
+      "noMonth": "month unknown"
     }
   },
   "stats": {
@@ -168,7 +169,7 @@
     "balanceHint": "Your bibki to stake on the wheel"
   },
   "voting": {
-    "title": "Game pick",
+    "title": "Game request",
     "unavailableTitle": "Service temporarily unavailable",
     "unavailableHint": "Try reloading the page later",
     "closedTitle": "Game suggestions are closed right now",

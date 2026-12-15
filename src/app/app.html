@@ -23,14 +23,7 @@
   <div class="hero-top">
     <div>
       <h1 class="logo" id="siteTitle">{{ 'site.title' | translate }}</h1>
-      <p class="subtitle" id="siteSubtitle">{{ 'site.subtitle' | translate }}</p>
-    </div>
-    <div class="hero-stats" id="heroStats">
-      @if (loaded()) {
-      <div class="hero-stat"><b>{{ heroStats().games }}</b><span>{{ 'hero.games' | translate }}</span></div>
-      <div class="hero-stat"><b>{{ heroStats().years }}</b><span>{{ 'hero.years' | translate: { count: heroStats().years } }}</span></div>
-      <div class="hero-stat"><b>{{ heroStats().rec }}</b><span>{{ 'hero.rec' | translate }}</span></div>
-      }
+      <p class="logo-nick">LevellaGG</p>
     </div>
   </div>
 </header>

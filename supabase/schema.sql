@@ -736,6 +736,49 @@ begin
 end;
 $$;
 
+-- When the game was played: the start month and, for a completed or dropped game, the end month (a month may be
+-- unknown). The start year is the year the archive lists the game under.
+create or replace function public.archive_set_period(
+  p_id uuid, p_year int, p_month int, p_end_year int, p_end_month int)
+returns public.archive_games
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  st text;
+  max_year int := extract(year from now())::int + 1;
+  g public.archive_games;
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  select status into st from public.archive_games where id = p_id;
+  if not found then
+    raise exception 'archive_game_not_found';
+  end if;
+  if p_year is null or p_year not between 2000 and max_year
+     or (p_month is not null and p_month not between 1 and 12) then
+    raise exception 'archive_bad_value';
+  end if;
+  if st in ('completed', 'dropped') then
+    if p_end_year is null or p_end_year not between 2000 and max_year
+       or (p_end_month is not null and p_end_month not between 1 and 12)
+       or p_end_year < p_year
+       or (p_end_year = p_year and p_month is not null and p_end_month is not null and p_end_month < p_month) then
+      raise exception 'archive_bad_value';
+    end if;
+  elsif p_end_year is not null or p_end_month is not null then
+    raise exception 'archive_bad_value';
+  end if;
+  update public.archive_games
+     set year = p_year, month = p_month, end_year = p_end_year, end_month = p_end_month, updated_at = now()
+   where id = p_id
+  returning * into g;
+  return g;
+end;
+$$;
+
 -- Playthrough details; every one is optional and replaced as a whole.
 -- Tags are trimmed and de-duplicated (first spelling wins), empty ones dropped.
 create or replace function public.archive_set_details(
@@ -898,6 +941,7 @@ $$;
 
 revoke all on function public.archive_add_game(text, bigint, text)                    from public, anon, authenticated;
 revoke all on function public.archive_set_status(uuid, text)                          from public, anon, authenticated;
+revoke all on function public.archive_set_period(uuid, int, int, int, int)             from public, anon, authenticated;
 revoke all on function public.archive_set_details(uuid, text[], numeric, int, int, text) from public, anon, authenticated;
 revoke all on function public.archive_add_link(uuid, text, text)                      from public, anon, authenticated;
 revoke all on function public.archive_remove_link(uuid, int)                          from public, anon, authenticated;
@@ -905,6 +949,7 @@ revoke all on function public.archive_set_link(uuid, int, text, text)           
 revoke all on function public.archive_delete_game(uuid)                                from public, anon, authenticated;
 grant execute on function public.archive_add_game(text, bigint, text)                    to authenticated;
 grant execute on function public.archive_set_status(uuid, text)                          to authenticated;
+grant execute on function public.archive_set_period(uuid, int, int, int, int)             to authenticated;
 grant execute on function public.archive_set_details(uuid, text[], numeric, int, int, text) to authenticated;
 grant execute on function public.archive_add_link(uuid, text, text)                      to authenticated;
 grant execute on function public.archive_remove_link(uuid, int)                          to authenticated;

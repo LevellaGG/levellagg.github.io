@@ -68,6 +68,7 @@ test('every archive RPC refuses a viewer', () => withSetup(async ({ db }) => {
   const calls = [
     ['select archive_add_game($1, null, null)', ['X']],
     ['select archive_set_status($1, $2)', [g.id, 'completed']],
+    ['select archive_set_period($1, 2025, 1, null, null)', [g.id]],
     ['select archive_set_details($1, $2, null, null, null, null)', [g.id, []]],
     ['select archive_add_link($1, $2, null)', [g.id, 'https://twitch.tv/x']],
     ['select archive_remove_link($1, 0)', [g.id]],
@@ -264,4 +265,40 @@ test('the import adds the current games once', () => withSetup(async ({ db }) =>
     assert.equal(row.status, g.status);
     assert.equal(row.cover, g.cover);
   }
+}));
+
+const setPeriod = async (db, id, y, m, ey, em) =>
+  (await db.query('select * from archive_set_period($1, $2, $3, $4, $5)', [id, y, m, ey, em])).rows[0];
+
+test('the admin moves a completed game to another year: start and end months', () => withSetup(async ({ db }) => {
+  const g = await addGame(db);
+  await db.query('select archive_set_status($1, $2)', [g.id, 'completed']);
+  const r = await setPeriod(db, g.id, 2025, 11, 2026, 2);
+  assert.deepEqual([r.year, r.month, r.end_year, r.end_month], [2025, 11, 2026, 2]);
+  // months may be unknown
+  const r2 = await setPeriod(db, g.id, 2024, null, 2024, null);
+  assert.deepEqual([r2.year, r2.month, r2.end_year, r2.end_month], [2024, null, 2024, null]);
+}));
+
+test('a game still in progress or planned has no end', () => withSetup(async ({ db }) => {
+  const g = await addGame(db);
+  const r = await setPeriod(db, g.id, 2025, 5, null, null);
+  assert.deepEqual([r.year, r.month, r.end_year, r.end_month], [2025, 5, null, null]);
+  await assert.rejects(setPeriod(db, g.id, 2025, 5, 2025, 6), /archive_bad_value/);
+}));
+
+test('the period is checked: real months and years, the end not before the start', () => withSetup(async ({ db }) => {
+  const g = await addGame(db);
+  await db.query('select archive_set_status($1, $2)', [g.id, 'dropped']);
+  const { y } = await nowYm(db);
+  for (const args of [
+    [null, 1, 2025, 1], [1999, 1, 2025, 1], [y + 2, 1, y + 2, 1], [2025, 13, 2025, 1], [2025, 0, 2025, 1],
+    [2025, 5, 2025, 4], [2025, 5, 2024, null], [2025, 5, null, null], [2025, 5, 2025, 13],
+  ]) {
+    await assert.rejects(setPeriod(db, g.id, ...args), /archive_bad_value/, JSON.stringify(args));
+  }
+  // same month, or an unknown month in the same year, is fine
+  await setPeriod(db, g.id, 2025, 5, 2025, 5);
+  await setPeriod(db, g.id, 2025, 5, 2025, null);
+  await assert.rejects(setPeriod(db, MISSING, 2025, 1, null, null), /archive_game_not_found/);
 }));

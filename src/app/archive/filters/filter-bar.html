@@ -7,7 +7,7 @@
   <span class="sep"></span>
 }
 @for (s of statuses; track s) {
-  <button class="chip" [class.active]="vs.status() === s" (click)="vs.toggleStatus(s)">{{ 'status.' + s | translate }}</button>
+  <button class="chip st-{{ s }}" [class.active]="vs.status() === s" (click)="vs.toggleStatus(s)">{{ 'status.' + s | translate }}</button>
 }
 <span class="sep"></span>
 <button class="chip" [class.active]="vs.rec() === 'yes'" (click)="vs.toggleRec('yes')">{{ 'archive.hasRec' | translate }}</button>

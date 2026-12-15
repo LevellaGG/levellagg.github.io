@@ -17,7 +17,7 @@ export class StatsTab {
   protected readonly loaded = this.archive.loaded;
 
   protected readonly stColor: Record<string, string> = {
-    completed: 'var(--green)', in_progress: 'var(--yellow)', dropped: 'var(--red)', planned: 'var(--dim)',
+    completed: 'var(--st-completed)', in_progress: 'var(--st-in_progress)', dropped: 'var(--st-dropped)', planned: 'var(--st-planned)',
   };
   protected readonly s = computed(() => archiveStats(this.archive.data().games));
   protected readonly reversed = computed(() => [...this.s().byYear].reverse());

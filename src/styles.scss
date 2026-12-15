@@ -278,14 +278,32 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: 12.5px; font-weight: 700; padding: 3px 8px; text-transform: uppercase;
   background: rgba(0, 0, 0, .88); border: 1px solid currentColor;
 }
-.status.completed { color: var(--neon); }
-.status.in_progress { color: var(--yellow); }
-.status.dropped { color: var(--red); }
-.status.planned { color: var(--muted); border-style: dashed; }
+/* each status has its own color, apart from the pink of the theme, so it reads at a glance */
+:root {
+  --st-completed: #3dff8b;
+  --st-in_progress: #ffb23f;
+  --st-dropped: #ff4d5e;
+  --st-planned: #b48cff;
+}
+.status.completed { color: var(--st-completed); }
+.status.in_progress { color: var(--st-in_progress); }
+.status.dropped { color: var(--st-dropped); }
+.status.planned { color: var(--st-planned); border-style: dashed; }
+.chip.st-completed { --st: var(--st-completed); }
+.chip.st-in_progress { --st: var(--st-in_progress); }
+.chip.st-dropped { --st: var(--st-dropped); }
+.chip.st-planned { --st: var(--st-planned); }
+.chip[class*="st-"] { color: var(--st); border-color: color-mix(in srgb, var(--st) 45%, transparent); }
+.chip[class*="st-"]:hover { color: var(--st); border-color: var(--st); }
+.chip[class*="st-"].active {
+  color: #000; background: var(--st); border-color: var(--st); text-shadow: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--st) 55%, transparent);
+}
 .rec.yes { color: #000; background: var(--neon); border-color: var(--neon); }
 .rec.no { color: var(--dim); border-style: dashed; }
 .tag { font-size: 15px; font-weight: 700; padding: 3px 10px; background: rgba(var(--neon-rgb), .2); color: #fff; border: 1px solid var(--neon); }
 .tag::before { content: "#"; color: var(--neon); }
+.tag.when::before { content: none; }
 .stars { color: #000; background: var(--yellow); font-size: 14px; font-weight: 700; padding: 3px 9px; box-shadow: 0 0 10px rgba(255, 224, 102, .35); }
 
 /* ---------- list ---------- */
